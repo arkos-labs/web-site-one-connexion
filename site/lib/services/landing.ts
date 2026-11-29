@@ -457,6 +457,16 @@ export const LANDING_SERVICES: LandingService[] = [
           "En moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande. Pour une urgence, appelez la coordination : nous confirmons la faisabilité avant l’enlèvement.",
       },
       {
+        question: "Proposez-vous un coursier pour un transport urgent de sang ?",
+        answer:
+          "Oui. Choisissez la formule Super (livraison sous 1 h) : le coursier part pour votre seul envoi et va directement au laboratoire, sans arrêt intermédiaire. Pour une urgence, appelez la coordination : nous confirmons la faisabilité avant l’enlèvement.",
+      },
+      {
+        question: "Comment le transport du sang est-il sécurisé ?",
+        answer:
+          "Le colis est transporté fermé, sans jamais être ouvert, dans le contenant convenu à la commande. La course est dédiée, sans regroupement avec d’autres colis ; l’avancement est consultable en ligne, et la remise se fait en main propre, avec le nom de la personne qui reçoit et l’heure consignés.",
+      },
+      {
         question: "Combien coûte le transport d’un prélèvement ?",
         answer:
           `Le prix d’une course classique, selon la zone et le délai : par exemple ${gridPrice("flash", 0)} € TTC en Super (1 h) intramuros. Le contenant isotherme est compris.`,

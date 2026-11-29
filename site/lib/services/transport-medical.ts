@@ -128,6 +128,16 @@ export const transportMedical: Service = {
         "Un coursier médical transporte en urgence des prélèvements, échantillons, pièces techniques ou matériel entre laboratoires, cliniques et cabinets. La course est dédiée, le contenant adapté et le délai de stabilité de ce qui est transporté commande l’organisation de la course.",
     },
     {
+      question: "Pourquoi choisir un coursier moto pour le transport médical ?",
+      answer:
+        "Parce que le temps de trajet compte autant que le contenant. Le deux-roues se faufile là où une voiture reste bloquée dans les embouteillages, ce qui protège les délais courts. L’envoi voyage dans un top-case verrouillé, en course dédiée, directement jusqu’au laboratoire ou au service destinataire.",
+    },
+    {
+      question: "Livrez-vous les laboratoires hospitaliers ?",
+      answer:
+        "Oui. Nous assurons le transport entre cabinets, laboratoires d’analyses, cliniques et laboratoires hospitaliers d’Île-de-France. Sur un site hospitalier, donnez le bâtiment, le service et un contact : le coursier se présente directement au bon accueil.",
+    },
+    {
       question: "Pouvez-vous transporter des échantillons à conserver au froid ?",
       answer:
         "Nous transportons échantillons et pièces en contenant isotherme adapté, en course dédiée et directe, 7j/7. Pour un transport au froid, précisez à la commande la plage de température et le délai de stabilité fixés par le laboratoire : nous confirmons la faisabilité avant d’engager la course.",

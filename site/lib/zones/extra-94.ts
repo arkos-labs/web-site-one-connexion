@@ -75,6 +75,7 @@ export const EXTRA_94: Record<string, ExtraZoneContent> = {
     ],
     faq: [
       { q: "Livrez-vous à Saint-Maurice depuis Charenton ?", a: "Oui, les deux communes sont voisines." },
+      { q: "Quel service de livraison pour envoyer un colis depuis Charenton-le-Pont ?", a: "Une course dédiée à deux-roues : le coursier vient chercher le colis en moins de 45 minutes, 7j/7 de 8h à 23h, va directement à destination et le remet en main propre. Le colis voyage dans un top-case verrouillé, jusqu'à 18 kg." },
       { q: "Peut-on suivre la course en ligne ?", a: "Oui, jusqu'à la remise." },
     ],
   },
