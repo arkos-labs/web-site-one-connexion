@@ -906,15 +906,15 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "coursier-transport-sang-refrigere",
-    title: "Coursier pour le transport de sang réfrigéré : les points à cadrer",
-    h1: "Coursier pour le transport de sang réfrigéré : ce qu'il faut cadrer",
-    seoTitle: "Coursier transport de sang réfrigéré : points clés",
+    title: "Coursier pour le transport de sang réfrigéré : cadre, prix et délais",
+    h1: "Coursier pour le transport de sang réfrigéré",
+    seoTitle: "Coursier transport de sang réfrigéré : cadre, prix et délais.",
     description:
-      "Coursier pour le transport de sang réfrigéré : informations à donner à la commande, conditionnement, délai, course dédiée et preuve de remise.",
+      "Coursier pour le transport de sang réfrigéré : plage de température, emballage UN3373, relevé, course dédiée et remise tracée. Dès 28 € TTC, 7j/7.",
     summary:
       "Transporter du sang réfrigéré par coursier : ce qu'il faut préciser à la commande, qui prépare le colis, quel délai choisir et pourquoi une course dédiée.",
     intro:
-      "Un coursier peut transporter du sang réfrigéré, à condition que la course soit cadrée avant le départ. Ce guide liste ce qu'il faut préciser à la commande, ce qui revient à l'expéditeur et ce qui relève du coursier, pour qu'un échantillon arrive dans les temps et dans les conditions demandées par le laboratoire.",
+      "Un prélèvement sanguin à faire parvenir au laboratoire avant la fin de sa stabilité ne se rejoue pas. Course dédiée, enlèvement en moins de 45 minutes, 7j/7 de 8h à 23h, dès 28 € TTC : la course se cadre au départ, pas en route.",
     sections: [
       {
         heading: "Transport de sang réfrigéré : de quoi parle-t-on",
