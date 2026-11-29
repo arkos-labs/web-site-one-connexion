@@ -74,6 +74,7 @@ const organizationSchema = {
   hasMap: MAPS_URL,
   sameAs: [
     "https://www.wikidata.org/wiki/Q141752000",
+    "https://www.facebook.com/oneconnexion/",
   ],
   openingHoursSpecification: [
     {
