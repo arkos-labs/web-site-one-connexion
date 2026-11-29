@@ -13,9 +13,9 @@ import { SERVICES } from "@/lib/services";
 import { getZone } from "@/lib/zones/data";
 import { MapPin } from "lucide-react";
 
-const TITLE = "Coursier La Défense : course dédiée en 45 min";
+const TITLE = "Coursier La Défense : enlèvement sous 45 min, 7j/7";
 const DESCRIPTION =
-  "Coursier à La Défense : une course dédiée par envoi, prise en charge en moins de 45 minutes, tarif affiché à la commande et suivi en direct jusqu'à la remise.";
+  "Tours et sièges de La Défense : un coursier dédié par envoi, enlèvement sous 45 min, Paris centre en moins de 20 min. Suivi en direct.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -159,6 +159,15 @@ export default function ZonelaDefense() {
               dehors des pointes de trafic.
             </p>
           </div>
+          <p className="mt-8 max-w-[72ch] text-[15.5px] leading-[1.7] text-muted">
+            Dans les tours, la remise suit les règles de chaque immeuble. L&apos;accès aux étages passe souvent par un
+            badge visiteur délivré à l&apos;accueil : indiquez à la commande la tour, l&apos;étage et le nom du
+            destinataire, pour que l&apos;accueil soit prévenu. Selon l&apos;immeuble, le pli est remis au service
+            courrier ou en main propre au destinataire désigné ; précisez-le, et le nom de la personne qui reçoit est
+            enregistré dans les deux cas. Le temps d&apos;attente à l&apos;accueil fait partie de la course : le
+            coursier reste avec l&apos;envoi jusqu&apos;à la remise. Depuis La Défense, une course vers Paris démarre à
+            39 € TTC en Normal, le tarif de la petite couronne.
+          </p>
 
           <p className="mb-6 mt-14 font-mono text-[11px] tracking-[0.16em] text-accent-dark uppercase">
             Le quartier et les communes voisines

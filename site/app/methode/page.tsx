@@ -11,9 +11,9 @@ import BlocAssurance from "@/components/assurance/BlocAssurance";
 import { ShieldCheck, Zap, PhoneCall, Smartphone } from "lucide-react";
 import { SITE_URL } from "@/lib/site-content";
 
-const TITLE = "Notre méthode : coursier express, une course dédiée par envoi";
+const TITLE = "Société de coursier à Paris : 4 étapes, 45 min d'enlèvement";
 const DESCRIPTION =
-  "De la commande à la preuve de remise : enlèvement en moins de 45 minutes, suivi en direct et remise horodatée, 7j/7 de 8h à 23h.";
+  "Comment nous tenons l'enlèvement en 45 min : flotte propre, traçabilité, interlocuteur unique. La méthode One Connexion, étape par étape.";
 
 export const metadata = {
   title: { absolute: TITLE },
@@ -128,7 +128,14 @@ export default function MethodePage() {
       <section id="methode" className="border-y border-line bg-paper-card">
         <div className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] py-10">
           <div className="mb-5 font-mono text-[11px] tracking-[0.16em] text-accent-dark uppercase">Méthode</div>
-          <h2 className={H2}>Les 4 étapes d&apos;une course dédiée</h2>
+          <h2 className="mb-6 max-w-[24ch] text-[clamp(28px,3vw,40px)] font-bold leading-[1.1] tracking-[-0.03em]">
+            Les 4 étapes d&apos;une course dédiée
+          </h2>
+          <p className="mb-14 max-w-[68ch] text-[15.5px] leading-[1.7] text-muted">
+            Notre engagement : un enlèvement en moins de 45 minutes, sous réserve de disponibilité au moment de la
+            commande, puis un trajet direct jusqu&apos;au destinataire. Les quatre étapes ci-dessous décrivent comment
+            nous le tenons.
+          </p>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-10">
             {STEPS.map((item) => (
               <div key={item.step} className="border-t-2 border-ink pt-[22px]">
@@ -218,6 +225,19 @@ export default function MethodePage() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 6. Clôture : entrée de prix */}
+      <section className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] pb-14">
+        <div className={`border-t border-line pt-14 ${COL}`}>
+          <h2 className={H2_COL}>Une course dédiée dès 28 € TTC</h2>
+          <p className="max-w-[68ch] text-[15.5px] leading-[1.7] text-muted">
+            À Paris, une course dédiée coûte 28 € TTC en Normal (3 h), 42 € TTC en Urgent (1 h 30) et 56 € TTC en
+            Super (1 h). Le prix s&apos;affiche avant de commander ; l&apos;enlèvement, le suivi et la preuve de remise
+            sont compris. La petite couronne et le reste de l&apos;Île-de-France sont détaillés sur notre{" "}
+            <Link href="/tarifs" className={LINK}>grille de tarifs</Link>.
+          </p>
         </div>
       </section>
 

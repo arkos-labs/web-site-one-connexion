@@ -165,7 +165,9 @@ export default function ServicesIndexPage() {
               <Link href="/services/coursier-express-paris" className={LINK_CLASS}>coursier express Paris</Link>{" "}
               part dès la confirmation. Pour comprendre comment travaillent nos
               deux-roues, voyez notre{" "}
-              <Link href="/services/coursier-moto-paris" className={LINK_CLASS}>coursier moto Paris</Link>.
+              <Link href="/services/coursier-moto-paris" className={LINK_CLASS}>coursier moto Paris</Link>. Les
+              20 arrondissements sont détaillés sur notre page{" "}
+              <Link href="/zones/paris" className={LINK_CLASS}>coursier Paris</Link>.
             </p>
           </div>
           <div>

@@ -17,9 +17,9 @@ const slugOf = (v: string) =>
   v.replace(" (limite)", "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "-").replace(/[^\w\-]+/g, "").replace(/\-\-+/g, "-").replace(/^-+/, "").replace(/-+$/, "");
 import { MapPin } from "lucide-react";
 
-const TITLE = "Coursier banlieue Paris : courses en petite couronne";
+const TITLE = "Coursier banlieue Paris : 92, 93, 94 en course dédiée";
 const DESCRIPTION =
-  "Coursier en banlieue parisienne : courses dédiées vers et depuis la petite couronne, pour les entreprises qui ont besoin d'un envoi suivi.";
+  "Courses dédiées en petite couronne : enlèvement sous 45 min, tarif dès 39 € TTC et suivi jusqu'à la remise. 7j/7 sur le 92, 93 et 94.";
 const H2 = "text-[clamp(26px,3vw,38px)] font-bold leading-[1.1] tracking-[-0.03em]";
 const LINK = "font-medium text-ink underline decoration-accent underline-offset-4 hover:text-accent-dark";
 
@@ -237,6 +237,10 @@ export default function ZonePetiteCouronne() {
             Urgent (1 h 30) et {PRIX.super} TTC en Super (1 h), kilomètres compris jusqu&apos;à {PC_INCLUDED_KM} km
             de route.
           </p>
+          <p className="border-l-[3px] border-accent bg-paper-card px-5 py-4 font-semibold text-ink">
+            Petite couronne, jusqu&apos;à {PC_INCLUDED_KM} km : {PRIX.normal} TTC en Normal · {PRIX.urgent} TTC en
+            Urgent · {PRIX.super} TTC en Super
+          </p>
           <p>
             Au-delà, chaque kilomètre en plus coûte {PRIX.km} TTC en Normal : un trajet de 15 km par la route
             revient ainsi à {euro(gridPrice("standard", 1) + (15 - PC_INCLUDED_KM) * pcKmPrice("standard"))} TTC.
@@ -269,8 +273,8 @@ export default function ZonePetiteCouronne() {
             <p>
               Notre siège est implanté à Saint-Mandé (94160), ce qui nous place au cœur de la
               petite couronne Est. Cette position géographique nous permet d'intervenir rapidement
-              dans le Val-de-Marne et d'accéder à Paris intramuros comme aux autres départements
-              de petite couronne en moins de 30 minutes. Dans Paris même, voyez notre page{" "}
+              dans le Val-de-Marne, à Paris intramuros comme dans les autres départements
+              de petite couronne. Dans Paris même, voyez notre page{" "}
               <Link href="/zones/paris" className={LINK}>coursier Paris</Link>.
             </p>
           </div>
@@ -297,9 +301,10 @@ export default function ZonePetiteCouronne() {
         </div>
       </section>
 
-      {/* ── Industries petite couronne (sans H2 : hors plan) ── */}
+      {/* ── Industries petite couronne : cas d'usage rattachés au H2 « Ce que nous transportons » ── */}
       <section className="bg-paper">
         <div className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] py-[72px]">
+          <p className="mb-4 font-mono text-[11px] tracking-[0.16em] text-accent-dark uppercase">Cas d&apos;usage</p>
           <p className={`mb-10 ${H2}`}>Industries principales en petite couronne</p>
           <div className="grid gap-6 md:grid-cols-2">
             {[
@@ -360,8 +365,8 @@ export default function ZonePetiteCouronne() {
       <section className="bg-paper border-t border-line">
         <div className="mx-auto max-w-[800px] px-[clamp(20px,4vw,28px)] py-[72px]">
           <div className="mb-10 text-center">
-            <div className="mb-4 font-mono text-[11px] tracking-[0.16em] text-accent-dark uppercase">Foire Aux Questions</div>
-            <p className={H2}>Vos questions sur la livraison en banlieue parisienne</p>
+            <div className="mb-4 font-mono text-[11px] tracking-[0.16em] text-accent-dark uppercase">Livraison en banlieue parisienne</div>
+            <h2 className={H2}>Questions fréquentes</h2>
           </div>
           <div className="flex flex-col gap-4">
             {FAQ.map((faq, i) => (

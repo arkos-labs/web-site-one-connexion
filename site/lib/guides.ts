@@ -39,6 +39,10 @@ export interface Guide {
   faqHeading?: boolean;
   /** Dernière modification de fond (schéma Article dateModified) ; à défaut, `published`. */
   modified?: string; // ISO
+  /** Libellé du fil d'Ariane (schéma BreadcrumbList) ; à défaut, `title`. */
+  breadcrumb?: string;
+  /** Paragraphes de clôture, affichés après la FAQ. Liens [ancre](/chemin). */
+  outro?: string[];
 }
 
 export const GUIDES: Guide[] = [
@@ -238,13 +242,13 @@ export const GUIDES: Guide[] = [
     slug: "prix-coursier-express-paris",
     title: "Prix d'un coursier express à Paris : ce qui fait varier le tarif",
     h1: "Prix coursier Paris : ce qui fait varier la facture",
-    seoTitle: "Prix coursier Paris : comprendre le coût d'une course",
+    seoTitle: "Prix coursier Paris : tarifs 2026 et ce qui fait la facture",
     description:
-      "Prix d'un coursier à Paris : ce qui fait varier la facture, les postes de coût et les questions à poser avant de commander une course express.",
+      "28 € TTC une course dédiée à Paris, 39 € en petite couronne, 2 €/km au-delà de 8 km. La grille complète et les 5 erreurs de calcul.",
     summary:
       "Tarif d'un coursier à Paris : distance, délai, zone et volume. Comment connaître le prix avant de commander.",
     intro:
-      "Il n'existe pas de prix unique pour un coursier : la même course peut varier selon quelques critères précis. Les connaître permet de comparer des offres sur des bases identiques.",
+      "À Paris, une course dédiée coûte 28 € TTC en Normal, livrée sous 3 h, avec un enlèvement en moins de 45 minutes, sous réserve de disponibilité au moment de la commande. Au-delà de ce prix d'appel, la même course peut varier selon quelques critères précis : les connaître permet de comparer des offres sur des bases identiques.",
     sections: [
       {
         heading: "Prix coursier Paris : les composantes du tarif",
@@ -1295,6 +1299,104 @@ export const GUIDES: Guide[] = [
     ],
     service: { href: "/services/coursier-avocat-notaire", label: "Coursier avocat et notaire" },
     published: "2026-11-26",
+  },
+  {
+    slug: "meilleur-coursier-paris-2026",
+    title: "Comparatif des coursiers à Paris en 2026 : critères de choix",
+    breadcrumb: "Comparatif",
+    h1: "Comparatif des meilleurs coursiers à Paris en 2026",
+    seoTitle: "Meilleur coursier à Paris 2026 : comparatif et critères de choix",
+    description:
+      "Comparatif des coursiers à Paris en 2026 : délais réels, tarifs, traçabilité. Nos critères, les limites de chaque option, et notre place dans le tableau.",
+    summary:
+      "Cinq critères pour choisir un coursier à Paris : délai d'enlèvement, course dédiée, tarif TTC, traçabilité, interlocuteur. Le tableau, et les cas où nous ne sommes pas le bon choix.",
+    intro:
+      "Choisir un coursier à Paris, c'est comparer des offres qui ne publient pas les mêmes informations. Cette page pose cinq critères, les applique à quatre types d'acteurs, et dit aussi quand One Connexion n'est pas la bonne réponse.",
+    sections: [
+      {
+        heading: "Comment ce comparatif est construit",
+        paragraphs: [
+          "Nous avons retenu cinq critères et posé les mêmes questions à chaque type d'acteur : délai d'enlèvement, course dédiée ou regroupée, tarif TTC affiché avant la commande, suivi et preuve de remise, facturation entreprise. Les tarifs sont exprimés TTC, et la date de mise à jour de la page figure sous le tableau.",
+          "One Connexion figure dans le tableau comme une option parmi les autres. Quand une information n'est pas publiée par un acteur, nous ne l'estimons pas : la case l'indique. Et la page dit aussi dans quels cas notre service n'est pas le bon choix.",
+        ],
+      },
+      {
+        heading: "Les 5 critères pour choisir un coursier",
+        paragraphs: [
+          "Délai réel d'enlèvement : le temps entre la confirmation de la commande et le passage du coursier à l'adresse d'enlèvement, disponibilité comprise. Un délai de livraison affiché sans délai d'enlèvement ne dit rien.",
+          "Course dédiée ou regroupement : un coursier pour un seul envoi, ou un colis qui attend la fin d'une tournée avec d'autres arrêts. C'est ce qui décide si l'heure annoncée tient.",
+          "Tarif TTC affiché avant commande : un montant définitif, TVA comprise, visible avant de valider, avec les kilomètres et les suppléments éventuels déjà inclus. Un prix « à partir de » annoncé au téléphone n'est pas un prix.",
+          "Traçabilité et preuve de remise : l'heure de prise en charge, le suivi de la course, le nom du destinataire et l'heure de remise consignés, puis restituables après la course.",
+          "Interlocuteur unique : la même personne ou la même équipe, joignable pendant la course, qui connaît vos adresses et vos consignes, plutôt qu'un formulaire anonyme rouvert à chaque envoi.",
+        ],
+      },
+      {
+        heading: "Tableau comparatif des coursiers à Paris",
+        paragraphs: [
+          "Le tableau compare One Connexion à trois types d'acteurs. Pour ces derniers, les pratiques varient d'une entreprise à l'autre : vérifiez-les auprès de celle que vous consultez.",
+        ],
+        table: {
+          head: ["Acteur", "Délai annoncé", "Course dédiée", "Tarif d'entrée", "Suivi", "Facturation entreprise"],
+          rows: [
+            [
+              "oneconnexion.com",
+              "Enlèvement en moins de 45 min ; livraison 3 h / 1 h 30 / 1 h",
+              "Oui, un coursier par envoi",
+              "28 € TTC à Paris (Normal 3 h)",
+              "Suivi en direct et preuve de remise horodatée",
+              "Compte entreprise, facture à 30 jours",
+            ],
+            ["Plateforme de mise en relation", "À vérifier au moment de la lecture", "À vérifier au moment de la lecture", "À vérifier au moment de la lecture", "À vérifier au moment de la lecture", "À vérifier au moment de la lecture"],
+            ["Réseau national", "À vérifier au moment de la lecture", "À vérifier au moment de la lecture", "À vérifier au moment de la lecture", "À vérifier au moment de la lecture", "À vérifier au moment de la lecture"],
+            ["Coursier indépendant", "À vérifier au moment de la lecture", "À vérifier au moment de la lecture", "À vérifier au moment de la lecture", "À vérifier au moment de la lecture", "À vérifier au moment de la lecture"],
+          ],
+          note: "Page mise à jour le 29/11/2026. Délai d'enlèvement One Connexion sous réserve de disponibilité au moment de la commande.",
+          prose: true,
+        },
+      },
+      {
+        heading: "Comment choisir selon votre besoin",
+        paragraphs: [
+          "Cabinet juridique : l'heure de dépôt au greffe commande tout. La priorité va à la preuve de remise nominative et horodatée, puis au délai d'enlèvement. Le prix vient après.",
+          "Laboratoire : la température et le délai de stabilité fixent la faisabilité. La priorité va à la course dédiée, au contenant convenu à la commande et, quand le protocole l'exige, au relevé de température.",
+          "E-commerçant : tout part de la promesse faite au client final. La priorité va au tarif TTC connu avant la commande et au volume que le coursier peut prendre, jusqu'à 18 kg dans le top-case.",
+        ],
+      },
+      {
+        heading: "Quand One Connexion n'est pas le bon choix",
+        paragraphs: [
+          "Notre flotte est composée de deux-roues : au-delà de 18 kg, ou pour un envoi volumineux qui ne tient pas dans un top-case, un transporteur en utilitaire est plus adapté. Nous ne desservons pas les adresses hors Île-de-France. Pour de gros volumes réguliers sans heure de remise engageante, une mutualisation coûte moins cher qu'une course dédiée. Et si votre budget passe avant l'heure de remise, une plateforme mutualisée ou un envoi postal répondront mieux à votre besoin.",
+        ],
+      },
+    ],
+    faqHeading: true,
+    faq: [
+      {
+        question: "Comment ce comparatif a-t-il été établi ?",
+        answer:
+          "Avec cinq critères (délai d'enlèvement, course dédiée, tarif TTC, traçabilité, interlocuteur) et les mêmes questions pour chaque type d'acteur. One Connexion figure dans le tableau. Les informations que les autres acteurs ne publient pas sont signalées, pas estimées, et la date de mise à jour figure sous le tableau.",
+      },
+      {
+        question: "One Connexion est-il le moins cher à Paris ?",
+        answer:
+          "Non. 28 € TTC est un prix d'entrée pour une course dédiée, livrée sous 3 h. Une plateforme mutualisée, qui regroupe les envois, peut afficher un prix plus bas : vous payez alors une heure d'arrivée moins prévisible.",
+      },
+      {
+        question: "Que se passe-t-il si le coursier est en retard ?",
+        answer:
+          "Nous vous appelons, nous vous confirmons un nouveau créneau et nous prévenons le destinataire si vous le souhaitez. Notre engagement porte sur l'enlèvement en moins de 45 minutes, sous réserve de disponibilité au moment de la commande.",
+      },
+      {
+        question: "Course dédiée ou course regroupée : comment trancher ?",
+        answer:
+          "Selon l'heure de remise. Si elle est engageante (audience, rendez-vous, échéance), prenez une course dédiée. Si elle est indicative et que l'envoi peut attendre, une course regroupée suffit et coûte moins cher.",
+      },
+    ],
+    outro: [
+      "Pour aller plus loin, consultez nos [tarifs complets](/tarifs) par zone et par délai. Pour un acte ou un document sensible, voyez notre service de [plis confidentiels](/services/plis-confidentiels), et pour un échantillon sanguin, le [transport de prélèvements sanguins](/services/transport-prelevements-sang). Les [villes desservies](/zones) sont détaillées zone par zone.",
+    ],
+    service: { href: "/tarifs", label: "Grille tarifaire" },
+    published: "2026-11-29",
   },
 ];
 

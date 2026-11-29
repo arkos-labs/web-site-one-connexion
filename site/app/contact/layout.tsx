@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import PageSchema from "@/components/PageSchema";
 
 export const metadata: Metadata = {
-  title: { absolute: "Contacter ONE CONNEXION : coursier express en Île-de-France" },
+  title: { absolute: "Contact coursier Paris : devis et enlèvement sous 45 min" },
   description:
-    "Un envoi à organiser ? Contactez notre équipe coursier : réponse rapide, devis immédiat, prise en charge en moins de 45 minutes en Île-de-France.",
+    "Une course à organiser à Paris ou en Île-de-France ? Décrivez votre envoi : devis sur demande, enlèvement sous 45 min.",
   alternates: { canonical: "/contact" },
   openGraph: {
     images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "ONE CONNEXION - Coursier B2B Paris & Île-de-France" }],

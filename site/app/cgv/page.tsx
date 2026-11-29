@@ -74,18 +74,62 @@ export default function CGV() {
             Sa responsabilité est limitée conformément aux dispositions du Code de commerce relatives au
             contrat de transport. En cas de perte ou d&apos;avarie, la réclamation doit être formulée par
             écrit dans un délai de 3 jours suivant la livraison. L&apos;indemnisation est plafonnée à la
-            valeur déclarée des marchandises, dans la limite du plafond par sinistre prévu à l&apos;article 7
-            ({ASSURANCE.plafondParSinistre} par sinistre).
+            valeur déclarée des marchandises, dans la limite de {ASSURANCE.plafondParSinistre} par sinistre,
+            franchise déduite, au titre de la police Helvetia n° {ASSURANCE.police} décrite à l&apos;article 9.
           </p>
         </div>
 
         <div>
-          <h2 id="assurance" className="mb-2 text-lg font-bold text-ink">Article 7 - Assurance et valeur déclarée</h2>
+          <h2 className="mb-2 text-lg font-bold text-ink">Article 7 - Objets interdits et réglementés</h2>
+          <p>
+            Le Prestataire ne transporte pas : les espèces, les armes et munitions, les stupéfiants, les denrées
+            périssables et les matières dangereuses relevant de la réglementation ADR. Le Prestataire peut refuser
+            la prise en charge d&apos;un envoi qui en contient, sans indemnité pour le Client. Le Client garantit
+            l&apos;exactitude de la nature de l&apos;envoi déclarée à la commande : en cas de déclaration inexacte, il
+            reste responsable des conséquences, notamment des dommages causés au coursier, au véhicule ou aux tiers.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="mb-2 text-lg font-bold text-ink">Article 8 - Poids et dimensions</h2>
+          <p>
+            Une course transporte au plus 18 kg, dans un top-case d&apos;environ 60 × 40 cm. Au-delà de ce poids
+            ou de ce gabarit, la prise en charge n&apos;est possible qu&apos;après accord préalable du Prestataire :
+            le Client appelle avant de commander pour vérifier la faisabilité. Un envoi qui dépasse ces limites
+            sans accord préalable peut être refusé à l&apos;enlèvement.
+          </p>
+        </div>
+
+        <div>
+          <h2 id="assurance" className="mb-2 text-lg font-bold text-ink">Article 9 - Assurance et valeur déclarée</h2>
           <AssuranceContenu />
         </div>
 
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Article 8 - Annulation</h2>
+          <h2 className="mb-2 text-lg font-bold text-ink">Article 10 - Force majeure</h2>
+          <p>
+            Constitue un cas de force majeure tout événement échappant au contrôle du Prestataire, qui ne pouvait
+            être raisonnablement prévu lors de la commande et dont les effets ne peuvent être évités par des mesures
+            appropriées, au sens de l&apos;article 1218 du Code civil, par exemple, lorsqu&apos;ils en réunissent les
+            conditions : intempéries exceptionnelles, fermeture de voies décidée par les autorités, émeutes ou
+            grèves générales. Il suspend les
+            obligations du Prestataire pendant sa durée. Les courses qui n&apos;ont pas pu être exécutées sont
+            remboursées au Client.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="mb-2 text-lg font-bold text-ink">Article 11 - Révision des CGV</h2>
+          <p>
+            La version en vigueur et sa date figurent en tête de la présente page. Le Prestataire peut modifier
+            les CGV ; le Client en est informé par leur publication sur le site, et les clients titulaires
+            d&apos;un compte par courriel. Les nouvelles CGV s&apos;appliquent aux seules commandes passées après
+            leur date d&apos;entrée en vigueur.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="mb-2 text-lg font-bold text-ink">Article 12 - Annulation</h2>
           <p>
             Toute annulation d&apos;une course déjà prise en charge pourra donner lieu à la facturation
             de la prestation. L&apos;annulation avant la prise en charge est gratuite.
@@ -93,7 +137,7 @@ export default function CGV() {
         </div>
 
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Article 9 - Données personnelles</h2>
+          <h2 className="mb-2 text-lg font-bold text-ink">Article 13 - Données personnelles</h2>
           <p>
             Les données collectées sont traitées conformément au RGPD. Pour toute demande relative à vos
             données, contactez-nous à <a href={`mailto:${EMAIL}`} className="text-accent hover:underline">{EMAIL}</a>.
@@ -101,7 +145,7 @@ export default function CGV() {
         </div>
 
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Article 10 - Droit applicable</h2>
+          <h2 className="mb-2 text-lg font-bold text-ink">Article 14 - Droit applicable</h2>
           <p>
             Les présentes CGV sont soumises au droit français. En cas de litige, les parties s&apos;efforceront
             de trouver une solution amiable. À défaut, le litige sera porté devant les tribunaux compétents

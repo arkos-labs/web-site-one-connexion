@@ -164,7 +164,7 @@ export const coursierExpressParis: Service = {
         title: "Délais réels : moins de 45 minutes, 7j/7, 8h–23h",
         paragraphs: [
           "Pour une course express, l’enlèvement se fait en moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande ; nous confirmons le délai avant d’engager la course. Ensuite, le délai de livraison dépend de la formule choisie : Normal sous 3 h, Urgent sous 1 h 30, Super sous 1 h.",
-          "Contrairement à une livraison mutualisée, où votre colis attend la fin d’une tournée avec plusieurs arrêts, la course dédiée part pour votre seul envoi : la course est dédiée, sans regroupement : aucune attente liée à d'autres envois. Notre [flotte de coursiers moto](/flotte) se faufile là où un utilitaire reste bloqué, ce qui fait la différence aux heures de pointe. Le prix de chaque formule figure sur la page [tarif coursier Paris](/tarifs) et s’affiche avant de commander.",
+          "Contrairement à une livraison mutualisée, où votre colis attend la fin d’une tournée avec plusieurs arrêts, la course dédiée part pour votre seul envoi : la course est dédiée, sans regroupement : aucune attente liée à d'autres envois. Notre [flotte de coursiers moto](/flotte) se faufile là où un utilitaire reste bloqué, ce qui fait la différence aux heures de pointe. Le prix de chaque formule figure sur la page [tarif coursier Paris](/tarifs) et s’affiche avant de commander ; notre guide détaille le [prix d’une course express](/guides/prix-coursier-express-paris).",
         ],
       },
       {

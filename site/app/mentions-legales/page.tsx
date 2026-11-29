@@ -66,6 +66,7 @@ export default function MentionsLegales() {
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Responsabilité civile contractuelle du transporteur : jusqu&apos;à 33 000 € par sinistre.</li>
             <li>Franchise : 1 000 € en cas de vol des marchandises en transit, 150 € pour les autres dommages.</li>
+            <li>Responsabilité civile à l&apos;égard des tiers et des préposés : jusqu&apos;à 9 000 000 € par sinistre et/ou par année d&apos;assurance.</li>
             <li>
               Une assurance de la marchandise à sa valeur réelle (« ad valorem ») peut être souscrite sur
               demande, avant la prise en charge, avec une cotisation calculée au cas par cas.

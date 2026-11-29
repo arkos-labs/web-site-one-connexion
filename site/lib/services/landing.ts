@@ -16,22 +16,28 @@ export type LandingService = {
   description: string;
   h1: string;
   intro: string;
-  sections: { title: string; paragraphs: string[] }[];
+  sections: { title: string; paragraphs: string[]; /** Tableau affiché sous les paragraphes. */ table?: { head: string[]; rows: string[][] } }[];
   /** Plan étendu : H2 « Questions fréquentes » + schéma FAQPage. */
   faq?: { question: string; answer: string }[];
   /** Offres chiffrées (TTC) exposées en schema.org Offer. */
   offers?: { name: string; price: number }[];
+  /** Appel à l'action de fin de page (titre en texte, hors plan des H2). */
+  cta?: { title: string; text: string };
 };
 
 import { gridPrice } from "../pricing";
+
+// 58,5 → « 58,50 », 42 → « 42 »
+const eur = (n: number) =>
+  n.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 
 export const LANDING_SERVICES: LandingService[] = [
   {
     slug: "coursier-laboratoire",
     name: "Coursier pour laboratoire",
-    title: "Coursier pour laboratoire à Paris : prélèvements et matériel",
+    title: "Coursier pour laboratoire : échantillons en course dédiée",
     description:
-      "Coursier pour laboratoire à Paris : transport de prélèvements, de matériel et de documents en course dédiée, traçabilité de la prise en charge à la remise.",
+      "Prélèvements, échantillons, matériel : un coursier dédié par envoi, enlèvement sous 45 min, remise tracée. 7j/7 en Île-de-France.",
     h1: "Coursier pour laboratoire : une course dédiée par envoi",
     intro:
       "Un laboratoire confie ses prélèvements, son matériel et ses documents à un coursier qui vient les chercher sur place. L’envoi part seul, dans le contenant convenu, et va directement au destinataire. Il est remis en main propre, et la prise en charge comme la remise sont enregistrées.",
@@ -41,13 +47,14 @@ export const LANDING_SERVICES: LandingService[] = [
         paragraphs: [
           "Les envois d’un laboratoire sont variés : prélèvements et échantillons à acheminer vers un plateau technique ou un laboratoire partenaire, consommables et matériel entre deux sites, pièces pour un appareil d’analyse, documents et comptes rendus à remettre à un établissement ou à un prescripteur.",
           "Chacun part en course dédiée : un coursier pour un seul envoi, sans le mêler aux colis d’autres clients. C’est ce qui le distingue de la mutualisation, où un même trajet regroupe plusieurs envois et plusieurs arrêts.",
+          "Le coursier prend l’envoi en charge en moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande. Comme il n’y a aucun regroupement, il n’attend pas d’autres colis et ne fait aucun détour : le temps passé en transport est celui du trajet.",
         ],
       },
       {
         title: "Prélèvements et matériel : les précautions de transport",
         paragraphs: [
           "Le conditionnement est préparé par le laboratoire, selon ses protocoles. Le coursier transporte le colis fermé, calé et dans le sens indiqué, sans jamais l’ouvrir.",
-          "Quand l’envoi doit rester au frais, le contenant isotherme est convenu à la commande pour préserver la chaîne du froid pendant le trajet. Les conditions à respecter sont celles que vous fixez : nous confirmons la faisabilité avant d’engager la course.",
+          "Quand l’envoi doit rester au frais, le contenant isotherme est convenu à la commande, et la remise est horodatée. Les conditions à respecter sont celles que vous fixez : nous confirmons la faisabilité avant d’engager la course.",
           "La remise se fait en main propre, au service ou à la personne désignés, jamais dans une boîte ou à un accueil non prévu.",
         ],
       },
@@ -62,10 +69,12 @@ export const LANDING_SERVICES: LandingService[] = [
         title: "Organiser une course pour votre laboratoire",
         paragraphs: [
           "Commandez en ligne ou par téléphone en indiquant l’adresse d’enlèvement, le destinataire, la nature de l’envoi et les conditions de transport. Pour des envois réguliers entre plusieurs sites, nous convenons à l’avance des adresses, des contenants et des personnes à prévenir.",
+          "Une course se déroule en quatre temps. La commande, où vous précisez le contenant et l’heure limite d’arrivée. L’enlèvement, en moins de 45 minutes, avec l’heure de prise en charge enregistrée. Le trajet direct, suivi en ligne, avec un coursier joignable. La remise en main propre au service désigné, avec le nom de la personne qui reçoit et l’heure.",
+          `Le prix dépend de la zone et du délai, jamais de la nature de l’envoi. À Paris, une course coûte ${gridPrice("standard", 0)} € TTC en Normal (sous 3 h), ${gridPrice("urgent", 0)} € TTC en Urgent (sous 1 h 30) et ${gridPrice("flash", 0)} € TTC en Super (sous 1 h).`,
         ],
       },
       {
-        title: "Prélèvements et chaîne du froid",
+        title: "Prélèvements à conserver au frais",
         paragraphs: [
           "Pour un prélèvement qui doit rester au frais, le contenant isotherme est convenu à la commande et préparé par le laboratoire. Le coursier le transporte fermé, sans l’ouvrir, et va directement chez le destinataire pour limiter la durée du trajet. Le détail du service figure sur notre page de [transport de prélèvements sanguins](/services/transport-prelevements-sang).",
           "Le [guide des prélèvements médicaux](/guides/transport-de-prelevements-medicaux) explique comment préparer l’envoi, quel conditionnement prévoir et ce que le coursier prend en charge ou non. Pour les établissements d’hébergement, lisez aussi notre guide du [coursier pour EHPAD](/guides/coursier-ehpad-logistique-des-soins).",
@@ -117,9 +126,9 @@ export const LANDING_SERVICES: LandingService[] = [
   {
     slug: "coursier-avocat-notaire",
     name: "Coursier avocat et notaire",
-    title: "Coursier avocat et notaire à Paris : actes et pièces",
+    title: "Coursier avocat et notaire : actes en course dédiée",
     description:
-      "Coursier pour avocat et notaire à Paris : transport de pièces, actes et dossiers en course dédiée, remise en main propre et suivi de chaque envoi.",
+      "Contrat, acte, dossier de procédure : un coursier unique, enlèvement sous 45 min, remise en main propre. Cabinets, études, tribunaux.",
     h1: "Coursier avocat et notaire : vos documents en course dédiée",
     intro:
       "Un cabinet d’avocats et une étude notariale n’envoient pas les mêmes documents, mais ils ont la même exigence : que l’envoi arrive à la bonne personne, et qu’on puisse le prouver. Chaque course part seule et se termine par une remise en main propre.",
@@ -150,6 +159,8 @@ export const LANDING_SERVICES: LandingService[] = [
         title: "Organiser une course pour votre cabinet",
         paragraphs: [
           "Commandez en ligne ou par téléphone avec l’adresse d’enlèvement, la destination, le nom du destinataire et l’heure limite. Nous confirmons la faisabilité avant d’engager la course. Pour les envois réguliers d’un cabinet ou d’une étude, un compte regroupe les courses de tous les collaborateurs.",
+          "Le coursier vient chercher le dossier au cabinet ou à l’étude en moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande. Il part ensuite directement vers le destinataire, sans autre arrêt.",
+          `À Paris, la course coûte ${gridPrice("standard", 0)} € TTC en Normal (sous 3 h), ${gridPrice("urgent", 0)} € TTC en Urgent (sous 1 h 30) et ${gridPrice("flash", 0)} € TTC en Super (sous 1 h). Pour une audience ou une signature à heure fixe, choisissez Urgent ou Super. Le prix ne dépend pas du contenu du dossier, et il s’affiche avant de valider la commande.`,
         ],
       },
       {
@@ -164,6 +175,7 @@ export const LANDING_SERVICES: LandingService[] = [
         paragraphs: [
           "À la remise, le nom de la personne qui reçoit l’envoi et l’heure sont enregistrés. Cette preuve peut être jointe au dossier du client, pour établir qu’une pièce ou un acte a bien été remis à la date et à l’heure voulues.",
           "L’avancement de la course est consultable en ligne depuis la prise en charge, et le coursier reste joignable. Vous pouvez prévenir le destinataire de l’arrivée, ce qui évite l’attente à l’accueil.",
+          "La traçabilité suit trois moments. À l’enlèvement, l’heure de prise en charge est enregistrée. Pendant le trajet, la course est suivie en ligne. À la remise, le dossier est remis en main propre, contre signature, à la personne désignée : son nom et l’heure sont consignés.",
         ],
       },
       {
@@ -205,9 +217,9 @@ export const LANDING_SERVICES: LandingService[] = [
   {
     slug: "coursier-dimanche-paris",
     name: "Coursier dimanche Paris",
-    title: "Coursier le dimanche à Paris : course dédiée 7j/7",
+    title: "Coursier dimanche à Paris : courses dédiées 7j/7",
     description:
-      "Besoin d'un coursier le dimanche à Paris ? Une course dédiée par envoi, prise en charge en moins de 45 minutes, suivi en direct et remise horodatée.",
+      "Dimanche et jours fériés : un coursier dédié par envoi, enlèvement sous 45 min, suivi en direct. Île-de-France, sur réservation.",
     h1: "Coursier dimanche Paris : une course dédiée le week-end",
     intro:
       "Certains envois ne peuvent pas attendre le lundi. Le dimanche, un coursier prend en charge votre document ou votre colis et le remet directement au destinataire, avec le même suivi qu’en semaine.",
@@ -237,6 +249,7 @@ export const LANDING_SERVICES: LandingService[] = [
         title: "Organiser une course pour le dimanche",
         paragraphs: [
           "Pour une course le dimanche, contactez-nous en amont avec l’adresse d’enlèvement, la destination et l’heure souhaitée : nous confirmons la faisabilité avant d’engager le coursier.",
+          "Le plus sûr est de réserver la veille : une course programmée le samedi pour le dimanche fixe l’heure d’enlèvement à l’avance, et le coursier est affecté avant même que vous ayez à y penser. Une demande faite le dimanche même reste possible, de 8h à 23h, avec un enlèvement en moins de 45 minutes, sous réserve de disponibilité au moment de la commande.",
         ],
       },
       {
@@ -280,16 +293,16 @@ export const LANDING_SERVICES: LandingService[] = [
       {
         question: "Comment connaître le prix d’une course le dimanche ?",
         answer:
-          "Le prix dépend de la zone et du délai choisi, et il s’affiche avant de valider la commande.",
+          `Le dimanche, les tarifs sont ceux de la semaine, sans majoration : à Paris, ${gridPrice("standard", 0)} € TTC en Normal (sous 3 h), ${gridPrice("urgent", 0)} € TTC en Urgent (sous 1 h 30) et ${gridPrice("flash", 0)} € TTC en Super (sous 1 h). En petite couronne, une course démarre à ${gridPrice("standard", 1)} € TTC en Normal. Le prix exact s’affiche avant de valider la commande.`,
       },
     ],
   },
   {
     slug: "coursier-urgent-paris",
     name: "Coursier urgent Paris",
-    title: "Coursier urgent Paris : course dédiée en moins de 45 minutes",
+    title: "Coursier urgent Paris : enlèvement sous 45 min, dès 42 € TTC",
     description:
-      "Coursier urgent à Paris : une course dédiée pour votre envoi pressé, sans mutualisation, avec prise en charge et suivi jusqu'à la remise.",
+      "Envoi pressé à Paris : un coursier dédié part en moins de 45 min, sans regroupement. Urgent 1 h 30 dès 42 € TTC, Super 1 h dès 56 € TTC.",
     h1: "Coursier urgent Paris : une course dédiée en moins de 45 minutes",
     intro:
       "Un envoi devient urgent quand quelqu’un l’attend et qu’il ne peut pas attendre une tournée. Le coursier part pour votre seul envoi et va directement au destinataire.",
@@ -301,6 +314,9 @@ export const LANDING_SERVICES: LandingService[] = [
       {
         title: "Coursier urgent Paris : quand nous appeler",
         paragraphs: [
+          "Un acte à remettre avant une audience : le coursier part du cabinet avec le dossier et le remet au greffe ou à l’avocat qui plaide, avant l’heure que vous avez fixée.",
+          "Un prélèvement qui quitte un laboratoire : il part fermé, dans le contenant convenu à la commande, et va directement au plateau technique, sans arrêt intermédiaire.",
+          "Une pièce qui bloque une ligne de production : le coursier la récupère chez le fournisseur et la livre à l’atelier, sans attendre la tournée d’un transporteur.",
           "Un contrat à faire signer avant la fin de la journée, une pièce manquante qui bloque un dossier ou un chantier, un colis à récupérer chez un fournisseur et à livrer dans la journée, un document oublié avant un rendez-vous : l’urgence vient du besoin, pas du type de colis.",
           "Pour gagner du temps, donnez des adresses complètes, avec le code d’accès, l’étage et le nom de l’entreprise, et un destinataire joignable. Préparez l’envoi fermé avant l’arrivée du coursier : il n’attend pas qu’un document soit imprimé ou signé. Si votre envoi est urgent mais que l’heure limite est plus souple, notre [coursier express Paris](/services/coursier-express-paris) répond au même besoin.",
         ],
@@ -310,6 +326,7 @@ export const LANDING_SERVICES: LandingService[] = [
         paragraphs: [
           "Le coursier prend l’envoi en charge en moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande. Si l’envoi doit être remis avant une heure précise, dites-le à la commande : nous confirmons la faisabilité avant d’engager la course.",
           "Dans un envoi mutualisé, votre colis attend que d’autres soient collectés, puis suit une tournée avec plusieurs arrêts. En course dédiée, le coursier ne transporte que le vôtre : il part de votre adresse et va directement au destinataire. Vous suivez la course en ligne jusqu’à la remise, et le nom de la personne qui reçoit l’envoi est enregistré avec l’heure.",
+          "Dès la confirmation, le dispatcheur affecte le coursier le plus proche de votre adresse d’enlèvement et vous indique qui vient. Pendant le trajet, le coursier reste joignable : si le destinataire change de bureau ou d’étage, ou si l’heure limite se rapproche, vous pouvez le prévenir directement. En cas d’imprévu sur la route, nous vous appelons avant que vous ayez à le faire.",
         ],
       },
       {
@@ -323,10 +340,22 @@ export const LANDING_SERVICES: LandingService[] = [
         title: "Tarifs d’une course urgente",
         paragraphs: [
           `Le prix dépend de la zone la plus éloignée du trajet et du délai choisi. À Paris, une course Urgente (livrée sous 1 h 30) coûte ${gridPrice("urgent", 0)} € TTC et une course Super (sous 1 h) ${gridPrice("flash", 0)} € TTC, contre ${gridPrice("standard", 0)} € TTC pour une course Normale (sous 3 h). Pour une urgence, choisissez Urgent ou Super.`,
-          "Le prix exact s’affiche avant de valider la commande. Retrouvez toute la grille, par zone et par délai, sur la page [tarif coursier Paris](/tarifs).",
+          `En petite couronne (92, 93, 94), une course démarre à ${eur(gridPrice("urgent", 1))} € TTC en Urgent et ${eur(gridPrice("flash", 1))} € TTC en Super, jusqu’à 8 km de route. Le prix exact s’affiche avant de valider la commande. Retrouvez toute la grille, par zone et par délai, sur la page [tarif coursier Paris](/tarifs).`,
         ],
+        table: {
+          head: ["Formule", "Délai de livraison", "Prix à Paris"],
+          rows: [
+            ["Normal", "3 h", `${gridPrice("standard", 0)} € TTC`],
+            ["Urgent", "1 h 30", `${gridPrice("urgent", 0)} € TTC`],
+            ["Super", "1 h", `${gridPrice("flash", 0)} € TTC`],
+          ],
+        },
       },
     ],
+    cta: {
+      title: "Un envoi pressé ?",
+      text: "Commandez en ligne ou appelez-nous : le coursier prend l’envoi en charge en moins de 45 minutes, sous réserve de disponibilité au moment de la commande, et vous suivez la course jusqu’à la remise.",
+    },
     faq: [
       {
         question: "En combien de temps un coursier urgent prend-il mon envoi en charge ?",
@@ -352,6 +381,11 @@ export const LANDING_SERVICES: LandingService[] = [
         question: "Faites-vous des courses urgentes hors de Paris ?",
         answer:
           "Oui, en petite couronne (92, 93, 94) et dans le reste de l’Île-de-France. Le prix dépend de la zone la plus éloignée du trajet et s’affiche avant la commande.",
+      },
+      {
+        question: "Que faut-il préparer avant l’arrivée du coursier ?",
+        answer:
+          "L’envoi fermé, prêt à partir, l’adresse complète avec le code d’accès et l’étage, et le nom d’un destinataire joignable. Si l’envoi doit arriver avant une heure précise, indiquez-la à la commande.",
       },
     ],
   },

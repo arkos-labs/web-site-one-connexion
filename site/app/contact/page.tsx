@@ -5,12 +5,16 @@ import { Mail, Phone, MapPin, Clock, ArrowRight, Send } from "lucide-react";
 import Link from "next/link";
 import { PHONE_DISPLAY, PHONE_TEL, EMAIL, LEGAL, MAPS_URL } from "@/lib/site-content";
 import { HOURS } from "@/lib/hours";
+import { trackEvent } from "@/components/GoogleAnalytics";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     company: "",
+    phone: "",
+    pickupCity: "",
+    shipment: "",
     message: "",
     website: "", // champ piège anti-robots
   });
@@ -30,8 +34,9 @@ export default function ContactPage() {
         body: JSON.stringify(formData),
       });
       if (!res.ok) throw new Error();
+      trackEvent("demande_devis", { form: "contact" });
       setIsSubmitted(true);
-      setFormData({ name: "", email: "", company: "", message: "", website: "" });
+      setFormData({ name: "", email: "", company: "", phone: "", pickupCity: "", shipment: "", message: "", website: "" });
     } catch {
       setError(`Envoi impossible pour le moment. Appelez-nous au ${PHONE_DISPLAY} ou écrivez à ${EMAIL}.`);
     } finally {
@@ -64,6 +69,9 @@ export default function ContactPage() {
           
           {/* Formulaire */}
           <div className="rounded-[4px] border border-line bg-paper-card p-6 shadow-xl shadow-ink/5 sm:p-10">
+            <p className="mb-6 border-l-[3px] border-accent bg-paper px-4 py-3 text-[14.5px] text-ink">
+              <strong>Une course dédiée dès 28 € TTC à Paris</strong>, enlèvement en moins de 45 minutes. Devis sur demande pour les courses régulières.
+            </p>
             <h2 className="mb-2 text-2xl font-bold text-ink">Envoyez-nous un message</h2>
             <p className="mb-8 text-sm text-muted">Nous vous répondrons dans les plus brefs délais.</p>
             
@@ -123,6 +131,46 @@ export default function ContactPage() {
                   />
                 </div>
 
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="contact-phone" className="text-xs font-bold uppercase tracking-wider text-ink">Téléphone</label>
+                    <input
+                      id="contact-phone"
+                      type="tel"
+                      required
+                      minLength={6}
+                      autoComplete="tel"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full rounded-[6px] border border-line bg-paper px-4 py-3.5 text-[14px] text-ink placeholder:text-label/60 transition-colors focus:border-accent focus:bg-paper-card focus:outline-none focus:ring-2 focus:ring-accent/15"
+                      placeholder="06 12 34 56 78"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="contact-city" className="text-xs font-bold uppercase tracking-wider text-ink">Ville d&apos;enlèvement</label>
+                    <input
+                      id="contact-city"
+                      type="text"
+                      value={formData.pickupCity}
+                      onChange={(e) => setFormData({ ...formData, pickupCity: e.target.value })}
+                      className="w-full rounded-[6px] border border-line bg-paper px-4 py-3.5 text-[14px] text-ink placeholder:text-label/60 transition-colors focus:border-accent focus:bg-paper-card focus:outline-none focus:ring-2 focus:ring-accent/15"
+                      placeholder="Paris 8e, Boulogne-Billancourt..."
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="contact-shipment" className="text-xs font-bold uppercase tracking-wider text-ink">Nature et volume de l&apos;envoi</label>
+                  <input
+                    id="contact-shipment"
+                    type="text"
+                    value={formData.shipment}
+                    onChange={(e) => setFormData({ ...formData, shipment: e.target.value })}
+                    className="w-full rounded-[6px] border border-line bg-paper px-4 py-3.5 text-[14px] text-ink placeholder:text-label/60 transition-colors focus:border-accent focus:bg-paper-card focus:outline-none focus:ring-2 focus:ring-accent/15"
+                    placeholder="Ex. : un pli A4, un colis de 5 kg, 10 courses par semaine"
+                  />
+                </div>
+
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-bold uppercase tracking-wider text-ink">Votre demande</label>
                   <textarea
@@ -144,7 +192,7 @@ export default function ContactPage() {
                   disabled={isSending}
                   className="group mt-4 disabled:opacity-60 flex items-center justify-center gap-2 rounded-[6px] bg-accent py-4 text-[14px] font-bold text-white transition-colors hover:bg-accent-dark"
                 >
-                  {isSending ? "Envoi…" : "Envoyer le message"}
+                  {isSending ? "Envoi…" : "Demander mon devis"}
                   <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" strokeWidth={2.5} />
                 </button>
               </form>

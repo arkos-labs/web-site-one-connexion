@@ -18,9 +18,9 @@ export const plisConfidentiels: Service = {
   serviceType: "Transport de plis confidentiels",
 
   seo: {
-    title: "Coursier plis confidentiels à Paris : envoi sous pli scellé",
+    title: "Pli confidentiel à Paris : coursier dédié, enlèvement sous 45 min",
     description:
-      "Transport de plis confidentiels à Paris : course dédiée, pli scellé, remise en main propre contre signature et suivi en direct de la prise en charge à la remise.",
+      "Un coursier, un pli, un seul trajet : aucun regroupement. Prise en charge en moins de 45 min, 7j/7, suivi en direct. Dès 28 € TTC à Paris.",
     keywords: [
       "pli confidentiel",
       "envoi pli confidentiel Paris",
@@ -35,7 +35,7 @@ export const plisConfidentiels: Service = {
   h1: "Pli confidentiel : envoi sécurisé par coursier dédié",
 
   intro:
-    "One Connexion transporte les actes, conclusions et pièces de procédure des cabinets d’avocats, études notariales et offices d’huissiers d’Île-de-France. Chaque pli part en course dédiée, sans regroupement, et arrive avec une preuve de remise nominative. Comment savez-vous que mon pli est bien arrivé ? Au moment de la remise, le coursier enregistre le nom de la personne qui reçoit le pli, prend une photo et horodate la remise. Ces éléments sont transmis dans la minute, puis archivés sur votre compte pendant 12 mois. Pendant la course, vous suivez l’avancement en ligne.",
+    "Un pli confidentiel est un document qui ne doit être remis qu’à son destinataire désigné : acte, conclusions, contrat ou courrier sensible. Il voyage fermé, sans passer par d’autres mains, et n’est remis qu’en main propre. One Connexion l’achemine en course dédiée : un coursier, un pli, un seul trajet, aucun regroupement avec d’autres envois. À Paris, la course démarre à 28 € TTC, remise en main propre comprise. Comment savez-vous que mon pli est bien arrivé ? Au moment de la remise, le coursier enregistre le nom de la personne qui reçoit le pli, prend une photo et horodate la remise. Ces éléments sont transmis dans la minute, puis archivés sur votre compte pendant 12 mois. Pendant la course, vous suivez l’avancement en ligne.",
 
   stats: [
     { value: "< 45 min", label: "Prise en charge" },
@@ -46,7 +46,7 @@ export const plisConfidentiels: Service = {
   context: {
     title: "Pli confidentiel : ce que nous transportons",
     paragraphs: [
-      "Un envoi sous pli confidentiel est un document qui ne doit être remis qu’à son destinataire désigné : acte, conclusions, pièces de procédure, contrat ou courrier sensible. Il voyage fermé, sans regroupement avec d’autres envois, et n’est remis qu’en main propre.",
+      "Nous transportons les actes, conclusions et pièces de procédure des cabinets d’avocats, études notariales et offices d’huissiers d’Île-de-France. Chaque pli part en course dédiée et arrive avec une preuve de remise nominative.",
       "Un acte déposé après la clôture du greffe, c’est un délai forclos. Une pièce remise à une personne non identifiée, c’est une remise contestable. Dans le juridique, le transport ne relève pas de la commodité logistique : il s’inscrit dans la procédure et s’expose aux mêmes contestations qu’elle.",
       "La confidentialité impose une contrainte parallèle. Un pli qui voyage avec quinze autres colis, manipulé par trois personnes successives, ne permet plus d’établir qui a eu accès à quoi. C’est la raison pour laquelle nous n’appliquons aucun regroupement sur ces courses : un coursier, un pli, un trajet.",
       "Concrètement, nous transportons des actes, des contrats, des dossiers juridiques et des résultats d’analyses. Pour les professions du droit, voyez notre [coursier pour avocat et notaire](/services/coursier-avocat-notaire) ; pour les résultats et prélèvements, notre [coursier de laboratoire](/services/coursier-laboratoire).",

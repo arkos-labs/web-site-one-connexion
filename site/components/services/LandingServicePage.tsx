@@ -123,6 +123,28 @@ export default function LandingServicePage({ page }: { page: LandingService }) {
               {s.paragraphs.map((p) => (
                 <p key={p} className="text-[16.5px] leading-[1.65] text-muted"><InlineLinks text={p} /></p>
               ))}
+              {s.table && (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[420px] border-collapse text-[15px]">
+                    <thead>
+                      <tr className="border-b-2 border-ink">
+                        {s.table.head.map((h) => (
+                          <th key={h} className="py-3 pr-6 text-left font-mono text-[11px] tracking-[0.14em] text-label uppercase">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {s.table.rows.map((row) => (
+                        <tr key={row.join("|")}>
+                          {row.map((cell, i) => (
+                            <td key={i} className={`py-4 pr-6 ${i === 0 ? "font-medium text-ink" : "text-muted"}`}>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </section>
         ))}
@@ -141,6 +163,25 @@ export default function LandingServicePage({ page }: { page: LandingService }) {
           </section>
         )}
       </div>
+
+      {page.cta && (
+        <section className="bg-ink text-white">
+          <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-[clamp(20px,4vw,28px)] py-20 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="mb-3 text-[clamp(24px,3vw,36px)] font-bold leading-[1.2] tracking-[-0.02em]">{page.cta.title}</p>
+              <p className="max-w-[60ch] text-[15px] leading-[1.6] text-white/60">{page.cta.text}</p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/#commander" className="rounded-[2px] bg-accent px-[26px] py-[15px] text-center text-[15px] font-semibold text-white hover:bg-accent-dark">
+                Commander une course
+              </Link>
+              <a href={`tel:${PHONE_TEL}`} className="rounded-[2px] border border-white/22 px-[26px] py-[15px] text-center text-[15px] font-semibold text-white hover:border-white">
+                {PHONE_DISPLAY}
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }

@@ -180,6 +180,7 @@ export const PARIS_LOCAL: Record<string, { localGuide: ZoneGuide; faq: ZoneFaqIt
       paragraphs: [
         "Le 12e arrondissement s'étend de la Gare de Lyon et de Bercy, avec le ministère de l'Économie et des Finances et l'Accor Arena, jusqu'au bois de Vincennes. L'hôpital Saint-Antoine et les Quinze-Vingts y forment un pôle de soins, et le quartier d'Aligre un tissu de commerces.",
         "Le 12e est limitrophe de Saint-Mandé, la ville de notre siège : les courses au départ ou à destination de l'est parisien sont parmi les plus courtes de notre réseau. Pour les trains, précisez la gare, l'horaire et le point de rendez-vous ; pour les institutions de Bercy, le nom du destinataire et le bâtiment.",
+        "Nos coursiers couvrent tout l'arrondissement : Bercy, avec ses ministères et ses bureaux le long des quais ; la Gare de Lyon, pour un document à remettre à un voyageur ou à un point de rendez-vous ; Reuilly, avec ses cabinets, ses commerces et ses résidences autour de la rue de Reuilly. Partout dans le 12e, l'enlèvement se fait en moins de 45 minutes, sous réserve de disponibilité au moment de la commande.",
       ],
     },
     faq: [
@@ -270,6 +271,7 @@ export const PARIS_LOCAL: Record<string, { localGuide: ZoneGuide; faq: ZoneFaqIt
       paragraphs: [
         "Le 18e arrondissement est celui de la butte Montmartre, du Sacré-Cœur, de Pigalle et de la Chapelle, avec l'hôpital Bichat-Claude-Bernard au nord. Les escaliers, les rues pavées et les sens uniques de la butte, et le trafic de la Porte de la Chapelle, font de ce quartier l'un des plus contraignants pour une camionnette.",
         "Un coursier en deux-roues y gagne du temps, mais l'adresse reste décisive : sur la butte, certaines rues sont des escaliers ou des impasses piétonnes. Indiquez le numéro, le code et la rue la plus proche accessible en moto. Pour les envois vers l'hôpital Bichat, précisez le service et l'heure limite.",
+        "Nous desservons les trois visages de l'arrondissement : Montmartre, ses ateliers, ses galeries et ses commerces de la butte ; Clignancourt, de la porte du même nom aux rues commerçantes autour de Marcadet ; La Chapelle, ses bureaux et ses axes vers le nord de Paris. Partout dans le 18e, l'enlèvement se fait en moins de 45 minutes, sous réserve de disponibilité au moment de la commande.",
       ],
     },
     faq: [

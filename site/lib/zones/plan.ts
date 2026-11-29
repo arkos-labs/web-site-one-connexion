@@ -27,6 +27,16 @@ const ARRONDISSEMENT_DESCRIPTIONS: Record<string, string> = {
     "Coursier Paris 8e : plis vers Haussmann et le Triangle d'Or, livraisons aux Champs-Élysées et à Saint-Lazare. Course dédiée, suivi jusqu'à la remise.",
   "paris-15e":
     "Coursier Paris 15e : prélèvements vers l'HEGP et Necker, matériel pour la Porte de Versailles, plis à Beaugrenelle. Course dédiée, suivi jusqu'à la remise.",
+  "paris-12e":
+    "Bercy, Gare de Lyon, Reuilly : un coursier dédié par envoi, aucun regroupement, suivi en direct. Tarif Paris dès 28 € TTC, 7j/7.",
+  "paris-18e":
+    "Montmartre, Clignancourt, La Chapelle : un coursier unique par envoi, remise tracée. Enlèvement sous 45 min, tarif Paris dès 28 € TTC.",
+};
+
+/** Titres propres à un arrondissement (plan SEO, novembre 2026). Les autres gardent le titre générique. */
+const ARRONDISSEMENT_TITLES: Record<string, string> = {
+  "paris-12e": "Coursier Paris 12e : enlèvement sous 45 min, 7j/7",
+  "paris-18e": "Coursier Paris 18e : enlèvement sous 45 min, 7j/7",
 };
 
 export function getZonePlan(zone: Zone): ZonePlan | undefined {
@@ -34,7 +44,7 @@ export function getZonePlan(zone: Zone): ZonePlan | undefined {
     const ne = zone.name.replace("Paris ", ""); // « 1er », « 2e »… « 20e »
     return {
       kind: "arrondissement",
-      title: `Coursier Paris ${ne} : course dédiée en 45 min`,
+      title: ARRONDISSEMENT_TITLES[zone.slug] ?? `Coursier Paris ${ne} : course dédiée en 45 min`,
       description:
         ARRONDISSEMENT_DESCRIPTIONS[zone.slug] ??
         `Coursier à Paris ${ne} : une course dédiée par envoi, prise en charge en moins de 45 minutes, tarif affiché à la commande et suivi en direct jusqu'à la remise.`,
@@ -65,9 +75,9 @@ export function getZonePlan(zone: Zone): ZonePlan | undefined {
   if (zone.slug === "charenton-le-pont") {
     return {
       kind: "commune",
-      title: "Coursier Charenton-le-Pont : course dédiée en 45 min",
+      title: "Coursier Charenton-le-Pont : course dédiée sous 45 min",
       description:
-        "Coursier à Charenton-le-Pont : une course dédiée par envoi, prise en charge en moins de 45 minutes, tarif affiché à la commande et suivi en direct jusqu'à la remise.",
+        "Courses depuis et vers Charenton-le-Pont : un coursier dédié, aucun regroupement, enlèvement sous 45 min. Suivi en direct, 7j/7.",
       h1: "Coursier Charenton-le-Pont : une course dédiée pour vos envois",
       h2: [
         "Les quartiers de Charenton-le-Pont desservis",

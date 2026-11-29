@@ -65,7 +65,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Accueil", item: SITE_URL },
             { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE_URL}/guides` },
-            { "@type": "ListItem", position: 3, name: guide.title, item: pageUrl },
+            { "@type": "ListItem", position: 3, name: guide.breadcrumb ?? guide.title, item: pageUrl },
           ],
         }}
       />
@@ -217,6 +217,16 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
               ))}
             </div>
           </section>
+
+          {guide.outro && (
+            <section className="mb-12">
+              {guide.outro.map((p) => (
+                <p key={p} className="mb-4 text-[16.5px] leading-[1.7] text-muted">
+                  <InlineLinks text={p} />
+                </p>
+              ))}
+            </section>
+          )}
 
           <div className="flex flex-col gap-3 rounded-[4px] bg-ink p-8 text-white sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[16px] font-semibold">Un envoi à organiser ? Prix affiché avant de commander.</p>

@@ -2,6 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  // Accueil avec paramètres (?commander, ?rwg_token=, ?source=, ?gsas=, ?ahbb=, utm…) : doublons de
+  // l'accueil. Ils restent accessibles mais hors index ; la page garde son canonique vers « / ».
+  if (request.nextUrl.pathname === "/") {
+    const response = NextResponse.next({ request });
+    if (request.nextUrl.search) response.headers.set("X-Robots-Tag", "noindex, follow");
+    return response;
+  }
+
   // Mode démo de l'espace client, en développement uniquement (voir lib/supabase/demo-client.ts) :
   // /dashboard?demo=1 pose le cookie et laisse entrer sans compte, ?demo=0 le retire.
   // En production cette branche n'existe pas : l'accès reste réservé aux comptes connectés.
@@ -82,5 +90,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/admin/:path*", "/connexion", "/inscription"],
+  matcher: ["/", "/dashboard/:path*", "/admin/:path*", "/connexion", "/inscription"],
 };

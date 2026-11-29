@@ -7,6 +7,10 @@ const schema = z.object({
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().email().max(200),
   company: z.string().trim().max(160).optional().default(""),
+  // Obligatoire dans le formulaire /contact ; l'assistant du site l'envoie dans le message.
+  phone: z.string().trim().max(40).optional().default(""),
+  pickupCity: z.string().trim().max(120).optional().default(""),
+  shipment: z.string().trim().max(300).optional().default(""),
   message: z.string().trim().min(1).max(5000),
   // Champ piège : invisible pour un humain, rempli par les robots.
   website: z.string().optional().default(""),
@@ -35,7 +39,15 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Champs invalides." }, { status: 400 });
   }
-  const { website, ...data } = parsed.data;
+  const { website, phone, pickupCity, shipment, ...rest } = parsed.data;
+  // Téléphone, ville d'enlèvement et envoi : ajoutés en tête du message (pas de colonne dédiée
+  // dans contact_messages), pour apparaître dans l'admin comme dans l'email de notification.
+  const header = [
+    phone && `Téléphone : ${phone}`,
+    pickupCity && `Ville d'enlèvement : ${pickupCity}`,
+    shipment && `Nature et volume de l'envoi : ${shipment}`,
+  ].filter(Boolean).join("\n");
+  const data = { ...rest, message: header ? `${header}\n\n${rest.message}` : rest.message };
 
   // Robot détecté : on répond OK sans rien enregistrer.
   if (website) return NextResponse.json({ ok: true });

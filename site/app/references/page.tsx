@@ -176,15 +176,23 @@ export default function ReferencesPage() {
               Dans un environnement où chaque minute compte, One Connexion met au service des entreprises d'Île-de-France un modèle simple : une course dédiée par pli, des dispatcheurs joignables et un suivi en ligne de chaque course.
             </p>
             <p className="text-[15.5px] leading-[1.7] text-muted">
-              Nos engagements : un enlèvement en moins de 45 minutes, un prix affiché avant de commander et des envois couverts par un contrat d&apos;assurance transport. Assureur, numéro de police, plafond par sinistre et franchises figurent au bloc « Assurance des envois » ci-dessous.
+              Nos engagements : un enlèvement en moins de 45 minutes, un prix affiché avant de commander et des
+              envois couverts par la police Helvetia n° {ASSURANCE.police}. Les dommages aux marchandises sont pris en
+              charge jusqu&apos;à {ASSURANCE.plafondParSinistre} par sinistre, au titre de la responsabilité civile
+              contractuelle du transporteur, avec une franchise de 1 000 € en cas de vol et de 150 € pour les autres
+              dommages. La responsabilité civile envers les tiers est couverte jusqu&apos;à 9 000 000 € par sinistre.
+              Au-delà de {ASSURANCE.plafondParSinistre}, la valeur des marchandises doit être déclarée avant la prise en
+              charge : une assurance ad valorem est alors souscrite sur devis, avec une cotisation calculée au cas par cas.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-4">
             {[
               { val: "7j/7", label: "tous les jours, 8h–23h" },
               { val: "< 45 min", label: "enlèvement après confirmation" },
-              { val: "18 kg", label: "par course, sans supplément de prix" },
-              { val: "Helvetia", label: "Police n° 31.209.565" },
+              { val: ASSURANCE.plafondParSinistre, label: "marchandises couvertes par sinistre" },
+              { val: "Helvetia", label: `Police n° ${ASSURANCE.police}` },
+              { val: "1 000 € / 150 €", label: "franchise en cas de vol / autres dommages" },
+              { val: "9 000 000 €", label: "responsabilité civile envers les tiers, par sinistre" },
             ].map((item) => (
               <div key={item.label} className="flex flex-col gap-2 rounded-[4px] border border-line bg-paper-card p-6 shadow-sm">
                 <span className="text-[clamp(22px,2.5vw,32px)] font-bold text-accent">{item.val}</span>

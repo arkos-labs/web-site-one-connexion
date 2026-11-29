@@ -20,7 +20,7 @@ export const coursierMotoParis: Service = {
   seo: {
     title: "Coursier moto à Paris : course dédiée en 45 min",
     description:
-      "Coursier moto à Paris : une course dédiée par envoi, prise en charge en moins de 45 minutes, suivi en direct et remise horodatée.",
+      "Coursier moto à Paris : une course dédiée par envoi, enlèvement sous 45 min, 7j/7 de 8h à 23h. Suivi jusqu'à la remise.",
     keywords: [
       "coursier moto Paris",
       "livraison moto Paris",

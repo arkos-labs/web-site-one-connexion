@@ -15,7 +15,7 @@ import { SITE_URL, PHONE_TEL, PHONE_DISPLAY } from "@/lib/site-content";
 import { SERVICES } from "@/lib/services";
 import { Clock, Shield, MapPin, Zap } from "lucide-react";
 
-const TITLE = "Coursier en Île-de-France : course dédiée 7j/7";
+const TITLE = "Coursier en Île-de-France : courses dédiées 7j/7, 8h-23h";
 const DESCRIPTION =
   "Coursier en Île-de-France : une course dédiée par envoi, prise en charge en moins de 45 minutes, suivi en direct. Paris, petite et grande couronne.";
 
@@ -148,8 +148,14 @@ export default function ZoneIleDeFrance() {
           Territoires desservis
         </div>
         <h2 className={`mb-4 ${H2}`}>Les zones couvertes par notre flotte en Île-de-France</h2>
-        <p className="mb-10 max-w-[65ch] text-[15.5px] leading-[1.7] text-muted">
+        <p className="mb-4 max-w-[65ch] text-[15.5px] leading-[1.7] text-muted">
           De l&apos;hyper-centre parisien jusqu&apos;aux pôles d&apos;activité de grande couronne, nos coursiers moto et utilitaires interviennent au départ ou à destination de toute l&apos;Île-de-France.
+        </p>
+        <p className="mb-10 max-w-[65ch] text-[15.5px] leading-[1.7] text-muted">
+          Paris couvre les 20 arrondissements, avec un enlèvement en moins de 45 minutes. La petite couronne
+          (92, 93, 94), La Défense comprise, est desservie avec le même délai d&apos;enlèvement. En grande couronne
+          (77, 78, 91, 95), l&apos;enlèvement est planifié selon la distance, et le délai vous est confirmé à la
+          commande. Partout, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande.
         </p>
 
         <div className="grid gap-6 md:grid-cols-3">

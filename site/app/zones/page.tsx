@@ -10,10 +10,39 @@ import DeptCards from "@/components/sections/DeptCards";
 import { hubServiceSchema } from "@/lib/service-schema";
 
 export const metadata: Metadata = {
-  title: { absolute: "Zones de livraison coursier à Paris et en Île-de-France" },
+  title: { absolute: "Coursier Paris, 92, 93, 94 et Île-de-France : zones de livraison" },
   description:
-    "Nos zones de livraison coursier : Paris, petite et grande couronne. Une course dédiée par envoi, prise en charge en moins de 45 minutes, suivi en direct.",
+    "Coursier à Paris, en petite et grande couronne et à La Défense. Enlèvement en moins de 45 min, 7j/7, prix affiché avant de commander.",
   alternates: { canonical: "/zones" },
+};
+
+const FAQ = [
+  {
+    q: "En combien de temps un coursier vient-il chercher l'envoi ?",
+    a: "À Paris, en petite couronne (92, 93, 94) et à La Défense, l'enlèvement se fait en moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande. En grande couronne (77, 78, 91, 95), l'enlèvement est planifié selon la distance, et le délai vous est confirmé à la commande.",
+  },
+  {
+    q: "Une fois l'envoi pris en charge, quel est le délai de livraison ?",
+    a: "Il dépend de la formule : Normal sous 3 h, Urgent sous 1 h 30, Super sous 1 h, à Paris et en petite couronne. En grande couronne, le délai est calculé selon le trajet réel. Si l'envoi doit arriver avant une heure précise, dites-le à la commande : nous confirmons la faisabilité avant d'engager la course.",
+  },
+  {
+    q: "Jusqu'où s'étend la zone desservie ?",
+    a: "Paris et les sept autres départements d'Île-de-France : Hauts-de-Seine, Seine-Saint-Denis, Val-de-Marne, Seine-et-Marne, Yvelines, Essonne et Val-d'Oise, aéroports de Roissy et d'Orly compris. Les adresses hors Île-de-France ne sont pas desservies.",
+  },
+  {
+    q: "Quel tarif s'applique à une course entre deux zones ?",
+    a: "Celui de la zone la plus éloignée entre l'enlèvement et la livraison. Une course de Paris vers Boulogne-Billancourt suit le tarif de la petite couronne, une course vers Versailles celui de la grande couronne. Le prix exact s'affiche avant de commander.",
+  },
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ.map(({ q, a }) => ({
+    "@type": "Question",
+    name: q,
+    acceptedAnswer: { "@type": "Answer", text: a },
+  })),
 };
 
 const breadcrumbSchema = {
@@ -96,6 +125,7 @@ export default function ZonesPage() {
   return (
     <>
       <JsonLd data={breadcrumbSchema} />
+      <JsonLd data={faqSchema} />
       <JsonLd
         data={hubServiceSchema({
           path: "/zones",
@@ -124,6 +154,11 @@ export default function ZonesPage() {
             Paris intramuros, petite couronne et grande couronne sont couverts
             sans rupture de charge. Une seule coordination, une seule facturation,
             le même niveau d'exigence partout.
+          </p>
+          <p className="mt-4 max-w-[58ch] text-pretty text-[17px] leading-[1.6] text-white/66">
+            Zone par zone : à Paris, en petite couronne et à La Défense, l&apos;enlèvement se fait en moins de
+            45 minutes ; en grande couronne, il est planifié selon la distance et confirmé à la commande. Le prix
+            s&apos;affiche avant de commander, 7j/7 de 8h à 23h.
           </p>
         </div>
       </section>
@@ -181,7 +216,7 @@ export default function ZonesPage() {
                 zone: "La Défense & Hauts-de-Seine",
                 dept: "92",
                 budget: "39 € TTC, puis 2 €/km au-delà de 8 km",
-                delai: "moins de 30 min enlèvement intra-Défense",
+                delai: "moins de 45 min enlèvement",
                 ideal: "Livraisons inter-tours, documents confidentiels, démarches RH",
                 exemple: "Distribuer dossier candidature entre tours de La Défense"
               },
@@ -189,7 +224,7 @@ export default function ZonesPage() {
                 zone: "Grande Couronne",
                 dept: "77, 78, 91, 95",
                 budget: "À partir de 59 € TTC",
-                delai: "60-90 min enlèvement",
+                delai: "enlèvement planifié selon la distance",
                 ideal: "Livraisons moins urgentes, zones éloignées",
                 exemple: "Enlever échantillons Évry et livrer Versailles en 2h"
               }
@@ -227,6 +262,24 @@ export default function ZonesPage() {
           Une page pour chaque ville, petite et grande couronne.
         </h2>
         <DeptCards depts={["92", "93", "94", "77", "78", "91", "95"]} />
+      </section>
+
+      {/* FAQ : délais et limites de zone */}
+      <section className="border-t border-line bg-paper">
+        <div className="mx-auto max-w-[800px] px-[clamp(20px,4vw,28px)] py-[72px]">
+          <div className="mb-4 font-mono text-[11px] tracking-[0.16em] text-accent-dark uppercase">Questions fréquentes</div>
+          <h2 className="mb-10 text-[clamp(26px,3vw,38px)] font-bold leading-[1.1] tracking-[-0.03em]">
+            Délais et limites de zone
+          </h2>
+          <div className="flex flex-col gap-4">
+            {FAQ.map((faq) => (
+              <div key={faq.q} className="rounded-[4px] border border-line bg-paper-card p-5">
+                <h3 className="mb-2 text-[15.5px] font-bold text-ink">{faq.q}</h3>
+                <p className="text-[14.5px] leading-[1.65] text-muted">{faq.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
     </>
   );

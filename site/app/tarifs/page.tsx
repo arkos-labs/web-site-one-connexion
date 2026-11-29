@@ -19,7 +19,7 @@ const euro = (n: number) =>
 
 const TITLE = "Tarif coursier Paris dès 28 € TTC : grille et prix au km";
 const DESCRIPTION =
-  "Tarif coursier à Paris : 28 € TTC en Normal 3 h, 42 € en Urgent, 56 € en Super. Petite couronne dès 39 € TTC, puis 2 € par km au-delà de 8 km.";
+  "Tarif coursier à Paris dès 28 € TTC, puis 39 € TTC en petite couronne et 2 € par km au-delà de 8 km. Grille complète et exemples de courses.";
 
 // Petite couronne : prix de base (jusqu'à 8 km) et chaque km en plus, par délai.
 const PC_LEVELS = [
@@ -326,9 +326,9 @@ export default function TarifsPage() {
           confidentiel, un dossier, un prélèvement médical ou un colis jusqu&apos;à 18 kg sont facturés de la
           même façon, sans supplément de confidentialité ni de poids dans cette limite. Le montant exact
           s&apos;affiche avant de valider la commande, dès que vous saisissez les adresses et le délai. Pour
-          comprendre le détail d&apos;un montant, lisez{" "}
+          comprendre le détail d&apos;un montant, lisez notre guide sur le{" "}
           <Link href="/guides/prix-coursier-express-paris" className={linkClass}>
-            Prix coursier Paris : comprendre le coût d&apos;une course
+            prix d&apos;un coursier à Paris
           </Link>
           , ou découvrez notre{" "}
           <Link href="/services/coursier-express-paris" className={linkClass}>
@@ -433,16 +433,51 @@ export default function TarifsPage() {
           Comparaison
         </div>
         <h2 className="mb-6 max-w-[28ch] text-[clamp(26px,3vw,38px)] font-bold leading-[1.1] tracking-[-0.03em]">
-          Comparaison : course dédiée vs plateforme mutualisée
+          Course dédiée ou plateforme mutualisée : ce que couvre le prix
         </h2>
+        <div className="mb-8 max-w-[880px] overflow-x-auto">
+          <table className="w-full min-w-[560px] border-collapse text-[14.5px]">
+            <thead>
+              <tr className="border-b-2 border-ink">
+                <th className="py-3 pr-6 text-left font-mono text-[11px] tracking-[0.14em] text-label uppercase">&nbsp;</th>
+                <th className="py-3 pr-6 text-left font-mono text-[11px] tracking-[0.14em] text-label uppercase">Plateforme mutualisée</th>
+                <th className="py-3 text-left font-mono text-[11px] tracking-[0.14em] text-label uppercase">Course dédiée One Connexion</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              <tr>
+                <td className="py-4 pr-6 font-medium text-ink">Prix d&apos;une course à Paris</td>
+                <td className="py-4 pr-6 text-muted">7 à 20 € TTC</td>
+                <td className="py-4 font-semibold text-ink">{euro(gridPrice("standard", 0))} TTC en Normal 3 h</td>
+              </tr>
+              <tr>
+                <td className="py-4 pr-6 font-medium text-ink">Envois par trajet</td>
+                <td className="py-4 pr-6 text-muted">Envois groupés dans une tournée</td>
+                <td className="py-4 text-ink">Un seul envoi, sans regroupement</td>
+              </tr>
+              <tr>
+                <td className="py-4 pr-6 font-medium text-ink">Enlèvement</td>
+                <td className="py-4 pr-6 text-muted">Selon la tournée en cours</td>
+                <td className="py-4 text-ink">En moins de 45 minutes</td>
+              </tr>
+              <tr>
+                <td className="py-4 pr-6 font-medium text-ink">Suivi</td>
+                <td className="py-4 pr-6 text-muted">Variable selon la plateforme</td>
+                <td className="py-4 text-ink">Suivi en direct de l&apos;enlèvement à la remise</td>
+              </tr>
+              <tr>
+                <td className="py-4 pr-6 font-medium text-ink">Remise</td>
+                <td className="py-4 pr-6 text-muted">Variable selon la plateforme</td>
+                <td className="py-4 text-ink">Preuve de remise horodatée, nom du destinataire</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <p className="max-w-[68ch] text-[15.5px] leading-[1.7] text-muted">
-          Avec une course dédiée, un coursier prend en charge un seul envoi à la fois et le conduit
-          directement à destination : pas de regroupement, pas de détour, une remise en main propre
-          horodatée, et un prix connu avant la commande. Une plateforme mutualisée optimise ses tournées en
-          regroupant plusieurs envois : le tarif unitaire peut être plus bas, mais l&apos;heure d&apos;arrivée
-          dépend des autres livraisons de la tournée et la chaîne de responsabilité est plus difficile à
-          documenter. Pour un document sensible, un délai serré ou une pièce à produire en justice, la
-          course dédiée est le choix le plus sûr. Pour un volume régulier, le{" "}
+          Une plateforme mutualisée regroupe plusieurs envois : le tarif unitaire est plus bas, mais
+          l&apos;heure d&apos;arrivée dépend des autres livraisons de la tournée. Pour un document sensible, un
+          délai serré ou une pièce à produire en justice, la course dédiée reste le choix le plus sûr. Pour un
+          volume régulier, le{" "}
           <Link href="/services/compte-entreprise" className={linkClass}>
             compte entreprise
           </Link>{" "}
@@ -527,6 +562,7 @@ export default function TarifsPage() {
           Le tarif selon votre besoin.
         </p>
         <ul className="grid max-w-[780px] gap-3 text-[15px] leading-[1.6] text-muted sm:grid-cols-2">
+          <li><Link href="/zones/paris" className={linkClass}>Coursier Paris</Link> : les 20 arrondissements au tarif Paris</li>
           <li><Link href="/services/plis-confidentiels" className={linkClass}>Pli confidentiel</Link> : remise en main propre</li>
           <li><Link href="/services/transport-medical" className={linkClass}>Coursier médical</Link> : laboratoires et prélèvements</li>
           <li><Link href="/services/livraison-e-commerce" className={linkClass}>Livraison e-commerce</Link> : vos commandes en Île-de-France</li>
@@ -562,7 +598,7 @@ export default function TarifsPage() {
                 Comment obtenir un devis
               </h2>
               <p className="text-[15px] text-white/60">
-                Pour des courses régulières ou un volume mensuel, écrivez-nous pour{" "}
+                Devis sur demande. Pour des courses régulières ou un volume mensuel, écrivez-nous pour{" "}
                 <Link href="/contact" className="font-medium text-white underline decoration-accent underline-offset-4 hover:text-accent">
                   demander un devis
                 </Link>

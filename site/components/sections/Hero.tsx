@@ -57,7 +57,7 @@ export default function Hero() {
             Coursier Île-de-France : une course dédiée par envoi
           </h1>
           <p className="mb-4 border-l-2 border-accent pl-3 text-[clamp(17px,2.2vw,24px)] font-semibold text-white">
-            Votre pli part dans l&rsquo;heure, pas demain.
+            Votre pli part aujourd&rsquo;hui, pas demain.
           </p>
           {/* Sur téléphone, ce texte laisse la place à la barre d'adresses : le prix d'abord. */}
           <p className="mb-6 hidden max-w-[56ch] text-pretty text-[16px] leading-[1.6] text-white/85 md:block">
@@ -76,7 +76,7 @@ export default function Hero() {
             href="https://share.google/Qdfd63CULw434rMDR"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Voir nos avis Google : 5,0 sur 5, 4 avis"
+            aria-label="Voir nos avis Google : 5,0 sur 5, 5 avis"
             className="mb-4 inline-flex items-center gap-3 rounded-full bg-white transition-transform hover:scale-[1.03] md:absolute md:right-[clamp(20px,4vw,28px)] md:top-[calc(42%-56px)] md:mb-0 md:-translate-y-1/2 py-2.5 pl-4 pr-5 font-sans text-[#202124] shadow-[0_2px_10px_rgba(0,0,0,0.35)] [text-shadow:none]">
             <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true" className="shrink-0">
               <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
@@ -93,7 +93,7 @@ export default function Hero() {
                     <Star key={i} size={20} fill="currentColor" strokeWidth={0} />
                   ))}
                 </span>
-                <span className="text-[15px] text-[#70757a]">(4 avis)</span>
+                <span className="text-[15px] text-[#70757a]">(5 avis)</span>
               </span>
             </div>
           </a>

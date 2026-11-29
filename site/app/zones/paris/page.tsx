@@ -15,9 +15,9 @@ import TrustBlock from "@/components/TrustBlock";
 import { SITE_URL, PHONE_TEL, PHONE_DISPLAY } from "@/lib/site-content";
 import { Clock, MapPin, Zap, Shield } from "lucide-react";
 
-const TITLE = "Coursier Paris : course dédiée 7j/7, de 8h à 23h";
+const TITLE = "Coursier Paris : course dédiée, enlèvement sous 45 min";
 const DESCRIPTION =
-  "Coursier à Paris dans les 20 arrondissements : une course dédiée par envoi, enlèvement en moins de 45 minutes, 7j/7 de 8h à 23h. Dès 28 € TTC.";
+  "Un coursier dédié par envoi dans les 20 arrondissements : enlèvement sous 45 min, tarif affiché avant de commander. Dès 28 € TTC.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -185,7 +185,7 @@ export default function ZoneParis() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-[4px] bg-accent/10">
                   <Icon size={18} className="text-accent" strokeWidth={2} />
                 </div>
-                <h3 className="font-bold">{title}</h3>
+                <p className="font-bold">{title}</p>
                 <p className="text-[14px] leading-[1.65] text-muted">{desc}</p>
               </div>
             ))}

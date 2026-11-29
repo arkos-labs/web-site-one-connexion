@@ -13,9 +13,9 @@ import JsonLd from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/site-content";
 import { Scale, Activity, ShoppingBag, Briefcase, Stethoscope, Building2 } from "lucide-react";
 
-const TITLE = "Coursier pour entreprise : nos secteurs d'activité";
+const TITLE = "Coursier pour entreprise : juridique, santé, e-commerce";
 const DESCRIPTION =
-  "Coursier pour entreprise : cabinets juridiques, laboratoires et e-commerçants, découvrez comment nos courses dédiées s'adaptent à votre activité.";
+  "Cabinets, laboratoires, e-commerçants : une course dédiée par envoi, enlèvement sous 45 min, dès 28 € TTC. Procédures et facturation.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -141,7 +141,7 @@ const SECTEURS: {
       "Livraison same-day en petite couronne",
       "Remise en main propre pour le luxe",
       "Retours et échanges urgents",
-      "Livraison créneau garanti",
+      "Livraison sur créneau convenu",
     ],
     service: "/services/livraison-e-commerce",
     serviceLabel: "livraison e-commerce",
@@ -227,10 +227,15 @@ export default function SecteursPage() {
             Coursier pour entreprise : nos secteurs d&apos;activité
           </h1>
           <p className="max-w-[58ch] text-pretty text-[17px] leading-[1.6] text-white/66">
-            One Connexion ne fait pas de transport généraliste. Nos procédures sont
-            conçues métier par métier, juridique, médical, e-commerce, pour répondre
-            aux exigences de chaque flux.
+            Une course dédiée par envoi dès 28 € TTC à Paris, avec un enlèvement en
+            moins de 45 minutes. Nos procédures sont conçues métier par métier, pour
+            répondre aux exigences de chaque flux.
           </p>
+          <ul className="mt-6 grid max-w-[62ch] gap-2 text-[15.5px] leading-[1.6] text-white/66">
+            <li><strong className="text-white">Cabinet d&apos;avocats ou étude :</strong> l&apos;acte est remis le jour même, en main propre au destinataire désigné.</li>
+            <li><strong className="text-white">Laboratoire :</strong> le contenant isotherme est convenu à la commande, et la remise est horodatée.</li>
+            <li><strong className="text-white">E-commerçant :</strong> l&apos;enlèvement se fait à l&apos;heure convenue, et la commande part seule vers votre client.</li>
+          </ul>
         </div>
       </section>
 

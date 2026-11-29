@@ -21,6 +21,7 @@ const LIGNES: [string, string][] = [
   ["Zone couverte", A.zoneGarantie],
   ["Plafond par sinistre", A.plafondParSinistre],
   ["Franchise par sinistre", A.franchise],
+  ["Responsabilité civile envers les tiers", A.rcTiers],
 ];
 
 export function AssuranceContenu() {
