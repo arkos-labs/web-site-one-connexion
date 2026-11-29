@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { LEGAL, EMAIL } from "@/lib/site-content";
+import { AssuranceContenu } from "@/components/assurance/BlocAssurance";
+import { ASSURANCE } from "@/lib/assurance";
 
 export const metadata: Metadata = {
   title: "Conditions Générales de Vente",
@@ -13,7 +15,7 @@ export default function CGV() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <h1 className="text-3xl font-black text-ink sm:text-4xl">Conditions Générales de Vente</h1>
-      <p className="mt-2 text-sm text-muted">En vigueur au {new Date().toLocaleDateString("fr-FR")}</p>
+      <p className="mt-2 text-sm text-muted">Version 2.0 — en vigueur au 26/11/2026</p>
 
       <section className="mt-10 space-y-8 text-sm leading-relaxed text-label">
         <div>
@@ -72,12 +74,18 @@ export default function CGV() {
             Sa responsabilité est limitée conformément aux dispositions du Code de commerce relatives au
             contrat de transport. En cas de perte ou d&apos;avarie, la réclamation doit être formulée par
             écrit dans un délai de 3 jours suivant la livraison. L&apos;indemnisation est plafonnée à la
-            valeur déclarée des marchandises, dans la limite de 1 000 € par envoi sauf convention contraire.
+            valeur déclarée des marchandises, dans la limite du plafond par sinistre prévu à l&apos;article 7
+            ({ASSURANCE.plafondParSinistre} par sinistre).
           </p>
         </div>
 
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Article 7 - Annulation</h2>
+          <h2 id="assurance" className="mb-2 text-lg font-bold text-ink">Article 7 - Assurance et valeur déclarée</h2>
+          <AssuranceContenu />
+        </div>
+
+        <div>
+          <h2 className="mb-2 text-lg font-bold text-ink">Article 8 - Annulation</h2>
           <p>
             Toute annulation d&apos;une course déjà prise en charge pourra donner lieu à la facturation
             de la prestation. L&apos;annulation avant la prise en charge est gratuite.
@@ -85,7 +93,7 @@ export default function CGV() {
         </div>
 
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Article 8 - Données personnelles</h2>
+          <h2 className="mb-2 text-lg font-bold text-ink">Article 9 - Données personnelles</h2>
           <p>
             Les données collectées sont traitées conformément au RGPD. Pour toute demande relative à vos
             données, contactez-nous à <a href={`mailto:${EMAIL}`} className="text-accent hover:underline">{EMAIL}</a>.
@@ -93,7 +101,7 @@ export default function CGV() {
         </div>
 
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Article 9 - Droit applicable</h2>
+          <h2 className="mb-2 text-lg font-bold text-ink">Article 10 - Droit applicable</h2>
           <p>
             Les présentes CGV sont soumises au droit français. En cas de litige, les parties s&apos;efforceront
             de trouver une solution amiable. À défaut, le litige sera porté devant les tribunaux compétents

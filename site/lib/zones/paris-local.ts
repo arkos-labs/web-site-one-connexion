@@ -4,7 +4,7 @@
  * Règle éditoriale : aucune phrase ne doit se retrouver d'un arrondissement à
  * l'autre. Chaque entrée s'appuie sur les institutions et lieux réels de
  * l'arrondissement ; pas de chiffre ni de promesse hors de ce que le site
- * affirme déjà (enlèvement < 45 min, 7j/7 7h–23h, tarifs de /tarifs).
+ * affirme déjà (enlèvement < 45 min, 7j/7 8h–23h, tarifs de /tarifs).
  */
 import type { ZoneFaqItem, ZoneGuide } from "./types";
 

@@ -20,7 +20,7 @@ export const EXTRA_93: Record<string, ExtraZoneContent> = {
       "Les camionnettes saturent les rues du commerce de gros l'après-midi : privilégiez une course matinale.",
     ],
     faq: [
-      { q: "Livrez-vous le week-end dans le quartier du commerce de gros ?", a: "Oui, 7j/7, de 7h à 23h. Vérifiez les horaires de réception du destinataire." },
+      { q: "Livrez-vous le week-end dans le quartier du commerce de gros ?", a: "Oui, 7j/7, de 8h à 23h. Vérifiez les horaires de réception du destinataire." },
       { q: "Quelle preuve de livraison est fournie ?", a: "Nom du destinataire, date, heure et lieu de remise." },
     ],
   },

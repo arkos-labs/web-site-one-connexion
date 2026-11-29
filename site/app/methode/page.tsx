@@ -7,12 +7,13 @@ import Link from "next/link";
 import { STEPS } from "@/components/sections/Methode";
 import Contact from "@/components/sections/Contact";
 import JsonLd from "@/components/JsonLd";
+import BlocAssurance from "@/components/assurance/BlocAssurance";
 import { ShieldCheck, Zap, PhoneCall, Smartphone } from "lucide-react";
 import { SITE_URL } from "@/lib/site-content";
 
-const TITLE = "Notre méthode de coursier express : course dédiée garantie";
+const TITLE = "Notre méthode : coursier express, une course dédiée par envoi";
 const DESCRIPTION =
-  "Comment nous garantissons une course dédiée par envoi : prise en charge en moins de 45 minutes, suivi en direct et remise horodatée. La méthode, étape par étape.";
+  "De la commande à la preuve de remise : enlèvement en moins de 45 minutes, suivi en direct et remise horodatée, 7j/7 de 8h à 23h.";
 
 export const metadata = {
   title: { absolute: TITLE },
@@ -42,7 +43,7 @@ const ENGAGEMENTS = {
   reactivite: {
     icon: <Zap className="mb-4 h-8 w-8 text-accent" strokeWidth={1.5} />,
     title: "Réactivité optimale",
-    desc: "En 2 minutes votre commande est validée. Le coursier le plus proche est dépêché sur place immédiatement pour garantir un enlèvement dans les plus brefs délais.",
+    desc: "En 2 minutes votre commande est validée. Le coursier le plus proche est dépêché sur place immédiatement, pour un enlèvement en moins de 45 minutes.",
   },
   interlocuteur: {
     icon: <PhoneCall className="mb-4 h-8 w-8 text-accent" strokeWidth={1.5} />,
@@ -148,7 +149,7 @@ export default function MethodePage() {
             Une plateforme de mise en relation distribue vos courses à des livreurs qui changent d&apos;un jour à
             l&apos;autre. Nous faisons l&apos;inverse : vos courses sont assurées par nos coursiers, en deux-roues,
             avec un dispatcheur qui les connaît et suit chaque trajet. Pas de regroupement d&apos;envois, pas de
-            détour : le coursier prend en charge votre pli en moins de 45 minutes, 7j/7 de 7h à 23h, et le
+            détour : le coursier prend en charge votre pli en moins de 45 minutes, 7j/7 de 8h à 23h, et le
             conduit directement à destination.
           </p>
           <p>
@@ -177,6 +178,14 @@ export default function MethodePage() {
         </p>
         </div>
         <Engagements items={[ENGAGEMENTS.suivi, ENGAGEMENTS.securite]} />
+      </section>
+
+      {/* ── Assurance des envois ── */}
+      <section className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] pb-10">
+        <p className="mb-6 max-w-[72ch] text-[15.5px] leading-[1.7] text-muted">
+          La traçabilité protège le contenu de l&apos;envoi. L&apos;assurance protège sa valeur.
+        </p>
+        <BlocAssurance />
       </section>
 
       {/* 5. Compte entreprise */}

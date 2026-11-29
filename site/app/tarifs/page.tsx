@@ -125,7 +125,7 @@ const FACTORS = [
   {
     icon: Clock,
     title: "Délai demandé",
-    desc: "Course immédiate (enlèvement dans l'heure), course planifiée (créneau défini) ou navette régulière (tournée hebdomadaire). Le délai module le tarif.",
+    desc: "Course immédiate (enlèvement en moins de 45 minutes), course planifiée (créneau défini) ou navette régulière (tournée hebdomadaire). Le délai module le tarif.",
   },
   {
     icon: Shield,

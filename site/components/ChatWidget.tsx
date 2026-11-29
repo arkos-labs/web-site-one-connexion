@@ -78,7 +78,7 @@ export default function ChatWidget() {
     } else if (c.action === "call") {
       window.location.assign(`tel:${PHONE_TEL}`);
     } else {
-      setMessages((m) => [...m, { role: "user", content: c.label }, { role: "assistant", content: "Laissez vos coordonnées : nous vous rappelons rapidement (7j/7, de 7 h à 23 h)." }]);
+      setMessages((m) => [...m, { role: "user", content: c.label }, { role: "assistant", content: "Laissez vos coordonnées : nous vous rappelons rapidement (7j/7, de 8h à 23h)." }]);
       setCallback(true);
     }
   }
@@ -161,7 +161,7 @@ export default function ChatWidget() {
               <span className="flex items-center gap-1.5">
                 <Clock size={14} className="text-amber-400" /> Coursiers en service :
               </span>
-              <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-white/90">7j/7 • 7 h – 23 h</span>
+              <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-white/90">7j/7 • 8h – 23h</span>
             </div>
           </div>
 

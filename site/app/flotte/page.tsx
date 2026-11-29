@@ -6,6 +6,7 @@
 import { ShieldCheck, MapPin, Gauge, Zap, Clock, Award, Route, CheckCircle2, Phone } from "lucide-react";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
+import BlocAssurance from "@/components/assurance/BlocAssurance";
 import { PHONE_TEL, PHONE_DISPLAY, SITE_URL } from "@/lib/site-content";
 
 const TITLE = "Flotte de coursiers moto à Paris : deux-roues dédiés";
@@ -31,7 +32,7 @@ const STATS = [
   { value: "Dédiée", label: "Une course, un coursier" },
   { value: "18 kg", label: "Charge par course" },
   { value: "< 45 min", label: "Prise en charge moyenne" },
-  { value: "7j/7", label: "De 7h à 23h" },
+  { value: "7j/7", label: "De 8h à 23h" },
 ];
 
 const VEHICLES = [
@@ -39,7 +40,7 @@ const VEHICLES = [
     icon: Zap,
     title: "Scooters agiles 50–125cc",
     tags: ["Hyper-centre Paris", "Zones piétonnes", "Courtes distances"],
-    desc: "Nos scooters électriques et 125cc naviguent dans les rues les plus denses de Paris sans être contraints par les restrictions ZFE. Ils assurent les livraisons express intramuros en moins de 30 minutes.",
+    desc: "Nos scooters électriques et 125cc naviguent dans les rues les plus denses de Paris sans être contraints par les restrictions ZFE. Ils assurent l'enlèvement en moins de 45 minutes en intramuros, sous réserve de disponibilité au moment de la commande.",
   },
   {
     icon: Gauge,
@@ -64,7 +65,7 @@ const VEHICLES = [
 const FEATURES = [
   { Icon: Award, title: "Discrétion & rigueur", desc: "Nos coursiers sont sensibilisés aux exigences juridiques et médicales et travaillent en toute discrétion." },
   { Icon: Route, title: "Optimisation d'itinéraire", desc: "Dispatch assuré par notre équipe pour affecter le coursier le plus adapté." },
-  { Icon: Clock, title: "Horaires d'ouverture", desc: "7j/7, de 7h à 23h." },
+  { Icon: Clock, title: "Horaires d'ouverture", desc: "7j/7, de 8h à 23h." },
   { Icon: CheckCircle2, title: "Coursiers vérifiés", desc: "Permis et casier judiciaire vérifiés, formation interne obligatoire avant prise de poste." },
 ];
 
@@ -74,9 +75,9 @@ const ZONES = [
   { dept: "93", name: "Seine-Saint-Denis", detail: "Saint-Denis, Montreuil, Pantin…" },
   { dept: "94", name: "Val-de-Marne", detail: "Vincennes, Créteil, Ivry…" },
   { dept: "77", name: "Seine-et-Marne", detail: "Chelles, Melun, Meaux - dès 59 € TTC" },
-  { dept: "78", name: "Yvelines", detail: "Versailles, Saint-Quentin - dès 62 € TTC" },
-  { dept: "91", name: "Essonne", detail: "Évry, Massy - dès 62 € TTC" },
-  { dept: "95", name: "Val-d'Oise", detail: "Cergy, Argenteuil - dès 60 € TTC" },
+  { dept: "78", name: "Yvelines", detail: "Versailles, Saint-Quentin - dès 59 € TTC" },
+  { dept: "91", name: "Essonne", detail: "Évry, Massy - dès 59 € TTC" },
+  { dept: "95", name: "Val-d'Oise", detail: "Cergy, Argenteuil - dès 59 € TTC" },
 ];
 
 const LINK = "font-medium text-ink underline decoration-accent underline-offset-4 hover:text-accent-dark";
@@ -92,7 +93,7 @@ const FAQ = [
   },
   {
     q: "Quel est le délai de prise en charge ?",
-    a: "Le coursier prend l'envoi en charge en moins de 45 minutes, 7j/7 de 7h à 23h, sous réserve de disponibilité au moment de la commande. Le délai de livraison dépend de la formule : Normal 3 h, Urgent 1 h 30, Super 1 h.",
+    a: "Le coursier prend l'envoi en charge en moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande. Le délai de livraison dépend de la formule : Normal 3 h, Urgent 1 h 30, Super 1 h.",
   },
   {
     q: "Quelles zones la flotte couvre-t-elle ?",
@@ -274,6 +275,14 @@ export default function FlottePage() {
           la page{" "}
           <Link href="/tarifs" className={LINK}>tarif coursier Paris</Link>.
         </p>
+      </section>
+
+      {/* ── Assurance des envois ── */}
+      <section className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] pb-10">
+        <p className="mb-6 max-w-[72ch] text-[15.5px] leading-[1.7] text-muted">
+          Un envoi perdu ou abîmé n&apos;est pas une question de chance : il est couvert, dans les limites ci-dessous.
+        </p>
+        <BlocAssurance />
       </section>
 
       {/* ── FAQ ── */}

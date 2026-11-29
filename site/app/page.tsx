@@ -79,7 +79,7 @@ const organizationSchema = {
     {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      opens: "07:00",
+      opens: "08:00",
       closes: "23:00",
     },
   ],
@@ -178,7 +178,7 @@ export default function Home() {
             One Connexion, vos courses sont assurées par notre propre flotte de deux-roues, pas par une plateforme
             qui distribue les envois à des livreurs différents chaque jour. Le dispatcheur qui connaît votre
             dossier affecte le coursier le plus proche, qui prend votre envoi en charge en moins de 45 minutes, 7j/7
-            de 7h à 23h, et le conduit directement à destination, sans regroupement.
+            de 8h à 23h, et le conduit directement à destination, sans regroupement.
           </p>
         </div>
         <p className="mb-5 mt-10 text-[17px] font-bold text-ink">Cette organisation change trois choses.</p>

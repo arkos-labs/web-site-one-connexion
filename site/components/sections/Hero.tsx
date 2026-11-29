@@ -13,7 +13,7 @@ import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/site-content";
 const COMMITMENTS = [
   { value: "< 45", unit: "min", title: "Enlèvement du colis" },
   { value: "Dédiée", unit: "", title: "Course sans regroupement" },
-  { value: "7j/7", unit: "", title: "Tous les jours, 7h–23h" },
+  { value: "7j/7", unit: "", title: "Tous les jours, 8h–23h" },
   { value: "1", unit: "h", title: "Livraison en formule Super" },
 ];
 

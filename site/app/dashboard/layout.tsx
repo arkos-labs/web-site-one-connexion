@@ -21,12 +21,12 @@ export default function DashboardLayout({
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<{ full_name: string | null; company: string | null; role: string | null } | null>(null);
   const [ordersThisMonth, setOrdersThisMonth] = useState<number | null>(null);
-  // Dispatch ouvert de 7h à 23h, heure de Paris. Calculé après l'affichage, puis rafraîchi chaque minute.
+  // Dispatch ouvert de 8h à 23h, heure de Paris. Calculé après l'affichage, puis rafraîchi chaque minute.
   const [dispatchOpen, setDispatchOpen] = useState<boolean | null>(null);
   useEffect(() => {
     const check = () => {
       const hour = Number(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Paris" }).format(new Date()).replace(/\D/g, ""));
-      setDispatchOpen(hour >= 7 && hour < 23);
+      setDispatchOpen(hour >= 8 && hour < 23);
     };
     check();
     const timer = window.setInterval(check, 60_000);
@@ -196,14 +196,14 @@ export default function DashboardLayout({
                 </button>
               </nav>
 
-              {/* Dispatch en ligne (7j/7, 7h–23h) */}
+              {/* Dispatch en ligne (7j/7, 8h–23h) */}
               <div className="flex flex-col bg-ink text-white p-6">
                 <div className="mb-2 flex items-center gap-2">
                   <div className={`h-2 w-2 rounded-full ${dispatchOpen ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]" : "bg-white/30"}`}></div>
                   <h3 className="text-sm font-bold tracking-wide">{dispatchOpen === false ? "DISPATCH FERMÉ · RÉOUVERTURE À 7H" : "DISPATCH EN LIGNE"}</h3>
                 </div>
                 <p className="mb-5 text-xs font-medium text-white/70 leading-relaxed">
-                  Besoin d'une modification urgente ou d'un itinéraire multi-points ? Nos régulateurs vous répondent en direct, 7j/7 de 7h à 23h.
+                  Besoin d'une modification urgente ou d'un itinéraire multi-points ? Nos régulateurs vous répondent en direct, 7j/7 de 8h à 23h.
                 </p>
                 <a
                   href={`tel:${PHONE_TEL}`}

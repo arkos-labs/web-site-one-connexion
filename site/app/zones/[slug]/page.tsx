@@ -206,7 +206,7 @@ export default async function ZonePage({ params }: Props) {
                   <Clock size={14} className="mt-0.5 shrink-0 text-accent" />
                   <div>
                     <div className="text-[14px] font-semibold text-white">Un coursier chez vous en moins de 45 min</div>
-                    <div className="text-[12.5px] text-white/65">7j/7, de 7 h à 23 h</div>
+                    <div className="text-[12.5px] text-white/65">7j/7, de 8h à 23h</div>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -264,7 +264,7 @@ export default async function ZonePage({ params }: Props) {
                 { icon: Clock, label: "Réactivité", value: "< 45 min" },
                 { icon: MapPin, label: "Couverture", value: "Toute la zone" },
                 { icon: CheckCircle, label: "Traçabilité", value: "100% des courses" },
-                { icon: Phone, label: "Disponibilité", value: "7j/7 · 7h–23h" },
+                { icon: Phone, label: "Disponibilité", value: "7j/7 · 8h–23h" },
               ].map((item) => {
                 const Icon = item.icon;
                 return (

@@ -72,7 +72,7 @@ const FAQ_IDF = [
   },
   {
     q: "Assurez-vous les courses le week-end et les jours fériés ?",
-    a: "Oui, notre flotte opère 7j/7, de 7h à 23h, partout en région parisienne.",
+    a: "Oui, notre flotte opère 7j/7, de 8h à 23h, partout en région parisienne.",
   },
 ];
 
@@ -117,7 +117,7 @@ export default function ZoneIleDeFrance() {
             </h1>
             <p className="mt-6 text-[clamp(16px,2vw,19px)] leading-[1.6] text-white/75">
               Une seule paire de mains, un coursier unique du départ à l&apos;arrivée. Nous assurons vos livraisons urgentes,
-              plis confidentiels et transferts médicaux dans l&apos;ensemble de la région parisienne, 7j/7 de 7h à 23h.
+              plis confidentiels et transferts médicaux dans l&apos;ensemble de la région parisienne, 7j/7 de 8h à 23h.
             </p>
 
             <QuickOrderBar className="mt-8" />
@@ -131,7 +131,7 @@ export default function ZoneIleDeFrance() {
               { val: "< 45 min", label: "Enlèvement Paris & 92, 93, 94" },
               { val: "100%", label: "Course dédiée sans groupage" },
               { val: "8 / 8", label: "Départements IDF desservis" },
-              { val: "7j/7", label: "De 7h à 23h en continu" },
+              { val: "7j/7", label: "De 8h à 23h en continu" },
             ].map((st, i) => (
               <div key={i} className="flex flex-col">
                 <span className="text-[clamp(24px,3vw,32px)] font-bold text-white">{st.val}</span>
@@ -311,7 +311,7 @@ export default function ZoneIleDeFrance() {
                 Besoin d&apos;un coursier en Île-de-France immédiatement ?
               </p>
               <p className="text-[15px] text-white/60">
-                Commande directe en ligne avec tarification instantanée ou par téléphone 7j/7 de 7h à 23h.
+                Commande directe en ligne avec tarification instantanée ou par téléphone 7j/7 de 8h à 23h.
               </p>
             </div>
             <div className="flex flex-wrap gap-4">

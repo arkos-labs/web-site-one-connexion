@@ -21,7 +21,7 @@ const FAQ = [
   {
     question: "En combien de temps un coursier prend-il l’envoi en charge ?",
     answer:
-      "En moins de 45 minutes, 7j/7 de 7h à 23h, sous réserve de disponibilité au moment de la commande. Nous confirmons la faisabilité avant d’engager la course.",
+      "En moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande. Nous confirmons la faisabilité avant d’engager la course.",
   },
   {
     question: "Combien coûte une course à Paris ?",

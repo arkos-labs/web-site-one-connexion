@@ -34,18 +34,18 @@ export const coursierExpressParis: Service = {
   h1: "Coursier express Paris : une course dédiée, sans mutualisation",
 
   intro:
-    "Quand un pli, un colis ou une pièce doit partir maintenant, One Connexion envoie un coursier en deux-roues en course dédiée : un enlèvement, un trajet direct, une remise horodatée. Intramuros et Île-de-France, 7j/7 de 7h à 23h.",
+    "Quand un pli, un colis ou une pièce doit partir maintenant, One Connexion envoie un coursier en deux-roues en course dédiée : un enlèvement, un trajet direct, une remise horodatée. Intramuros et Île-de-France, 7j/7 de 8h à 23h.",
 
   stats: [
     { value: "< 45 min", label: "Prise en charge" },
     { value: "1 course", label: "Un envoi, sans regroupement" },
-    { value: "7j/7", label: "De 7h à 23h" },
+    { value: "7j/7", label: "De 8h à 23h" },
   ],
 
   context: {
     title: "Ce que change une course dédiée",
     paragraphs: [
-      "Une livraison express n’a de sens que si le coursier part tout de suite et va directement à destination. Sans regroupement avec d’autres colis ni passage par un centre de tri, le délai annoncé est le délai réel.",
+      "Une livraison express n’a de sens que si le coursier part tout de suite et va directement à destination. Sans regroupement avec d’autres colis ni passage par un centre de tri, la course est dédiée, sans regroupement : aucune attente liée à d'autres envois.",
       "En intramuros, le deux-roues est le moyen le plus fiable pour tenir un créneau serré : il passe là où un utilitaire reste bloqué. Nos scooters et motos assurent les courses intra-muros, et les motos routières les trajets vers la banlieue, La Défense, Roissy ou Orly.",
       "Avant d’engager la course, nous confirmons la faisabilité et le prix. Vous savez à quelle heure le coursier arrive, et vous suivez l’avancement de la course en ligne jusqu’à la remise.",
     ],
@@ -88,8 +88,8 @@ export const coursierExpressParis: Service = {
 
   useCases: [
     {
-      title: "Document à livrer dans l’heure",
-      body: "Un contrat ou un acte attendu chez un client avant la fin de journée. Enlèvement dans l’heure, remise en main propre. Voir aussi notre [coursier urgent à Paris](/services/coursier-urgent-paris).",
+      title: "Document à livrer dans la journée",
+      body: "Un contrat ou un acte attendu chez un client avant la fin de journée. Enlèvement en moins de 45 minutes, remise en main propre. Voir aussi notre [coursier urgent à Paris](/services/coursier-urgent-paris).",
     },
     {
       title: "Pièce qui bloque une activité",
@@ -150,7 +150,7 @@ export const coursierExpressParis: Service = {
     {
       question: "Travaillez-vous le week-end ?",
       answer:
-        "Oui, nos courses sont prises en charge 7j/7, de 7h à 23h.",
+        "Oui, nos courses sont prises en charge 7j/7, de 8h à 23h.",
     },
   ],
 
@@ -161,10 +161,10 @@ export const coursierExpressParis: Service = {
     extraSections: [
       {
         after: "context",
-        title: "Délais réels : moins de 45 minutes, 7j/7, 7h–23h",
+        title: "Délais réels : moins de 45 minutes, 7j/7, 8h–23h",
         paragraphs: [
-          "Pour une course express, l’enlèvement se fait en moins de 45 minutes, 7j/7 de 7h à 23h, sous réserve de disponibilité au moment de la commande ; nous confirmons le délai avant d’engager la course. Ensuite, le délai de livraison dépend de la formule choisie : Normal sous 3 h, Urgent sous 1 h 30, Super sous 1 h.",
-          "Contrairement à une livraison mutualisée, où votre colis attend la fin d’une tournée avec plusieurs arrêts, la course dédiée part pour votre seul envoi : le délai annoncé est le délai réel. Notre [flotte de coursiers moto](/flotte) se faufile là où un utilitaire reste bloqué, ce qui fait la différence aux heures de pointe. Le prix de chaque formule figure sur la page [tarif coursier Paris](/tarifs) et s’affiche avant de commander.",
+          "Pour une course express, l’enlèvement se fait en moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande ; nous confirmons le délai avant d’engager la course. Ensuite, le délai de livraison dépend de la formule choisie : Normal sous 3 h, Urgent sous 1 h 30, Super sous 1 h.",
+          "Contrairement à une livraison mutualisée, où votre colis attend la fin d’une tournée avec plusieurs arrêts, la course dédiée part pour votre seul envoi : la course est dédiée, sans regroupement : aucune attente liée à d'autres envois. Notre [flotte de coursiers moto](/flotte) se faufile là où un utilitaire reste bloqué, ce qui fait la différence aux heures de pointe. Le prix de chaque formule figure sur la page [tarif coursier Paris](/tarifs) et s’affiche avant de commander.",
         ],
       },
       {

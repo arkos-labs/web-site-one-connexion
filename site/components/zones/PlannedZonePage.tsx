@@ -212,7 +212,7 @@ export default function PlannedZonePage({
                   <Clock size={14} className="mt-0.5 shrink-0 text-accent" />
                   <div>
                     <div className="text-[14px] font-semibold text-white">Un coursier chez vous en moins de 45 min</div>
-                    <div className="text-[12.5px] text-white/65">7j/7, de 7 h à 23 h</div>
+                    <div className="text-[12.5px] text-white/65">7j/7, de 8h à 23h</div>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">

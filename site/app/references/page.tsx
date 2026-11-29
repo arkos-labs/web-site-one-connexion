@@ -1,6 +1,10 @@
 import Contact from "@/components/sections/Contact";
 import { Scale, Activity, Briefcase, ShoppingBag, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import BlocAssurance from "@/components/assurance/BlocAssurance";
+import JsonLd from "@/components/JsonLd";
+import { ASSURANCE } from "@/lib/assurance";
+import { LEGAL, SITE_URL } from "@/lib/site-content";
 
 export const metadata = {
   title: "Nos références clients",
@@ -31,7 +35,7 @@ const SECTEURS = [
     Icon: Activity,
     title: "Secteur médical & laboratoires",
     subtitle: "Prélèvements, matériel & urgences",
-    desc: "Transport urgent de prélèvements biologiques, d'échantillons et de matériel médical sensible. Protocoles de manutention stricts et chaîne du froid maîtrisée.",
+    desc: "Transport urgent de prélèvements biologiques, d'échantillons et de matériel médical sensible. Contenant isotherme convenu à la commande, trajet direct et remise horodatée.",
     clients: ["Laboratoires d'analyses", "Cliniques privées", "Pharmacies", "CHU / hôpitaux"],
     color: "bg-ink text-white",
     border: "border-line",
@@ -56,16 +60,39 @@ const SECTEURS = [
   },
 ];
 
+// Organization, sur /references uniquement : pas de Review ni d'AggregateRating.
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
+  name: LEGAL.denomination,
+  identifier: LEGAL.siren,
+  vatID: LEGAL.tva,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "5 Square Nungesser",
+    postalCode: "94160",
+    addressLocality: "Saint-Mandé",
+    addressCountry: "FR",
+  },
+  hasCredential: {
+    "@type": "EducationalOccupationalCredential",
+    credentialCategory: "Assurance transport",
+    name: `Police d'assurance transport ${ASSURANCE.assureur} n° ${ASSURANCE.police}`,
+  },
+};
+
 const CHIFFRES = [
-  { value: "7j/7", label: "Tous les jours, 7h–23h" },
+  { value: "7j/7", label: "Tous les jours, 8h–23h" },
   { value: "< 45 min", label: "Enlèvement après confirmation" },
   { value: "Dès 28 €", label: "TTC, une course dans Paris" },
-  { value: "10 ans+", label: "D’expérience du coursier B2B en Île-de-France" },
+  { value: "20/20", label: "Arrondissements de Paris couverts" },
 ];
 
 export default function ReferencesPage() {
   return (
     <main>
+      <JsonLd data={organizationSchema} />
 
       {/* ── Hero ── */}
       <section className="relative bg-ink text-white" style={{ backgroundImage: "url('/images/references-bg-opt.jpg')", backgroundSize: 'cover', backgroundPosition: 'center' }}>
@@ -149,15 +176,15 @@ export default function ReferencesPage() {
               Dans un environnement où chaque minute compte, One Connexion met au service des entreprises d'Île-de-France un modèle simple : une course dédiée par pli, des dispatcheurs joignables et un suivi en ligne de chaque course.
             </p>
             <p className="text-[15.5px] leading-[1.7] text-muted">
-              Nos engagements : un enlèvement en moins de 45 minutes, un prix affiché avant de commander et 100% de la Marchandise assurée.
+              Nos engagements : un enlèvement en moins de 45 minutes, un prix affiché avant de commander et des envois couverts par un contrat d&apos;assurance transport. Assureur, numéro de police, plafond par sinistre et franchises figurent au bloc « Assurance des envois » ci-dessous.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-4">
             {[
-              { val: "7j/7", label: "tous les jours, 7h–23h" },
+              { val: "7j/7", label: "tous les jours, 8h–23h" },
               { val: "< 45 min", label: "enlèvement après confirmation" },
-              { val: "10 ans+", label: "d’expérience du coursier B2B" },
-              { val: "100%", label: "Marchandise assurée" },
+              { val: "18 kg", label: "par course, sans supplément de prix" },
+              { val: "Helvetia", label: "Police n° 31.209.565" },
             ].map((item) => (
               <div key={item.label} className="flex flex-col gap-2 rounded-[4px] border border-line bg-paper-card p-6 shadow-sm">
                 <span className="text-[clamp(22px,2.5vw,32px)] font-bold text-accent">{item.val}</span>
@@ -166,6 +193,14 @@ export default function ReferencesPage() {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* ── Assurance des envois ── */}
+      <section className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] py-10">
+        <p className="mb-6 max-w-[72ch] text-[15.5px] leading-[1.7] text-muted">
+          Ce que nous promettons, nous pouvons le prouver : voici l&apos;assurance qui couvre vos envois.
+        </p>
+        <BlocAssurance />
       </section>
 
       {/* ── Secteurs servis, demandes, compte ── */}

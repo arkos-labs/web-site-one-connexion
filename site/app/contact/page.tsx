@@ -187,7 +187,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <div className="font-mono text-[11px] uppercase tracking-wider text-white/50">Horaires d'opération</div>
-                    <div className="mt-1 text-[15px] font-medium">7j/7 - 7h00 à 23h00</div>
+                    <div className="mt-1 text-[15px] font-medium">7j/7 - 8h00 à 23h00</div>
                     <div className="mt-1 text-[13px] text-white/60">Tous les jours, y compris le dimanche.</div>
                   </div>
                 </div>

@@ -93,7 +93,7 @@ const FAQ = [
   },
   {
     q: "Quels sont vos horaires en petite couronne ?",
-    a: "Nous prenons en charge vos courses 7j/7, de 7h à 23h, dans les trois départements (92, 93 et 94).",
+    a: "Nous prenons en charge vos courses 7j/7, de 8h à 23h, dans les trois départements (92, 93 et 94).",
   },
   {
     q: "Pouvez-vous transporter un pli confidentiel en banlieue ?",
@@ -231,7 +231,7 @@ export default function ZonePetiteCouronne() {
         <h2 className={`mb-8 max-w-[28ch] ${H2}`}>Délais et tarifs depuis et vers la banlieue</h2>
         <div className="grid max-w-[72ch] gap-5 text-[15.5px] leading-[1.7] text-muted">
           <p>
-            Depuis et vers la petite couronne, la prise en charge se fait en moins de 45 minutes, 7j/7 de 7h à
+            Depuis et vers la petite couronne, la prise en charge se fait en moins de 45 minutes, 7j/7 de 8h à
             23h. Le tarif dépend de la zone la plus éloignée entre l&apos;enlèvement et la livraison, et du délai
             choisi : en banlieue, une course démarre à {PRIX.normal} TTC en Normal (3 h), {PRIX.urgent} TTC en
             Urgent (1 h 30) et {PRIX.super} TTC en Super (1 h), kilomètres compris jusqu&apos;à {PC_INCLUDED_KM} km
@@ -399,7 +399,7 @@ export default function ZonePetiteCouronne() {
               <p className="mb-3 text-[clamp(24px,3vw,36px)] font-bold leading-[1.2] tracking-[-0.02em]">
                 Une course en petite couronne maintenant ?
               </p>
-              <p className="text-[15px] text-white/60">Prise en charge en moins de 2 minutes, 7j/7 de 7h à 23h.</p>
+              <p className="text-[15px] text-white/60">Enlèvement en moins de 45 minutes, 7j/7 de 8h à 23h.</p>
             </div>
             <a href={`tel:${PHONE_TEL}`} className="rounded-[4px] bg-accent px-8 py-4 text-center text-[15px] font-bold text-white hover:bg-accent-dark">
               {PHONE_DISPLAY}

@@ -6,7 +6,7 @@
 import { SHOW_TESTIMONIALS } from "@/lib/site-content";
 
 const STATS = [
-  { value: "7j/7", label: "Tous les jours, 7h–23h" },
+  { value: "7j/7", label: "Tous les jours, 8h–23h" },
   { value: "< 45 min", label: "Prise en charge dès validation" },
   { value: "< 45 min", label: "Enlèvement" },
 ];

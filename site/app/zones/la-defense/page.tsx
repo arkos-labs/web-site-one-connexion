@@ -51,7 +51,7 @@ const VILLES = [
 const STATS = [
   { value: "< 45 min", label: "Enlèvement" },
   { value: "1 course", label: "Un envoi, sans regroupement" },
-  { value: "7j/7", label: "De 7h à 23h" },
+  { value: "7j/7", label: "De 8h à 23h" },
   { value: "92", label: "Dépt. couvert" },
 ];
 
@@ -62,7 +62,7 @@ const FAQ = [
   },
   {
     q: "Quels sont vos horaires à La Défense ?",
-    a: "Nous prenons en charge vos courses 7j/7, de 7h à 23h, sur tout le parvis de La Défense et dans les communes limitrophes (Courbevoie, Puteaux, Nanterre).",
+    a: "Nous prenons en charge vos courses 7j/7, de 8h à 23h, sur tout le parvis de La Défense et dans les communes limitrophes (Courbevoie, Puteaux, Nanterre).",
   },
   {
     q: "Pouvez-vous transporter un pli confidentiel depuis La Défense ?",
@@ -193,7 +193,7 @@ export default function ZonelaDefense() {
             Le temps de trajet moyen entre La Défense et Paris Centre est inférieur à 20 minutes en dehors des
             pointes de trafic. Nos motos routières empruntent l&apos;A14, l&apos;A86 et le périphérique, là où une
             camionnette reste prise dans les bouchons. L&apos;enlèvement dans les tours se fait en moins de 45
-            minutes, 7j/7 de 7h à 23h, sous réserve de disponibilité au moment de la commande, puis la course part
+            minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande, puis la course part
             directement vers le destinataire.
           </p>
           <p>
@@ -298,7 +298,7 @@ export default function ZonelaDefense() {
               <p className="mb-3 text-[clamp(24px,3vw,36px)] font-bold leading-[1.2] tracking-[-0.02em]">
                 Une course dans le 92 maintenant ?
               </p>
-              <p className="text-[15px] text-white/60">Prise en charge en moins de 2 minutes, 7j/7 de 7h à 23h.</p>
+              <p className="text-[15px] text-white/60">Enlèvement en moins de 45 minutes, 7j/7 de 8h à 23h.</p>
             </div>
             <a href={`tel:${PHONE_TEL}`} className="rounded-[4px] bg-accent px-8 py-4 text-center text-[15px] font-bold text-white hover:bg-accent-dark">
               {PHONE_DISPLAY}

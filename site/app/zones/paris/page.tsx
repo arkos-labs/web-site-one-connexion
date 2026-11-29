@@ -15,9 +15,9 @@ import TrustBlock from "@/components/TrustBlock";
 import { SITE_URL, PHONE_TEL, PHONE_DISPLAY } from "@/lib/site-content";
 import { Clock, MapPin, Zap, Shield } from "lucide-react";
 
-const TITLE = "Coursier Paris : course dédiée 7j/7, de 7h à 23h";
+const TITLE = "Coursier Paris : course dédiée 7j/7, de 8h à 23h";
 const DESCRIPTION =
-  "Coursier à Paris dans les 20 arrondissements : une course dédiée par envoi, enlèvement en moins de 45 minutes, 7j/7 de 7h à 23h. Dès 28 € TTC.";
+  "Coursier à Paris dans les 20 arrondissements : une course dédiée par envoi, enlèvement en moins de 45 minutes, 7j/7 de 8h à 23h. Dès 28 € TTC.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -94,7 +94,7 @@ const ARRONDISSEMENTS = [
 const STATS = [
   { value: "< 45 min", label: "Enlèvement" },
   { value: "1 course", label: "Un envoi, sans regroupement" },
-  { value: "7j/7", label: "De 7h à 23h" },
+  { value: "7j/7", label: "De 8h à 23h" },
   { value: "20/20", label: "Arrondissements couverts" },
 ];
 
@@ -177,7 +177,7 @@ export default function ZoneParis() {
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { icon: Zap, title: "Deux-roues, pas de camionnette", desc: "Nos coursiers circulent en moto et en scooter : ils passent là où une camionnette reste coincée, en plein centre comme dans les petites rues." },
-              { icon: Clock, title: "Enlèvement < 45 min", desc: "Le coursier le plus proche part dès la confirmation de la course, 7j/7 de 7 h à 23 h." },
+              { icon: Clock, title: "Enlèvement < 45 min", desc: "Le coursier le plus proche part dès la confirmation de la course, 7j/7 de 8h à 23h." },
               { icon: Shield, title: "Accès compliqués", desc: "Digicode, accueil, bâtiment sur cour : nos coursiers ont l'habitude des adresses parisiennes, du Marais au quartier Latin." },
               { icon: MapPin, title: "Tous les sites judiciaires", desc: "Palais de Justice, Tribunal de Commerce, Conseil d'État, Cour de Cassation : tous couverts aux mêmes conditions." },
             ].map(({ icon: Icon, title, desc }) => (
@@ -465,7 +465,7 @@ export default function ZoneParis() {
               <p className="mb-3 text-[clamp(24px,3vw,36px)] font-bold leading-[1.2] tracking-[-0.02em]">
                 Une course maintenant ?
               </p>
-              <p className="text-[15px] text-white/60">Enlèvement en moins de 45 minutes, 7j/7 de 7h à 23h.</p>
+              <p className="text-[15px] text-white/60">Enlèvement en moins de 45 minutes, 7j/7 de 8h à 23h.</p>
             </div>
             <a
               href={`tel:${PHONE_TEL}`}

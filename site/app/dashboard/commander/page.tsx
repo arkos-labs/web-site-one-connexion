@@ -987,7 +987,7 @@ export default function CommanderPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <Radio size={14} className="shrink-0 text-green-400" />
-                  Suivi GPS temps réel · Support tous les jours, 7h–23h
+                  Suivi GPS temps réel · Support tous les jours, 8h–23h
                 </li>
               </ul>
             </div>
