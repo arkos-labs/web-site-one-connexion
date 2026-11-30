@@ -128,7 +128,7 @@ export default function Header() {
   return (
     <>
       <header className="sticky top-0 z-50 bg-ink border-b border-white/10">
-        <div className="mx-auto flex h-[80px] max-w-[1240px] items-center justify-between px-[clamp(20px,4vw,28px)]">
+        <div className="mx-auto flex h-[60px] sm:h-[80px] max-w-[1240px] items-center justify-between px-[clamp(20px,4vw,28px)]">
 
           {/* Logo */}
           <Link href="/" className={`flex shrink-0 items-center overflow-visible ${isDashboard ? "order-2 lg:order-none" : ""}`}>
