@@ -1,13 +1,12 @@
 "use client";
 /**
  * lib/use-route-price.ts
- * Prix TTC affiché dans les formulaires pour une course A → B, identique à celui facturé par le serveur
- * (priceRoute). Paris et grande couronne : prix immédiat. Petite couronne : prix au km, calculé avec la
- * distance par la route, après une courte pause de saisie ; null pendant le calcul.
+ * Prix TTC affiché dans les formulaires pour une course A → B. Il vient du serveur (/api/pricing/quote),
+ * qui utilise le même calcul que le paiement (create-checkout) : le prix affiché est donc celui qui sera
+ * débité. Pendant le calcul, la valeur est null.
  */
 import { useEffect, useState } from "react";
-import { calculatePrice, isPerKmRoute, isServedAddress, returnPrice, type ServiceLevel } from "@/lib/pricing";
-import { priceRoute } from "@/lib/route-distance";
+import { isServedAddress, type ServiceLevel } from "@/lib/pricing";
 
 const DEBOUNCE_MS = 400;
 
@@ -23,29 +22,30 @@ export function useRoutePrice(
   const filledStops = stops.map((s) => s.trim()).filter(Boolean);
   const deliveries = [...filledStops, dropoff];
   const served = !!pickup && !!dropoff && deliveries.every(isServedAddress) && isServedAddress(pickup);
-  const perKm = served && (filledStops.length > 0 || isPerKmRoute(pickup, dropoff));
   const key = deliveries.join("|");
 
   useEffect(() => {
-    if (!perKm) return;
+    if (!served) {
+      setPrice(null);
+      return;
+    }
     let live = true;
     const timer = setTimeout(() => {
-      priceRoute(pickup, deliveries, level, returnTrip)
-        .then((r) => live && setPrice(r.total))
+      fetch("/api/pricing/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pickupAddress: pickup, deliveries, service: level, returnTrip }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => live && setPrice(typeof d?.total === "number" ? d.total : null))
         .catch(() => live && setPrice(null));
     }, DEBOUNCE_MS);
     return () => {
       live = false;
       clearTimeout(timer);
-      setPrice(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [perKm, pickup, key, level, returnTrip]);
+  }, [served, pickup, key, level, returnTrip]);
 
-  if (!served) return null;
-  if (!perKm) {
-    const base = calculatePrice(pickup, dropoff, level);
-    return returnTrip ? base + returnPrice(calculatePrice(dropoff, pickup, level)) : base;
-  }
-  return price;
+  return served ? price : null;
 }

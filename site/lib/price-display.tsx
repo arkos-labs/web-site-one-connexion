@@ -82,6 +82,22 @@ export function normalizeOrderPriceTTC(
   return storedPrice != null ? Number(storedPrice) : null;
 }
 
+/**
+ * Montant TTC d'une commande, tel qu'il doit être affiché : le montant réellement débité (amount_due)
+ * dès qu'il existe, sinon le prix estimé à la commande. Ainsi le site, les factures et les chiffres
+ * d'affaires montrent ce qui a été encaissé.
+ */
+export function orderAmountTTC(o: {
+  amount_due?: number | string | null;
+  price_estimate?: number | string | null;
+  pickup_address?: string | null;
+  dropoff_address?: string | null;
+  delai?: string | null;
+}): number | null {
+  if (o.amount_due != null && Number(o.amount_due) > 0) return Number(o.amount_due);
+  return normalizeOrderPriceTTC(o.price_estimate == null ? null : Number(o.price_estimate), o.pickup_address, o.dropoff_address, o.delai);
+}
+
 /** Composant React : affiche HT et TTC verticalement (HT petit, TTC gros) */
 export function PriceDisplay({ ttc, className = "" }: { ttc: number; className?: string }) {
   return (

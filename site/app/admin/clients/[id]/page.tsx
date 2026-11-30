@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { formatEur, htOf, normalizeOrderPriceTTC } from "@/lib/price-display";
+import { formatEur, htOf, normalizeOrderPriceTTC, orderAmountTTC } from "@/lib/price-display";
 import { AdminPage, ErrorState, LoadingState } from "@/components/dashboard/ui";
 import {
   Briefcase,
@@ -273,7 +273,7 @@ export default function AdminClientDetailPage() {
     return () => { cancelled = true; };
   }, [orders]);
 
-  const revenue = orders.filter((o) => !CANCELLED.includes(o.status)).reduce((sum, o) => sum + (normalizeOrderPriceTTC(o.price_estimate, o.pickup_address, o.dropoff_address) ?? 0), 0);
+  const revenue = orders.filter((o) => !CANCELLED.includes(o.status)).reduce((sum, o) => sum + (orderAmountTTC(o) ?? 0), 0);
   const activeOrders = orders.filter((o) => ![...DELIVERED, ...CANCELLED].includes(o.status));
   // À régler : factures déjà émises. À facturer : factures du mois encore ouvertes (émises le 1er du mois suivant).
   // Factures par course (Stripe), avec leur paiement.
@@ -281,7 +281,7 @@ export default function AdminClientDetailPage() {
   const inMonthlyInvoice = new Set(invoices.flatMap((i) => i.orderIds));
   const orderBills = orders
     .filter((o) => o.billing_status || !inMonthlyInvoice.has(o.id))
-    .map((o) => ({ order: o, payment: paymentOf(o), amount: Number(o.amount_due ?? normalizeOrderPriceTTC(o.price_estimate, o.pickup_address, o.dropoff_address) ?? 0) }))
+    .map((o) => ({ order: o, payment: paymentOf(o), amount: Number(orderAmountTTC(o) ?? 0) }))
     .filter((b): b is { order: OrderRow; payment: NonNullable<ReturnType<typeof paymentOf>>; amount: number } => b.payment !== null);
   const orderDueTotal = orderBills.filter((b) => b.payment.due).reduce((sum, b) => sum + b.amount, 0);
   const paidTotal =
@@ -541,7 +541,7 @@ export default function AdminClientDetailPage() {
                       {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(o.created_at))}
                     </span>
                     {(() => {
-                      const pTtc = normalizeOrderPriceTTC(o.price_estimate, o.pickup_address, o.dropoff_address);
+                      const pTtc = orderAmountTTC(o);
                       return (
                         <div className="text-right">
                           <div className="text-[14px] font-bold text-ink">{pTtc ? `${pTtc.toFixed(2)} € TTC` : "-"}</div>

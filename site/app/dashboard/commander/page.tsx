@@ -25,7 +25,6 @@ import {
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { createClient } from "@/lib/supabase/client";
 import { isServedAddress, MAX_FLASH_DELIVERIES, ServiceLevel, type ExtraStop } from "@/lib/pricing";
-import { priceRoute } from "@/lib/route-distance";
 import UnservedAddressAlert, { useUnservedAddresses } from "@/components/UnservedAddressAlert";
 import LargeParcelAlert from "@/components/LargeParcelAlert";
 import { notifyNewOrder } from "@/lib/notify-new-order";
@@ -270,11 +269,18 @@ export default function CommanderPage() {
       return;
     }
     let live = true;
-    priceRoute(pickupAddress, deliveriesKey.split("|"), (delai || "standard") as ServiceLevel).then((r) => {
-      if (!live) return;
-      setEstimatedPrice(r.total);
-      setQuote({ base: r.base, extras: r.extras });
-    });
+    fetch("/api/pricing/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pickupAddress, deliveries: deliveriesKey.split("|"), service: delai || "standard" }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((r) => {
+        if (!live || !r) return;
+        setEstimatedPrice(r.total);
+        setQuote({ base: r.base, extras: r.extras });
+      })
+      .catch(() => {});
     return () => { live = false; };
   }, [pickupAddress, dropoffAddress, deliveriesKey, delai, outOfZone]);
 
