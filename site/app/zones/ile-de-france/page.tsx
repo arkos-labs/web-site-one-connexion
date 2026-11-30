@@ -126,16 +126,16 @@ export default function ZoneIleDeFrance() {
             </a>
           </div>
 
-          <div className="mt-12 grid grid-cols-2 gap-4 border-t border-white/10 pt-8 sm:grid-cols-4">
+          <div className="mt-12 grid grid-cols-4 gap-2 border-t border-white/10 pt-8 sm:gap-4">
             {[
               { val: "< 45 min", label: "Enlèvement Paris & 92, 93, 94" },
               { val: "100%", label: "Course dédiée sans groupage" },
               { val: "8 / 8", label: "Départements IDF desservis" },
               { val: "7j/7", label: "De 8h à 23h en continu" },
             ].map((st, i) => (
-              <div key={i} className="flex flex-col">
-                <span className="text-[clamp(24px,3vw,32px)] font-bold text-white">{st.val}</span>
-                <span className="text-[13px] text-white/65">{st.label}</span>
+              <div key={i} className="flex min-w-0 flex-col">
+                <span className="text-[clamp(15px,4.2vw,32px)] font-bold leading-none text-white">{st.val}</span>
+                <span className="mt-1.5 text-[9.5px] leading-[1.25] text-white/65 sm:text-[13px]">{st.label}</span>
               </div>
             ))}
           </div>

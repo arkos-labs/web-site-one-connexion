@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import InlineLinks, { stripLinks } from "@/components/InlineLinks";
+import SectorBlockSection from "@/components/services/SectorBlockSection";
 import type { LandingService } from "@/lib/services/landing";
 import { PHONE_DISPLAY, PHONE_TEL, SITE_URL } from "@/lib/site-content";
 
@@ -148,6 +149,8 @@ export default function LandingServicePage({ page }: { page: LandingService }) {
             </div>
           </section>
         ))}
+
+        <SectorBlockSection slug={page.slug} />
 
         {page.faq && (
           <section className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 py-[56px] md:py-[72px]">

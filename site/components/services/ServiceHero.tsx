@@ -16,7 +16,7 @@ export default function ServiceHero({ service }: { service: Service }) {
   return (
     <section className="relative overflow-hidden bg-ink text-white">
       {photo && <HeroBackdrop src={photo.src} position={photo.position} />}
-      <div className="relative mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] pb-16 pt-12">
+      <div className="relative mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] pb-12 pt-12">
         <nav
           aria-label="Fil d’Ariane"
           className="mb-9 font-mono text-[11px] tracking-[0.16em] text-white/40 uppercase"
@@ -61,23 +61,31 @@ export default function ServiceHero({ service }: { service: Service }) {
           </a>
         </div>
         </div>
-
-        {/* flex-col + order : <dt> doit précéder <dd> dans le DOM (règle
-            des listes de définitions), mais la valeur s'affiche au-dessus
-            du libellé, comme dans le bloc de stats de la homepage. */}
-        <dl className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-px border border-white/10 bg-white/10">
-          {service.stats.map((stat) => (
-            <div key={stat.label} className="flex flex-col bg-ink px-[18px] py-[22px]">
-              <dt className="order-2 mt-2 font-mono text-[11px] tracking-[0.12em] text-white/44 uppercase">
-                {stat.label}
-              </dt>
-              <dd className="order-1 text-[26px] font-bold tracking-[-0.02em] tabular-nums">
-                {stat.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
       </div>
+
+      {/* Bande de chiffres : même registre que celle de la homepage (fond clair
+          pleine largeur, cases à filets), en variante : valeur alignée à gauche,
+          barre orange en tête de case, libellé en mono.
+          flex-col + order : <dt> doit précéder <dd> dans le DOM (règle des
+          listes de définitions), la valeur s'affiche au-dessus du libellé. */}
+      <dl
+        className="relative grid border-t border-line bg-paper-card text-ink"
+        style={{ gridTemplateColumns: `repeat(${service.stats.length}, minmax(0, 1fr))` }}
+      >
+        {service.stats.map((stat) => (
+          <div
+            key={stat.label}
+            className="flex min-w-0 flex-col border-l border-t-2 border-line border-t-accent px-3 py-5 first:border-l-0 sm:px-[clamp(20px,4vw,28px)] md:py-8"
+          >
+            <dt className="order-2 mt-2 font-mono text-[9.5px] leading-[1.35] tracking-[0.08em] text-muted uppercase sm:text-[11px] sm:tracking-[0.14em]">
+              {stat.label}
+            </dt>
+            <dd className="order-1 text-[clamp(20px,5.2vw,36px)] font-bold leading-none tracking-[-0.02em] tabular-nums">
+              {stat.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

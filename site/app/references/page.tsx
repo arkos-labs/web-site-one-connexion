@@ -113,14 +113,14 @@ export default function ReferencesPage() {
 
       {/* ── Chiffres : grille fixe, lisible d'un coup d'œil ── */}
       <section className="border-b border-line bg-paper-card">
-        <ul className="mx-auto grid max-w-[1240px] grid-cols-2 md:grid-cols-4">
-          {CHIFFRES.slice(0, 4).map((c, i) => (
+        <ul className="mx-auto grid max-w-[1240px] grid-cols-4">
+          {CHIFFRES.slice(0, 4).map((c) => (
             <li
               key={c.label}
-              className={`flex flex-col items-center justify-center border-line px-3 py-6 text-center md:border-l md:py-8 md:first:border-l-0 ${i % 2 === 1 ? "border-l" : ""} ${i < 2 ? "border-b md:border-b-0" : ""}`}
+              className="flex min-w-0 flex-col items-center justify-center border-l border-line px-1.5 py-5 text-center first:border-l-0 sm:px-3 md:py-8"
             >
-              <span className="text-[clamp(24px,3vw,36px)] font-bold leading-none text-ink">{c.value}</span>
-              <span className="mt-2 text-[11px] font-bold uppercase tracking-wider text-muted md:text-[12px]">{c.label}</span>
+              <span className="text-[clamp(17px,4.6vw,36px)] font-bold leading-none text-ink">{c.value}</span>
+              <span className="mt-2 text-[8.5px] font-bold uppercase leading-[1.25] tracking-[0.04em] text-muted sm:text-[11px] sm:tracking-wider md:text-[12px]">{c.label}</span>
             </li>
           ))}
         </ul>

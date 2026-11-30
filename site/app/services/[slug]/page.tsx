@@ -15,6 +15,7 @@ import { Fragment, type ReactNode } from "react";
 import JsonLd from "@/components/JsonLd";
 import TrustBlock from "@/components/TrustBlock";
 import InlineLinks from "@/components/InlineLinks";
+import SectorBlockSection from "@/components/services/SectorBlockSection";
 import ServiceCta from "@/components/services/ServiceCta";
 import ServiceFaq from "@/components/services/ServiceFaq";
 import ServiceHero from "@/components/services/ServiceHero";
@@ -273,6 +274,8 @@ export default async function ServicePage({
               ))}
           </Fragment>
         ))}
+
+        <SectorBlockSection slug={service.slug} />
 
         {showPricing && (
           <section className="border-b border-line py-[72px]">

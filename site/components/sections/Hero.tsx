@@ -127,17 +127,17 @@ export default function Hero() {
       </div>
 
       {/* Engagements de service : quatre chiffres fixes, lisibles d'un coup d'œil. */}
-      <ul className="relative z-20 grid grid-cols-2 border-b border-line bg-paper-card text-ink md:grid-cols-4">
-        {COMMITMENTS.map((c, i) => (
+      <ul className="relative z-20 grid grid-cols-4 border-b border-line bg-paper-card text-ink">
+        {COMMITMENTS.map((c) => (
           <li
             key={c.title}
-            className={`flex flex-col items-center justify-center border-line px-3 py-6 text-center md:border-l md:py-8 md:first:border-l-0 ${i % 2 === 1 ? "border-l" : ""} ${i < 2 ? "border-b md:border-b-0" : ""}`}
+            className="flex min-w-0 flex-col items-center justify-center border-l border-line px-1.5 py-5 text-center first:border-l-0 sm:px-3 md:py-8"
           >
-            <span className="text-[clamp(24px,3vw,36px)] font-bold leading-none text-ink">
+            <span className="text-[clamp(17px,4.6vw,36px)] font-bold leading-none text-ink">
               {c.value}
-              {c.unit && <span className="ml-1 text-[0.55em] font-bold text-muted">{c.unit}</span>}
+              {c.unit && <span className="ml-0.5 text-[0.55em] font-bold text-muted sm:ml-1">{c.unit}</span>}
             </span>
-            <span className="mt-2 text-[11px] font-bold uppercase tracking-wider text-muted md:text-[12px]">{c.title}</span>
+            <span className="mt-2 text-[8.5px] font-bold uppercase leading-[1.25] tracking-[0.04em] text-muted sm:text-[11px] sm:tracking-wider md:text-[12px]">{c.title}</span>
           </li>
         ))}
       </ul>

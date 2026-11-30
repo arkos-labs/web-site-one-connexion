@@ -129,11 +129,11 @@ export default function ZonelaDefense() {
           <QuickOrderBar className="mt-10 max-w-[1000px]" />
         </div>
         <div className="border-t border-white/10">
-          <div className="mx-auto grid max-w-[1240px] grid-cols-2 divide-x divide-white/10 px-[clamp(20px,4vw,28px)] md:grid-cols-4 md:divide-y-0">
+          <div className="mx-auto grid max-w-[1240px] grid-cols-4 divide-x divide-white/10 px-[clamp(20px,4vw,28px)]">
             {STATS.map((s) => (
-              <div key={s.label} className="flex flex-col items-center justify-center py-8 text-center">
-                <span className="text-[clamp(22px,2.5vw,30px)] font-bold text-white">{s.value}</span>
-                <span className="mt-1 text-[12px] font-medium text-white/50">{s.label}</span>
+              <div key={s.label} className="flex min-w-0 flex-col items-center justify-center px-1 py-5 text-center md:py-8">
+                <span className="text-[clamp(17px,4.6vw,30px)] font-bold leading-none text-white">{s.value}</span>
+                <span className="mt-1.5 text-[9.5px] font-medium leading-[1.25] text-white/50 sm:text-[12px]">{s.label}</span>
               </div>
             ))}
           </div>
