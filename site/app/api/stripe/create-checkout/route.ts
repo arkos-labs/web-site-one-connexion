@@ -137,7 +137,7 @@ export async function POST(req: Request) {
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
     const { data: ord } = await admin
       .from('orders')
-      .select('id, client_type, contact_name, contact_email, raison_sociale, adresse_facturation, siret, tva_number, stops, return_trip')
+      .select('id, client_type, contact_name, contact_email, raison_sociale, adresse_facturation, siret, tva_number, stops, return_trip, price_estimate')
       .eq('tracking_code', orderId)
       .maybeSingle();
 
@@ -149,7 +149,14 @@ export async function POST(req: Request) {
     if (service === 'flash' && deliveries.length > MAX_FLASH_DELIVERIES) {
       return NextResponse.json({ error: `En Super 1 h, ${MAX_FLASH_DELIVERIES} adresses de livraison au maximum.` }, { status: 400 });
     }
-    const { total: price } = await priceRoute(pickupAddress, deliveries, service as ServiceLevel, !!ord?.return_trip);
+    const { total: price, degraded } = await priceRoute(pickupAddress, deliveries, service as ServiceLevel, !!ord?.return_trip);
+    if (degraded) {
+      return NextResponse.json({ error: 'Calcul de distance indisponible, réessayez dans un instant.' }, { status: 503 });
+    }
+    // Le client paie le prix qui lui a été affiché (enregistré à la commande) : sinon on n'encaisse rien.
+    if (ord?.price_estimate != null && Math.abs(Number(ord.price_estimate) - price) > 0.01) {
+      return NextResponse.json({ error: `Le prix a changé (${price.toFixed(2)} € au lieu de ${Number(ord.price_estimate).toFixed(2)} €). Relancez la commande pour voir le nouveau tarif.` }, { status: 409 });
+    }
     // Stripe takes amounts in cents
     const unitAmount = Math.round(price * 100);
     const pro = clientType === 'entreprise' && ord?.client_type === 'entreprise' && !!ord?.siret;

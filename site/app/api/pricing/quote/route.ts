@@ -29,7 +29,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: `En Super 1 h, ${MAX_FLASH_DELIVERIES} adresses de livraison au maximum.` }, { status: 400 });
     }
 
-    const { total, base, extras } = await priceRoute(pickup, deliveries, service, returnTrip);
+    const { total, base, extras, degraded } = await priceRoute(pickup, deliveries, service, returnTrip);
+    // Distance non mesurée (service de cartes indisponible) : pas de prix proposé, plutôt qu'un prix faux.
+    if (degraded) {
+      return NextResponse.json({ error: 'Calcul de distance indisponible, réessayez dans un instant.' }, { status: 503 });
+    }
     return NextResponse.json({ total, base, extras });
   } catch (error: any) {
     console.error('Calcul de prix impossible :', error?.message);

@@ -69,32 +69,46 @@ function routeKm(a: Point, b: Point): Promise<number | null> {
   return routeCache.get(key)!;
 }
 
-/** Km par la route entre chaque livraison et la suivante. */
-export async function legDistancesKm(deliveries: string[]): Promise<number[]> {
+/** Km par la route entre chaque livraison et la suivante, avec indication si un repli (vol d'oiseau, 8 km) a servi. */
+async function legDistancesStatus(deliveries: string[]): Promise<{ km: number[]; degraded: boolean }> {
   const points = await Promise.all(deliveries.map(locate));
-  return Promise.all(
+  let degraded = false;
+  const km = await Promise.all(
     deliveries.slice(1).map(async (_, i) => {
       const a = points[i], b = points[i + 1];
-      if (!a || !b) return FALLBACK_KM;
-      const km = (await routeKm(a, b)) ?? haversineKm(a, b) * ROAD_FACTOR;
-      return Math.round(km * 10) / 10;
+      if (!a || !b) { degraded = true; return FALLBACK_KM; }
+      const route = await routeKm(a, b);
+      if (route == null) degraded = true;
+      const value = route ?? haversineKm(a, b) * ROAD_FACTOR;
+      return Math.round(value * 10) / 10;
     })
   );
+  return { km, degraded };
+}
+
+/** Km par la route entre chaque livraison et la suivante. */
+export async function legDistancesKm(deliveries: string[]): Promise<number[]> {
+  return (await legDistancesStatus(deliveries)).km;
 }
 
 /**
  * Prix complet d'une course à une ou plusieurs adresses de livraison (la dernière = dropoff).
  * Petite couronne : la distance de l'enlèvement à la première livraison fixe le prix de base.
+ * `degraded` : vrai si une distance n'a pas pu être mesurée par la route (le prix serait alors une estimation).
  */
 export async function priceRoute(pickup: string, deliveries: string[], service: ServiceLevel, returnTrip = false) {
   const perKm = isPerKmRoute(pickup, deliveries[0]);
   const lastStop = deliveries[deliveries.length - 1];
-  const [legKm, firstKm, returnKm] = await Promise.all([
-    deliveries.length > 1 ? legDistancesKm(deliveries) : Promise.resolve([] as number[]),
-    perKm ? legDistancesKm([pickup, deliveries[0]]).then((km) => km[0]) : Promise.resolve(undefined),
-    returnTrip && deliveries.length > 1 ? legDistancesKm([lastStop, pickup]).then((km) => km[0]) : Promise.resolve(undefined),
+  const [legs, first, ret] = await Promise.all([
+    deliveries.length > 1 ? legDistancesStatus(deliveries) : Promise.resolve({ km: [] as number[], degraded: false }),
+    perKm ? legDistancesStatus([pickup, deliveries[0]]) : Promise.resolve(undefined),
+    returnTrip && deliveries.length > 1 ? legDistancesStatus([lastStop, pickup]) : Promise.resolve(undefined),
   ]);
-  return { ...calculateRoutePrice(pickup, deliveries, service, legKm, firstKm, returnTrip, returnKm), firstKm };
+  const legKm = legs.km;
+  const firstKm = first?.km[0];
+  const returnKm = ret?.km[0];
+  const degraded = legs.degraded || !!first?.degraded || !!ret?.degraded;
+  return { ...calculateRoutePrice(pickup, deliveries, service, legKm, firstKm, returnTrip, returnKm), firstKm, degraded };
 }
 
 /** Livraisons dans l'ordre d'une commande : étapes (orders.stops) puis adresse finale. */
