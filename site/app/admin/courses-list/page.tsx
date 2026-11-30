@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ADMIN_VISIBLE_ORDERS } from "@/lib/admin-order-filter";
 import { isRevenueOrder } from "@/lib/revenue";
-import { htOf, normalizeOrderPriceTTC } from "@/lib/price-display";
+import { htOf, orderAmountTTC } from "@/lib/price-display";
 import { AdminPage } from "@/components/dashboard/ui";
 import { useQueryParam } from "@/lib/use-query-state";
 import { Check, Clock, Search, Truck, X, Zap, Plus } from "lucide-react";
@@ -41,6 +41,7 @@ type Order = {
   dropoff_address: string;
   status: string;
   price_estimate: number | null;
+  amount_due?: number | string | null;
   created_at: string;
   user_id: string | null;
   driver_id: string | null;
@@ -77,7 +78,7 @@ function CoursesListInner() {
   const load = useCallback(async () => {
     const { data: ordersData } = await supabase
       .from("orders")
-      .select("id, tracking_code, pickup_address, dropoff_address, status, price_estimate, created_at, user_id, driver_id, format, delai, contact_name, contact_phone, stops, point_progress, billing_status, payment_mode, source")
+      .select("id, tracking_code, pickup_address, dropoff_address, status, price_estimate, amount_due, created_at, user_id, driver_id, format, delai, contact_name, contact_phone, stops, point_progress, billing_status, payment_mode, source")
       .or(ADMIN_VISIBLE_ORDERS)
       .order("created_at", { ascending: false });
 
@@ -258,7 +259,7 @@ function CoursesListInner() {
                 </div>
                 <div className="flex flex-col items-end gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                   {(() => {
-                    const pTtc = normalizeOrderPriceTTC(o.price_estimate, o.pickup_address, o.dropoff_address, o.delai);
+                    const pTtc = orderAmountTTC(o);
                     return pTtc !== null ? (
                       <div className="text-right">
                         <div className="text-[15px] font-bold text-ink">{pTtc.toFixed(2)} € TTC</div>
@@ -290,7 +291,7 @@ function CoursesListInner() {
                     {o.format && <DetailRow label="Format" value={o.format} />}
                     {o.delai && <DetailRow label="Délai" value={o.delai} />}
                     {(() => {
-                      const pTtc = normalizeOrderPriceTTC(o.price_estimate, o.pickup_address, o.dropoff_address, o.delai);
+                      const pTtc = orderAmountTTC(o);
                       return pTtc !== null ? <DetailRow label="Prix" value={`${pTtc.toFixed(2)} € TTC (${htOf(pTtc).toFixed(2)} € HT)`} /> : null;
                     })()}
                     <DetailRow label="Créée" value={new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" }).format(new Date(o.created_at))} />

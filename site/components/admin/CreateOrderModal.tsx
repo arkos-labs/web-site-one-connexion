@@ -48,6 +48,8 @@ export function CreateOrderModal({ isOpen, onClose, onSuccess, profiles, drivers
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!clientId) { setError("Veuillez sélectionner un client"); return; }
+    // Pas de commande sans prix : il sert à la facture à la livraison.
+    if (price === null) { setError("Le prix n'est pas encore disponible (calcul en cours ou service de distance indisponible). Patientez quelques secondes puis réessayez."); return; }
     
     setLoading(true);
     setError("");

@@ -5,13 +5,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AdminPage } from "@/components/dashboard/ui";
 import { Calendar, Download } from "lucide-react";
-import { normalizeOrderPriceTTC } from "@/lib/price-display";
+import { orderAmountTTC } from "@/lib/price-display";
 import { isRevenueOrder } from "@/lib/revenue";
 
 type Period = "jour" | "semaine" | "mois" | "annee";
 
 type OrderRow = {
   price_estimate: number | null;
+  amount_due?: number | string | null;
   delai: string | null;
   status: string;
   created_at: string;
@@ -124,7 +125,7 @@ function AdminChiffreAffairesPageInner() {
     const [{ data: orderRows }, { data: navetteRows }, { data: profileRows }, { data: clientRows }] = await Promise.all([
       supabase
         .from("orders")
-        .select("price_estimate, delai, status, created_at, tracking_code, pickup_address, dropoff_address, user_id, client_type, payment_mode, billing_status, source")
+        .select("price_estimate, amount_due, delai, status, created_at, tracking_code, pickup_address, dropoff_address, user_id, client_type, payment_mode, billing_status, source")
         .neq("status", "annulee")
         .order("created_at", { ascending: false }),
       supabase
@@ -152,7 +153,7 @@ function AdminChiffreAffairesPageInner() {
       client: clientOf(o.user_id),
       route: `${o.pickup_address} → ${o.dropoff_address}`,
       status: o.status,
-      amount: normalizeOrderPriceTTC(o.price_estimate, o.pickup_address, o.dropoff_address, o.delai) ?? 0,
+      amount: orderAmountTTC(o) ?? 0,
       paid: o.billing_status === "paye",
       clientKind: o.client_type === "entreprise" ? "Pro" : "Particulier",
     }));

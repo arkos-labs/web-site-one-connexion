@@ -293,6 +293,8 @@ export default function OrderForm() {
       return;
     }
     if (nature === "autre" && !natureDetail.trim()) { setFormError("Précisez ce que vous envoyez."); return; }
+    // Pas de commande sans prix : le prix affiché est celui qui sera débité (voir /api/pricing/quote).
+    if (estimatedPrice === null) { setFormError("Le prix n'est pas encore disponible (calcul en cours ou service de distance indisponible). Patientez quelques secondes puis réessayez."); return; }
 
     setSubmitting(true);
     trackEvent("order_submit");

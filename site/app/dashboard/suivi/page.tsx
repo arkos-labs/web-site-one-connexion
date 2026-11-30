@@ -23,7 +23,7 @@ const statusMeta = (status: string): { tone: Tone; label: string } => {
   return { tone: "gray", label: "En attente" };
 };
 
-import { htOf, normalizeOrderPriceTTC } from "@/lib/price-display";
+import { htOf, orderAmountTTC } from "@/lib/price-display";
 import { CLIENT_VISIBLE_ORDERS } from "@/lib/admin-order-filter";
 
 const ANOMALY_STEP: Record<Anomaly["step"], string> = { enlevement: "Enlèvement", livraison: "Livraison", general: "Général" };
@@ -162,7 +162,7 @@ export default function SuiviPage() {
     if (d.type === "navette") {
       return d.estimated_price != null && d.estimated_price !== "" ? Number(d.estimated_price) : null;
     }
-    return normalizeOrderPriceTTC(d.price_estimate, d.pickup_address, d.dropoff_address, d.delai);
+    return orderAmountTTC(d);
   };
 
   const Route = ({ d }: { d: any }) => {

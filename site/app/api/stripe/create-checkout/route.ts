@@ -5,6 +5,7 @@ import { isServedAddress, MAX_FLASH_DELIVERIES, ServiceLevel } from '@/lib/prici
 import { priceRoute, deliveriesOf } from '@/lib/route-distance';
 import { orderRouteLabel } from '@/lib/order-route';
 import { vatRateId } from '@/lib/stripe-vat';
+import { flagPriceRefusal } from '@/lib/price-refusal';
 import { INVOICE_FOOTER, invoiceFooter, invoiceCustomFields, upsertStripeCustomer, type InvoiceParty } from '@/lib/invoice-info';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_placeholder', {
@@ -151,10 +152,12 @@ export async function POST(req: Request) {
     }
     const { total: price, degraded } = await priceRoute(pickupAddress, deliveries, service as ServiceLevel, !!ord?.return_trip);
     if (degraded) {
+      await flagPriceRefusal(admin, orderId, 'calcul de distance indisponible, prix non vérifiable');
       return NextResponse.json({ error: 'Calcul de distance indisponible, réessayez dans un instant.' }, { status: 503 });
     }
     // Le client paie le prix qui lui a été affiché (enregistré à la commande) : sinon on n'encaisse rien.
     if (ord?.price_estimate != null && Math.abs(Number(ord.price_estimate) - price) > 0.01) {
+      await flagPriceRefusal(admin, orderId, `prix recalculé ${price.toFixed(2)} € au lieu de ${Number(ord.price_estimate).toFixed(2)} € affiché`);
       return NextResponse.json({ error: `Le prix a changé (${price.toFixed(2)} € au lieu de ${Number(ord.price_estimate).toFixed(2)} €). Relancez la commande pour voir le nouveau tarif.` }, { status: 409 });
     }
     // Stripe takes amounts in cents

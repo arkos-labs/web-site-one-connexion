@@ -319,8 +319,10 @@ export default function CommanderPage() {
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (outOfZone) return;
-    setSubmitting(true);
     setSubmitError(null);
+    // Pas de commande sans prix : le prix affiché est celui qui sera débité (voir /api/pricing/quote).
+    if (estimatedPrice === null) { setSubmitError("Le prix n'est pas encore disponible (calcul en cours ou service de distance indisponible). Patientez quelques secondes puis réessayez."); return; }
+    setSubmitting(true);
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setSubmitError("Session expirée. Veuillez vous reconnecter."); setSubmitting(false); return; }

@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ADMIN_VISIBLE_ORDERS } from "@/lib/admin-order-filter";
 import { natureLabel } from "@/lib/order-nature";
-import { htOf, normalizeOrderPriceTTC } from "@/lib/price-display";
+import { htOf, orderAmountTTC } from "@/lib/price-display";
 import { AdminPage } from "@/components/dashboard/ui";
 import { useQueryParam } from "@/lib/use-query-state";
 import { formatScheduled, isScheduledAfterToday, orderScheduledAt } from "@/lib/order-schedule";
@@ -161,7 +161,7 @@ function AdminCoursesPageInner() {
       supabase.from("drivers").select("id, name, phone, vehicle, status, auth_id").order("name"),
       supabase
         .from("orders")
-        .select("id, pickup_address, dropoff_address, status, driver_id, tracking_code, price_estimate, created_at, user_id, stops, point_progress, delai, format, nature, nature_detail, contact_name, contact_phone, driver_accepted_at, picked_up_at, delivered_at, delivery_recipient, delivery_department, delivery_comment, delivery_photo_url, client_type, source, billing_status, scheduled_at, notes")
+        .select("id, pickup_address, dropoff_address, status, driver_id, tracking_code, price_estimate, amount_due, created_at, user_id, stops, point_progress, delai, format, nature, nature_detail, contact_name, contact_phone, driver_accepted_at, picked_up_at, delivered_at, delivery_recipient, delivery_department, delivery_comment, delivery_photo_url, client_type, source, billing_status, scheduled_at, notes")
         .or(ADMIN_VISIBLE_ORDERS)
         .neq("status", "annulee")
         .order("created_at", { ascending: false }),
@@ -206,7 +206,7 @@ function AdminCoursesPageInner() {
       pickup: o.pickup_address,
       dropoff: o.dropoff_address,
       status: o.status,
-      price: normalizeOrderPriceTTC(o.price_estimate, o.pickup_address, o.dropoff_address, o.delai),
+      price: orderAmountTTC(o),
       createdAt: o.created_at,
       scheduledAt: orderScheduledAt(o),
       driverId: o.driver_id,

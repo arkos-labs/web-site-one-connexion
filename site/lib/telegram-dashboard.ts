@@ -103,6 +103,10 @@ async function fetchParcours(today: string): Promise<Parcours | null> {
   };
 }
 
+/** Montant d'une course : le montant réellement débité (amount_due) s'il existe, sinon le prix estimé. */
+const amountOf = (o: { amount_due?: number | string | null; price_estimate?: number | string | null }): number =>
+  Number(o.amount_due) > 0 ? Number(o.amount_due) : Number(o.price_estimate ?? 0);
+
 export async function fetchKpis(): Promise<Kpis> {
   const supabase = adminClient();
   const now = new Date();
@@ -111,7 +115,7 @@ export async function fetchKpis(): Promise<Kpis> {
   const todayId = WEEKDAY_IDS[new Date(`${today}T12:00:00Z`).getUTCDay()];
 
   const [ordersToday, enAttente, enCours, navettes, drivers, inscriptions, messages, derniere, visites] = await Promise.all([
-    supabase.from("orders").select("price_estimate, status").gte("created_at", startOfDay).neq("status", "annulee"),
+    supabase.from("orders").select("price_estimate, amount_due, status").gte("created_at", startOfDay).neq("status", "annulee"),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "en_attente"),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "en_cours"),
     supabase
@@ -147,7 +151,7 @@ export async function fetchKpis(): Promise<Kpis> {
   const driverRows = drivers.data ?? [];
 
   return {
-    caJour: rows.reduce((sum, o) => sum + (o.price_estimate ?? 0), 0),
+    caJour: rows.reduce((sum, o) => sum + amountOf(o), 0),
     coursesJour: rows.length,
     enAttente: enAttente.count ?? 0,
     enCours: enCours.count ?? 0,
@@ -288,12 +292,12 @@ export async function notifyPaidOrder(trackingCode: string) {
 
   const { data: order } = await adminClient()
     .from("orders")
-    .select("pickup_address, dropoff_address, price_estimate")
+    .select("pickup_address, dropoff_address, price_estimate, amount_due")
     .eq("tracking_code", trackingCode)
     .maybeSingle();
 
   const trajet = order ? `${escapeHtml(order.pickup_address ?? "?")} → ${escapeHtml(order.dropoff_address ?? "?")}` : escapeHtml(trackingCode);
-  const prix = order?.price_estimate ? ` · ${euros(order.price_estimate)}` : "";
+  const prix = order && amountOf(order) ? ` · ${euros(amountOf(order))}` : "";
   await tg("sendMessage", {
     chat_id: config.chatId,
     text: `🚗 <b>Nouvelle course payée</b> · ${trajet}${prix}`,
@@ -309,12 +313,12 @@ export async function notifyFailedPayment(trackingCode: string, reason: string) 
 
   const { data: order } = await adminClient()
     .from("orders")
-    .select("pickup_address, dropoff_address, price_estimate, contact_name, contact_phone")
+    .select("pickup_address, dropoff_address, price_estimate, amount_due, contact_name, contact_phone")
     .eq("tracking_code", trackingCode)
     .maybeSingle();
 
   const trajet = order ? `${escapeHtml(order.pickup_address ?? "?")} → ${escapeHtml(order.dropoff_address ?? "?")}` : escapeHtml(trackingCode);
-  const prix = order?.price_estimate ? ` · ${euros(order.price_estimate)}` : "";
+  const prix = order && amountOf(order) ? ` · ${euros(amountOf(order))}` : "";
   const client = order?.contact_name ? `\nClient : ${escapeHtml(order.contact_name)}${order.contact_phone ? ` · ${escapeHtml(order.contact_phone)}` : ""}` : "";
   await tg("sendMessage", {
     chat_id: config.chatId,
@@ -327,7 +331,7 @@ export async function notifyFailedPayment(trackingCode: string, reason: string) 
 export async function renderCoursesDuJour() {
   const { data } = await adminClient()
     .from("orders")
-    .select("tracking_code, pickup_address, dropoff_address, status, price_estimate, created_at")
+    .select("tracking_code, pickup_address, dropoff_address, status, price_estimate, amount_due, created_at")
     .gte("created_at", parisMidnightISO())
     .order("created_at", { ascending: false })
     .limit(15);
@@ -337,7 +341,7 @@ export async function renderCoursesDuJour() {
   const lignes = data.map(
     (o) =>
       `• <b>${parisTime(new Date(o.created_at))}</b> · <code>${escapeHtml(o.tracking_code ?? "-")}</code> · ${escapeHtml(o.status)}` +
-      `${o.price_estimate ? ` · ${euros(o.price_estimate)}` : ""}\n` +
+      `${amountOf(o) ? ` · ${euros(amountOf(o))}` : ""}\n` +
       `   ${escapeHtml(o.pickup_address ?? "?")} → ${escapeHtml(o.dropoff_address ?? "?")}`
   );
   return `📦 <b>Courses du jour</b> (${data.length})\n\n${lignes.join("\n")}`;
