@@ -71,8 +71,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Calcul de distance indisponible, réessayez dans un instant.' }, { status: 503 });
     }
     return NextResponse.json({ total, base, extras });
-  } catch (error: any) {
-    console.error('Calcul de prix impossible :', error?.message);
+  } catch (error) {
+    console.error('Calcul de prix impossible :', error instanceof Error ? error.message : error);
     return NextResponse.json({ error: 'Prix indisponible, réessayez.' }, { status: 500 });
   }
 }
