@@ -224,6 +224,25 @@ export default function ZoneGrandeCouronne() {
             <Link href="/zones/la-defense" className="rounded-[4px] border border-line bg-paper-card px-4 py-2.5 text-[13.5px] font-medium hover:border-ink">
               La Défense
             </Link>
+            <Link href="/zones/ile-de-france" className="rounded-[4px] border border-line bg-paper-card px-4 py-2.5 text-[13.5px] font-medium hover:border-ink">
+              Île-de-France (toutes zones)
+            </Link>
+          </div>
+          <div className="mt-8 mb-4 font-mono text-[11px] tracking-[0.16em] text-accent-dark uppercase">Villes de grande couronne</div>
+          <div className="flex flex-wrap gap-3">
+            {[
+              { slug: "corbeil-essonnes", label: "Corbeil-Essonnes (91)" },
+              { slug: "longjumeau", label: "Longjumeau (91)" },
+              { slug: "palaiseau", label: "Palaiseau (91)" },
+              { slug: "pontault-combault", label: "Pontault-Combault (77)" },
+              { slug: "ermont", label: "Ermont (95)" },
+              { slug: "gonesse", label: "Gonesse (95)" },
+              { slug: "franconville", label: "Franconville (95)" },
+            ].map((c) => (
+              <Link key={c.slug} href={`/zones/${c.slug}`} className="rounded-[4px] border border-line bg-paper-card px-4 py-2.5 text-[13.5px] font-medium hover:border-ink">
+                {c.label}
+              </Link>
+            ))}
           </div>
         </div>
       </section>
