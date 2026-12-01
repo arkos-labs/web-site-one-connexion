@@ -25,10 +25,3 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { name: "Prospection", href: "/admin/prospection", icon: Target },
   { name: "Trafic du site", href: "/admin/trafic", icon: BarChart3 },
 ];
-
-/** Regroupement du menu latéral de l'admin (mêmes entrées que ADMIN_NAV_ITEMS). */
-export const ADMIN_NAV_SECTIONS: { title: string; names: string[] }[] = [
-  { title: "Opérations", names: ["Vue d'ensemble", "Courses & dispatch", "Courses", "Navettes récurrentes", "Messagerie"] },
-  { title: "Flotte & clients", names: ["Chauffeurs", "Clients"] },
-  { title: "Finance & croissance", names: ["Chiffre d'affaires", "Rapprochement Stripe", "Prospection", "Trafic du site"] },
-];

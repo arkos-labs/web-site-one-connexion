@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { htOf, orderAmountTTC } from "@/lib/price-display";
 import { isRevenueOrder } from "@/lib/revenue";
 import { AdminPage } from "@/components/dashboard/ui";
-import { Clock, Euro, Package, Plus, Truck, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, Clock, Euro, Package, Plus, Truck, Users } from "lucide-react";
 
 type PendingItem = {
   key: string;
@@ -25,17 +25,6 @@ type DriverRow = {
   phone: string | null;
   vehicle: string | null;
   status: "disponible" | "en_course" | "hors_service";
-};
-
-type LiveCourse = {
-  id: string;
-  code: string;
-  time: string;
-  pickup: string;
-  dropoff: string;
-  driver: string | null;
-  status: string;
-  amount: number;
 };
 
 type Stats = {
@@ -85,20 +74,10 @@ export default function AdminOverviewPage() {
   const [pending, setPending] = useState<PendingItem[]>([]);
   const [drivers, setDrivers] = useState<DriverRow[]>([]);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
-  const [week, setWeek] = useState<{ label: string; value: number }[]>([]);
-  const [live, setLive] = useState<LiveCourse[]>([]);
 
   const load = useCallback(async () => {
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
-
-    const weekStart = new Date();
-    weekStart.setDate(weekStart.getDate() - 6);
-    weekStart.setHours(0, 0, 0, 0);
-    const [weekOrders, liveOrders] = await Promise.all([
-      supabase.from("orders").select("price_estimate, amount_due, pickup_address, dropoff_address, delai, status, payment_mode, billing_status, source, created_at").gte("created_at", weekStart.toISOString()).neq("status", "annulee"),
-      supabase.from("orders").select("id, tracking_code, pickup_address, dropoff_address, status, driver_id, price_estimate, amount_due, delai, scheduled_at, created_at").in("status", ["confirmee", "assigned", "en_cours", "picked_up"]).order("created_at", { ascending: false }).limit(8),
-    ]);
 
     const [ordersToday, ordersEnCours, navettesPendingCount, ordersAwaitingCount, ordersAwaiting, navettesPending, driversData] = await Promise.all([
       supabase.from("orders").select("price_estimate, amount_due, pickup_address, dropoff_address, delai, status, payment_mode, billing_status, source").gte("created_at", startOfDay.toISOString()).neq("status", "annulee"),
@@ -173,37 +152,6 @@ export default function AdminOverviewPage() {
 
     const driverRows = driversData.data ?? [];
 
-    const days = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(weekStart);
-      d.setDate(weekStart.getDate() + i);
-      return d;
-    });
-    setWeek(
-      days.map((d) => {
-        const key = d.toDateString();
-        const value = (weekOrders.data ?? [])
-          .filter(isRevenueOrder)
-          .filter((o) => new Date(o.created_at).toDateString() === key)
-          .reduce((sum, o) => sum + (orderAmountTTC(o) ?? 0), 0);
-        const isToday = key === new Date().toDateString();
-        return { label: isToday ? "Auj." : new Intl.DateTimeFormat("fr-FR", { weekday: "short" }).format(d).replace(".", ""), value };
-      })
-    );
-    const driverNameById = new Map<string, string>();
-    for (const d of driverRows as { id: string; name: string }[]) driverNameById.set(d.id, d.name);
-    setLive(
-      (liveOrders.data ?? []).map((o) => ({
-        id: o.id,
-        code: o.tracking_code ?? o.id.slice(0, 8),
-        time: timeOf(o.scheduled_at ?? o.created_at),
-        pickup: o.pickup_address,
-        dropoff: o.dropoff_address,
-        driver: o.driver_id ? driverNameById.get(o.driver_id) ?? "Assigné" : null,
-        status: o.status,
-        amount: orderAmountTTC(o) ?? 0,
-      }))
-    );
-
     setStats({
       caJour,
       ordersFactureesJour: todayRows.length,
@@ -273,6 +221,35 @@ export default function AdminOverviewPage() {
       }
     >
 
+      {totalADispatcher > 0 && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100">
+              <AlertTriangle size={17} className="text-amber-700" strokeWidth={2.25} />
+            </div>
+            <div>
+              <div className="text-[14px] font-bold text-amber-900">
+                {totalADispatcher} élément{totalADispatcher > 1 ? "s" : ""} nécessite{totalADispatcher > 1 ? "nt" : ""} une action
+              </div>
+              <div className="text-[12.5px] font-medium text-amber-700">
+                {stats?.awaitingAcceptance ? `${stats.awaitingAcceptance} course${stats.awaitingAcceptance > 1 ? "s" : ""} à accepter ci-dessous` : ""}
+                {stats?.awaitingAcceptance && stats?.navettesNonDispatchees ? " · " : ""}
+                {stats?.navettesNonDispatchees ? `${stats.navettesNonDispatchees} navette${stats.navettesNonDispatchees > 1 ? "s" : ""} à dispatcher` : ""}
+              </div>
+            </div>
+          </div>
+          {(stats?.navettesNonDispatchees ?? 0) > 0 && (
+            <Link
+              href="/admin/courses"
+              className="flex shrink-0 items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-accent-dark"
+            >
+              Ouvrir le dispatch
+              <ArrowRight size={14} />
+            </Link>
+          )}
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           icon={Euro}
@@ -301,158 +278,7 @@ export default function AdminOverviewPage() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <WeekChart week={week} />
-          <LiveTable live={live} />
-        </div>
-        <div className="flex flex-col gap-4">
-          <AlertsCard awaiting={stats?.awaitingAcceptance ?? 0} navettes={stats?.navettesNonDispatchees ?? 0} />
-          <DriversCard drivers={driversOnDuty} />
-        </div>
-      </div>
     </AdminPage>
-  );
-}
-
-const eur = (n: number) => `${n.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
-
-function Card({ title, aside, children }: { title: string; aside?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <section className="rounded-2xl border border-line bg-white">
-      <header className="flex items-center justify-between gap-3 px-5 pt-4">
-        <h2 className="text-[15px] font-extrabold tracking-tight text-ink">{title}</h2>
-        {aside}
-      </header>
-      <div className="p-5 pt-3">{children}</div>
-    </section>
-  );
-}
-
-function WeekChart({ week }: { week: { label: string; value: number }[] }) {
-  const max = Math.max(1, ...week.map((w) => w.value));
-  const total = week.reduce((s, w) => s + w.value, 0);
-  return (
-    <Card title="Évolution du chiffre d'affaires" aside={<span className="text-[11px] font-semibold text-label">7 derniers jours</span>}>
-      <p className="-mt-2 mb-4 text-[11.5px] text-label">{eur(total)} TTC sur les 7 derniers jours</p>
-      <div className="flex h-44 items-end gap-3">
-        {week.map((w, i) => {
-          const today = i === week.length - 1;
-          return (
-            <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-              <span className="font-mono text-[10px] font-semibold text-label">{eur(Math.round(w.value))}</span>
-              <div className={`w-full rounded-t-md ${today ? "bg-accent" : "bg-line/70"}`} style={{ height: `${Math.max(4, (w.value / max) * 100)}%` }} />
-              <span className={`text-[11px] font-semibold capitalize ${today ? "text-accent" : "text-muted"}`}>{w.label}</span>
-            </div>
-          );
-        })}
-      </div>
-    </Card>
-  );
-}
-
-const LIVE_BADGE: Record<string, { label: string; cls: string }> = {
-  en_cours: { label: "En course", cls: "bg-blue-50 text-blue-700" },
-  picked_up: { label: "En course", cls: "bg-blue-50 text-blue-700" },
-  assigned: { label: "Assignée", cls: "bg-green-50 text-green-700" },
-  confirmee: { label: "À assigner", cls: "bg-amber-50 text-amber-700" },
-};
-
-function LiveTable({ live }: { live: LiveCourse[] }) {
-  return (
-    <Card title="Courses en cours" aside={<Link href="/admin/dispatch" className="text-[12px] font-bold text-accent hover:underline">Dispatch →</Link>}>
-      {live.length === 0 ? (
-        <p className="py-6 text-center text-[13px] text-label">Aucune course en cours.</p>
-      ) : (
-        <div className="-mx-5 overflow-x-auto">
-          <table className="w-full min-w-[560px] text-left text-[13px]">
-            <thead>
-              <tr className="font-mono text-[10px] tracking-[0.1em] text-label uppercase">
-                <th className="px-5 py-2 font-semibold">Course</th>
-                <th className="py-2 font-semibold">Trajet</th>
-                <th className="py-2 font-semibold">Chauffeur</th>
-                <th className="py-2 font-semibold">Statut</th>
-                <th className="px-5 py-2 text-right font-semibold">Montant</th>
-              </tr>
-            </thead>
-            <tbody>
-              {live.map((c) => {
-                const badge = LIVE_BADGE[c.status] ?? { label: c.status, cls: "bg-paper text-muted" };
-                return (
-                  <tr key={c.id} className="border-t border-line">
-                    <td className="px-5 py-3 align-top">
-                      <div className="font-mono text-[11px] font-bold text-ink">#{c.code}</div>
-                      <div className="font-mono text-[11px] text-label">{c.time}</div>
-                    </td>
-                    <td className="max-w-[240px] py-3 align-top">
-                      <div className="truncate font-bold text-ink">{c.pickup}</div>
-                      <div className="truncate text-[11.5px] text-label">→ {c.dropoff}</div>
-                    </td>
-                    <td className="py-3 align-top font-semibold text-ink">{c.driver ?? <span className="text-label">Non assigné</span>}</td>
-                    <td className="py-3 align-top"><span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-bold ${badge.cls}`}>{badge.label}</span></td>
-                    <td className="px-5 py-3 text-right align-top font-mono font-bold text-ink">{eur(c.amount)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </Card>
-  );
-}
-
-function AlertsCard({ awaiting, navettes }: { awaiting: number; navettes: number }) {
-  const items = [
-    awaiting > 0 && { key: "a", title: `${awaiting} course${awaiting > 1 ? "s" : ""} à accepter`, text: "Paiement validé, en attente de ta confirmation.", cta: "Assigner maintenant", href: "/admin/courses", primary: true },
-    navettes > 0 && { key: "n", title: `${navettes} navette${navettes > 1 ? "s" : ""} à dispatcher`, text: "Navettes récurrentes du jour sans chauffeur.", cta: "Ouvrir le dispatch", href: "/admin/dispatch", primary: false },
-  ].filter(Boolean) as { key: string; title: string; text: string; cta: string; href: string; primary: boolean }[];
-  return (
-    <Card title="Alertes à traiter" aside={<span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">{items.length}</span>}>
-      {items.length === 0 ? (
-        <p className="py-4 text-center text-[13px] text-label">Rien à traiter pour le moment.</p>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {items.map((it) => (
-            <div key={it.key} className="rounded-xl border border-line bg-paper p-3.5">
-              <div className="text-[13px] font-bold text-ink">{it.title}</div>
-              <p className="mt-1 text-[12px] leading-snug text-muted">{it.text}</p>
-              <Link href={it.href} className={`mt-3 inline-block rounded-lg px-3 py-1.5 text-[12px] font-bold ${it.primary ? "bg-accent text-white hover:bg-accent-dark" : "border border-line bg-white text-ink hover:bg-paper"}`}>
-                {it.cta}
-              </Link>
-            </div>
-          ))}
-        </div>
-      )}
-    </Card>
-  );
-}
-
-function DriversCard({ drivers }: { drivers: DriverRow[] }) {
-  const dispo = drivers.filter((d) => d.status === "disponible").length;
-  return (
-    <Card title="Chauffeurs en ligne" aside={<Link href="/admin/chauffeurs" className="text-[12px] font-bold text-accent hover:underline">Tous</Link>}>
-      <p className="-mt-2 mb-3 text-[11.5px] text-label">{dispo} disponible{dispo > 1 ? "s" : ""} pour dispatch immédiat</p>
-      {drivers.length === 0 ? (
-        <p className="py-4 text-center text-[13px] text-label">Aucun chauffeur en ligne.</p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {drivers.slice(0, 6).map((d) => (
-            <li key={d.id} className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper text-[11px] font-bold text-muted">{initialsOf(d.name)}</span>
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-[13px] font-bold text-ink">{d.name}</div>
-                <div className="truncate text-[11.5px] text-label">{d.vehicle ?? "—"}</div>
-              </div>
-              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${d.status === "disponible" ? "bg-green-50 text-green-700" : "bg-blue-50 text-blue-700"}`}>
-                <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[d.status]}`} />
-                {STATUS_LABEL[d.status]}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
   );
 }
 
