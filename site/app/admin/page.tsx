@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { htOf, orderAmountTTC } from "@/lib/price-display";
 import { isRevenueOrder } from "@/lib/revenue";
-import { AdminPage } from "@/components/dashboard/ui";
+import { AdminPage, AdminStat } from "@/components/dashboard/ui";
 import { Clock, Euro, Package, Plus, Truck, Users } from "lucide-react";
 
 type PendingItem = {
@@ -274,30 +274,33 @@ export default function AdminOverviewPage() {
     >
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard
+        <AdminStat
           icon={Euro}
+          tone="orange"
           label="CA du jour"
-          value={stats ? `${stats.caJour.toFixed(2)} € TTC` : "…"}
-          sub={stats ? `${htOf(stats.caJour).toFixed(2)} € HT · ${stats.ordersFactureesJour} commande${stats.ordersFactureesJour > 1 ? "s" : ""}` : undefined}
+          value={stats ? `${stats.caJour.toFixed(2).replace(".", ",")} €` : "…"}
+          sub={stats ? `${htOf(stats.caJour).toFixed(2).replace(".", ",")} € HT · ${stats.ordersFactureesJour} course${stats.ordersFactureesJour > 1 ? "s" : ""}` : undefined}
         />
-        <StatCard
+        <AdminStat
           icon={Truck}
+          tone="blue"
           label="Courses en cours"
           value={stats ? String(stats.coursesEnCours) : "…"}
           sub={stats && stats.coursesEnCours === 0 ? "Flotte inactive actuellement" : "En circulation"}
         />
-        <StatCard
+        <AdminStat
           icon={Users}
-          label="Chauffeurs disponibles"
-          value={stats ? String(stats.chauffeursDispo) : "…"}
-          sub={stats ? `${stats.chauffeursDispo + stats.chauffeursEnCourse} chauffeur${stats.chauffeursDispo + stats.chauffeursEnCourse > 1 ? "s" : ""} en ligne` : undefined}
+          tone="green"
+          label="Chauffeurs en ligne"
+          value={stats ? String(stats.chauffeursDispo + stats.chauffeursEnCourse) : "…"}
+          sub={stats ? `${stats.chauffeursDispo} disponible${stats.chauffeursDispo > 1 ? "s" : ""} · ${stats.chauffeursEnCourse} en course` : undefined}
         />
-        <StatCard
+        <AdminStat
           icon={Package}
+          tone="amber"
           label="À traiter"
           value={stats ? String(totalADispatcher) : "…"}
           sub={totalADispatcher > 0 ? "Acceptation + dispatch navettes" : "Rien à traiter"}
-          accent={totalADispatcher > 0}
         />
       </div>
 
@@ -453,39 +456,5 @@ function DriversCard({ drivers }: { drivers: DriverRow[] }) {
         </ul>
       )}
     </Card>
-  );
-}
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  sub,
-  accent = false,
-}: {
-  icon: React.ElementType;
-  label: string;
-  value: string;
-  sub?: string;
-  accent?: boolean;
-}) {
-  return (
-    <div className={`rounded-2xl border p-3.5 sm:p-5 ${accent ? "border-accent/30 bg-accent/[0.04]" : "border-line bg-white"}`}>
-      <div className="flex items-start justify-between gap-2">
-        <div className={`min-w-0 font-mono text-[10px] leading-tight sm:text-[11px] font-semibold tracking-[0.03em] uppercase ${accent ? "text-accent" : "text-label"}`}>{label}</div>
-        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-8 sm:w-8 ${accent ? "bg-accent/10 text-accent" : "bg-paper text-muted"}`}>
-          <Icon size={15} strokeWidth={2.25} />
-        </div>
-      </div>
-      <div className={`mt-2 font-mono text-[22px] sm:text-[28px] font-bold leading-none tracking-[-0.02em] tabular-nums ${accent ? "text-accent" : "text-ink"}`}>
-        {value}
-      </div>
-      {sub && (
-        <div className="mt-2 flex items-start gap-1.5 text-[11px] font-medium leading-snug text-muted sm:text-[12px]">
-          {accent ? <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" /> : <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-line" />}
-          {sub}
-        </div>
-      )}
-    </div>
   );
 }

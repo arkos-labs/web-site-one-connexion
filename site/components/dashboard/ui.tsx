@@ -280,8 +280,69 @@ export function AdminPage({
   children: React.ReactNode;
 }) {
   return (
-    <PageShell eyebrow={eyebrow} title={title} subtitle={subtitle} actions={actions} back={back}>
-      <div className="flex flex-col gap-6 bg-paper p-4 sm:p-6">{children}</div>
-    </PageShell>
+    <div className="flex flex-col gap-5">
+      <header className="relative flex flex-col gap-3 overflow-hidden rounded-2xl bg-ink px-6 py-5 shadow-[0_8px_24px_-12px_rgba(14,15,16,0.5)] sm:flex-row sm:items-center sm:justify-between">
+        <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-accent/70" />
+        <div className="min-w-0">
+          {back && (
+            <Link href={back.href} className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white/60 transition-colors hover:text-white">
+              <ArrowLeft size={13} strokeWidth={2.5} />
+              {back.label}
+            </Link>
+          )}
+          <div className="flex items-center gap-2 font-mono text-[10.5px] font-semibold tracking-[0.1em] text-accent uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+            {eyebrow}
+          </div>
+          <h1 className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[26px] font-extrabold leading-none tracking-tight text-white">{title}</h1>
+          {subtitle && <p className="mt-2 max-w-xl text-xs leading-snug text-white/60">{subtitle}</p>}
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">{actions}</div>}
+      </header>
+      {children}
+    </div>
+  );
+}
+
+/* ── Carte de chiffre (admin) ─────────────────────────────────────────── */
+
+const STAT_TONES = {
+  orange: { icon: "bg-accent/10 text-accent", dot: "bg-accent" },
+  amber: { icon: "bg-amber-50 text-amber-500", dot: "bg-amber-500" },
+  green: { icon: "bg-green-50 text-green-600", dot: "bg-green-500" },
+  red: { icon: "bg-red-50 text-red-500", dot: "bg-red-500" },
+  blue: { icon: "bg-blue-50 text-blue-500", dot: "bg-blue-500" },
+} as const;
+
+export function AdminStat({
+  icon: Icon,
+  label,
+  value,
+  sub,
+  tone = "orange",
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  sub?: React.ReactNode;
+  tone?: keyof typeof STAT_TONES;
+}) {
+  const t = STAT_TONES[tone];
+  return (
+    <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 font-mono text-[10px] font-semibold tracking-[0.06em] text-label uppercase">{label}</div>
+        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${t.icon}`}>
+          <Icon size={16} strokeWidth={2.25} />
+        </div>
+      </div>
+      <div className="mt-1 text-[28px] font-extrabold leading-none tracking-tight text-ink tabular-nums">{value}</div>
+      {sub && (
+        <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium leading-snug text-muted">
+          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${t.dot}`} />
+          <span className="min-w-0 truncate">{sub}</span>
+        </div>
+      )}
+    </div>
   );
 }
