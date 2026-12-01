@@ -184,6 +184,7 @@ export const GUIDES: Guide[] = [
         paragraphs: [
           "Pour un prélèvement, la course dédiée évite les arrêts intermédiaires. La remise est horodatée avec le nom du réceptionnaire, ce qui permet de reconstituer le trajet en cas de question du laboratoire.",
           "Pour commander, voyez notre service de [coursier médical moto](/services/transport-medical). Pour les réactifs, consommables et instruments, lisez le guide de l'[expédition de matériel de laboratoire](/guides/expedier-du-materiel-de-laboratoire).",
+          "Si vous vous approvisionnez en amont auprès d'un sourceur, comme [Asia Supply Partners](https://www.asiasupplypartners.com/), la livraison urgente en Île-de-France se commande ensuite séparément, en course dédiée.",
         ],
       },
       {
