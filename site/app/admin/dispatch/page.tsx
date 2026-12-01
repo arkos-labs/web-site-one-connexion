@@ -11,7 +11,7 @@ import { AdminPage } from "@/components/dashboard/ui";
 import { useQueryParam } from "@/lib/use-query-state";
 import { formatScheduled, isScheduledAfterToday, orderScheduledAt } from "@/lib/order-schedule";
 import { AnomalyBadge, AnomalyList, useMissionAnomalies } from "@/components/admin/mission-anomalies";
-import { ArrowRight, Clock, Plus, Search, Send, Truck, Users, X, Zap } from "lucide-react";
+import { AlertTriangle, ArrowRight, ChevronDown, ChevronUp, Clock, MapPin, Search, Send, Truck, Users, X, Zap } from "lucide-react";
 
 type Course = {
   key: string;
@@ -371,13 +371,6 @@ function AdminCoursesPageInner() {
     });
   }, [courses, unplanned, filter, search, clientFilter]);
 
-  const activeCountOf = (d: Driver) =>
-    courses.filter((c) => (c.driverId === d.id || c.driverId === d.auth_id) && !["livree", "delivered", "annulee", "cancelled"].includes(c.status)).length;
-  // Chauffeur recommandé : le premier disponible sans course en cours.
-  const recommendedDriver = () => drivers.find((d) => d.status === "disponible" && activeCountOf(d) === 0) ?? null;
-  const timeKey = (c: Course) => new Date(c.scheduledAt ?? c.createdAt).getTime();
-  const sortedVisible = filter === "to_dispatch" ? [...visible].sort((a, b) => timeKey(a) - timeKey(b)) : visible;
-  const liveCourses = courses.filter((c) => !isUpcoming(c) && !["en_attente", "pending", "livree", "delivered", "annulee", "cancelled"].includes(c.status) && !!c.driverId).slice(0, 5);
   const firstPending = courses.find((c) => !c.driverId && c.status !== "livree" && c.status !== "annulee" && c.status !== "en_attente" && c.status !== "pending") ?? null;
 
   const quickAssign = (driverId: string) => {
@@ -386,7 +379,7 @@ function AdminCoursesPageInner() {
   };
 
   const sendToDriver = async (c: Course) => {
-    const driverId = selection[c.key] ?? recommendedDriver()?.id;
+    const driverId = selection[c.key];
     if (!driverId) return;
     setSending(c.key);
     await c.updateDriver(driverId);
@@ -417,17 +410,25 @@ function AdminCoursesPageInner() {
           <Clock size={15} />
           {lastRefresh ? `Actualisé à ${new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(lastRefresh)}` : "Mise à jour en temps réel"}
         </button>
-        <Link
-          href="/admin/courses"
-          className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-accent-dark hover:text-white"
-        >
-          <Plus size={15} />
-          Nouvelle course
-        </Link>
         </>
       }
     >
 
+      {pendingCount > 0 && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100">
+              <AlertTriangle size={17} className="text-amber-700" strokeWidth={2.25} />
+            </div>
+            <div>
+              <div className="text-[14px] font-bold text-amber-900">
+                {pendingCount} course{pendingCount > 1 ? "s" : ""} requi{pendingCount > 1 ? "èrent" : "ert"} une affectation
+              </div>
+              <div className="text-[12.5px] font-medium text-amber-700">Aucun chauffeur confirmé sur ces missions pour l&apos;instant.</div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {clientFilter && (
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4">
@@ -480,29 +481,20 @@ function AdminCoursesPageInner() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] [&>*]:min-w-0">
-        <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-[17px] font-extrabold tracking-tight text-ink">
-              {filter === "to_dispatch" ? "File d'attribution prioritaire" : filter === "in_progress" ? "Courses en cours" : filter === "upcoming" ? "Courses à venir" : filter === "finished" ? "Courses terminées" : "Courses"}
-            </h2>
-            <span className="text-[11.5px] font-medium text-label">Triée par heure de prise en charge</span>
-          </div>
-
-          {visible.length === 0 && (
-            <div className="rounded-2xl border border-line bg-white p-8 text-center text-[13px] font-medium text-muted">Aucune course dans ce filtre.</div>
-          )}
-
-          {sortedVisible.map((c) => {
-            const rec = recommendedDriver();
-            const chosenId = selection[c.key] ?? rec?.id ?? "";
-            const assigned = c.driverId ? (drivers.find((d) => d.id === c.driverId) ?? drivers.find((d) => d.auth_id === c.driverId)) : null;
-            const isClosed = ["livree", "delivered", "annulee", "cancelled"].includes(c.status);
-            return (
-              <div key={c.key} className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-paper px-2 py-1 font-mono text-[11px] font-bold text-muted">#{c.type === "navette" ? "NAVETTE" : c.label}</span>
-
+        <div className="flex flex-col rounded-2xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+          <div className="flex flex-col divide-y divide-line">
+            {visible.length === 0 && (
+              <div className="p-8 text-center text-[13px] font-medium text-muted">Aucune course dans ce filtre.</div>
+            )}
+            {visible.map((c, i) => (
+              <div key={c.key} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-paper text-[11px] font-bold text-muted">
+                    #{String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-ink">{c.clientName}</span>
                       {c.type === "commande" && !c.billingStatus && c.status === "en_attente" && c.source !== "admin" && (
                         <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold uppercase text-amber-800">Paiement en attente</span>
                       )}
@@ -519,6 +511,9 @@ function AdminCoursesPageInner() {
                           {c.source === 'page_publique' ? 'Page publique' : c.source === 'admin' ? 'Admin' : c.source}
                         </span>
                       )}
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase ${c.type === "navette" ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-700"}`}>
+                        {c.type === "navette" ? "Navette" : c.label}
+                      </span>
                       {c.delai && c.type !== "navette" && (
                         <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase ${c.delai === 'flash' ? 'bg-red-50 text-red-700' : c.delai === 'urgent' ? 'bg-orange-50 text-orange-700' : 'bg-slate-100 text-slate-700'}`}>
                           {c.delai === 'flash' ? 'Super 1h' : c.delai === 'urgent' ? 'Urgent 1h30' : c.delai === 'standard' ? 'Normal 3h' : c.delai}
@@ -538,42 +533,10 @@ function AdminCoursesPageInner() {
                         </span>
                       )}
                       <AnomalyBadge items={anomalies.forMission(c.id)} />
-                  </div>
-                  <div className="text-right">
-                    {c.price !== null && (
-                      <div className="font-mono text-[18px] font-bold leading-none tracking-tight text-ink">{c.price.toFixed(2)} € TTC</div>
-                    )}
-                    <div className="mt-1 font-mono text-[11px] text-label">
-                      {c.price !== null ? `${htOf(c.price).toFixed(2)} € HT · ` : ""}
-                      {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(new Date(c.createdAt))}
                     </div>
-                  </div>
-                </div>
 
                     <AnomalyList items={anomalies.forMission(c.id)} onResolve={anomalies.resolve} />
 
-                <div className="grid gap-5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-                  <div className="min-w-0">
-                    <div className="font-mono text-[10px] font-semibold tracking-[0.12em] text-label uppercase">Client</div>
-                    <div className="mt-1 text-[14px] font-bold text-ink">{c.clientName}</div>
-                    {c.contactName && <div className="mt-0.5 text-[12px] text-muted">Contact : {c.contactName} {c.contactPhone}</div>}
-                    {/* Informations supplémentaires compactes si existantes */}
-                    {(c.format || c.price || c.contactName || c.driverId) && (
-                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-muted">
-                        {c.driverId && (
-                          <div className="flex items-center gap-1.5 rounded bg-green-50/50 px-1.5 py-0.5 font-bold text-green-700">
-                            <Truck size={10} />
-                            {(drivers.find((d) => d.id === c.driverId) ?? drivers.find((d) => d.auth_id === c.driverId))?.name ?? "chauffeur"}
-                          </div>
-                        )}
-                        {c.nature && <div><span className="font-bold text-label uppercase">Envoi:</span> {natureLabel(c.nature, c.natureDetail)}</div>}
-                        {c.format && <div><span className="font-bold text-label uppercase">Format:</span> {c.format}</div>}
-                      </div>
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-mono text-[10px] font-semibold tracking-[0.12em] text-label uppercase">Itinéraire</div>
-                    <div className="mt-1">
                     <div className="mt-1 flex items-center gap-1.5 text-[12.5px] text-muted">
                       {c.pickedUpAt || c.status === "livree" || c.status === "delivered" ? (
                         <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-green-500 text-[11px] text-white font-bold">✓</span>
@@ -605,6 +568,7 @@ function AdminCoursesPageInner() {
                         )}
                       </div>
                     )}
+
                     {c.stops && c.stops.length > 0 && (
                       <div className="flex flex-col gap-0.5 ml-3.5 my-1">
                         {c.stops.map((stop, idx) => {
@@ -657,6 +621,7 @@ function AdminCoursesPageInner() {
                         })}
                       </div>
                     )}
+
                     <div className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-muted">
                       {c.deliveredAt || c.status === "livree" || c.status === "delivered" ? (
                         <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-red-500 text-[11px] text-white font-bold">✓</span>
@@ -692,123 +657,95 @@ function AdminCoursesPageInner() {
                         )}
                       </div>
                     )}
-                    </div>
+
+                    {/* Informations supplémentaires compactes si existantes */}
+                    {(c.format || c.price || c.contactName || c.driverId) && (
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-muted">
+                        {c.driverId && (
+                          <div className="flex items-center gap-1.5 rounded bg-green-50/50 px-1.5 py-0.5 font-bold text-green-700">
+                            <Truck size={10} />
+                            {(drivers.find((d) => d.id === c.driverId) ?? drivers.find((d) => d.auth_id === c.driverId))?.name ?? "chauffeur"}
+                          </div>
+                        )}
+                        {c.nature && <div><span className="font-bold text-label uppercase">Envoi:</span> {natureLabel(c.nature, c.natureDetail)}</div>}
+                        {c.format && <div><span className="font-bold text-label uppercase">Format:</span> {c.format}</div>}
+                        {c.price !== null && <div><span className="font-bold text-label uppercase">Prix:</span> {c.price.toFixed(2)} € TTC ({htOf(c.price).toFixed(2)} € HT)</div>}
+                        {c.contactName && <div><span className="font-bold text-label uppercase">Contact:</span> {c.contactName} {c.contactPhone}</div>}
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-3 rounded-xl bg-paper px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex shrink-0 flex-col items-end gap-2 pl-11 sm:pl-0">
+                  <span className="text-[12.5px] font-semibold text-muted">
+                    {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(new Date(c.createdAt))}
+                  </span>
+
+                  {c.type === "commande" && (
+                    <select
+                      value={c.status}
+                      onChange={(e) => c.updateStatus?.(e.target.value)}
+                      className="rounded bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-700 border-none outline-none focus:ring-2 focus:ring-ink"
+                    >
+                      {['assigned', 'picked_up', 'livree'].map((status) => (
+                        <option key={status} value={status}>
+                          {STATUS_DISPLAY[status] ?? status}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
                   {c.driverId ? (
-                    <>
-                      <div className="flex items-center gap-2 text-[12.5px] font-semibold text-green-700">
-                        <Truck size={14} />
-                        {assigned?.name ?? "Chauffeur assigné"}
-                        {c.driverAcceptedAt ? <span className="font-medium text-label">· accepté à {formatTime(c.driverAcceptedAt)}</span> : null}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {c.type === "commande" && (
-                          <select
-                            value={c.status}
-                            onChange={(e) => c.updateStatus?.(e.target.value)}
-                            className="rounded-lg border border-line bg-white px-2 py-1.5 text-[12px] font-bold text-ink outline-none focus:ring-2 focus:ring-ink"
-                          >
-                            {["assigned", "picked_up", "livree"].map((status) => (
-                              <option key={status} value={status}>{STATUS_DISPLAY[status] ?? status}</option>
-                            ))}
-                          </select>
-                        )}
-                        {!isClosed && (
-                          <button
-                            onClick={() => removeFromDriver(c)}
-                            disabled={sending === c.key}
-                            className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-[12px] font-bold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50"
-                          >
-                            <X size={12} />
-                            Retirer
-                          </button>
-                        )}
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="flex items-center gap-2 text-[12px] text-muted">
-                        <Zap size={14} className="text-accent" />
-                        {rec ? (
-                          <span>Recommandé : <strong className="text-ink">{rec.name}</strong>{rec.vehicle ? <span className="text-label"> ({rec.vehicle})</span> : null}</span>
-                        ) : (
-                          <span>Aucun chauffeur libre</span>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <select
-                          value={chosenId}
-                          onChange={(e) => setSelection((prev) => ({ ...prev, [c.key]: e.target.value }))}
-                          className="max-w-[210px] rounded-lg border border-line bg-white px-2.5 py-2 text-[12px] font-medium text-ink"
-                        >
-                          <option value="">Chauffeur…</option>
-                          {drivers.map((d) => {
-                            const activeCount = activeCountOf(d);
-                            const busyText = activeCount > 0
-                              ? ` - Occupé (${activeCount})`
-                              : d.status === "hors_service" ? " - Hors ligne" : " - Dispo";
-                            return (
-                              <option key={d.id} value={d.id}>
-                                {d.name}{busyText}
-                              </option>
-                            );
-                          })}
-                        </select>
+                    <div className="mt-1 flex items-center">
+                      {c.status !== "livree" && c.status !== "delivered" && c.status !== "annulee" && c.status !== "cancelled" && (
                         <button
-                          onClick={() => sendToDriver(c)}
-                          disabled={!chosenId || sending === c.key}
-                          className="flex items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-[12px] font-bold text-white transition-colors hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-40"
+                          onClick={() => removeFromDriver(c)}
+                          disabled={sending === c.key}
+                          className="flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-[12px] font-bold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50"
                         >
-                          <Send size={13} />
-                          Assigner &amp; confirmer
+                          <X size={12} />
+                          Retirer
                         </button>
-                      </div>
-                    </>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="mt-1 flex items-center gap-2">
+                      <select
+                        value={selection[c.key] ?? ""}
+                        onChange={(e) => setSelection((prev) => ({ ...prev, [c.key]: e.target.value }))}
+                        className="max-w-[150px] rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-[12px] font-medium text-amber-800"
+                      >
+                        <option value="">Chauffeur…</option>
+                        {drivers.map((d) => {
+                          const activeCount = courses.filter((course) =>
+                            (course.driverId === d.id || course.driverId === d.auth_id) &&
+                            course.status !== "livree" && course.status !== "delivered" &&
+                            course.status !== "annulee" && course.status !== "cancelled"
+                          ).length;
+                          const busyText = activeCount > 0
+                            ? ` - Occupé (${activeCount})`
+                            : d.status === "hors_service" ? " - Hors ligne" : " - Dispo";
+                          return (
+                            <option key={d.id} value={d.id}>
+                              {d.name}{busyText}
+                            </option>
+                          );
+                        })}
+                      </select>
+                      <button
+                        onClick={() => sendToDriver(c)}
+                        disabled={!selection[c.key] || sending === c.key}
+                        className="flex items-center justify-center rounded-lg bg-ink p-1.5 text-white transition-colors hover:bg-ink/85 disabled:cursor-not-allowed disabled:opacity-40"
+                        title="Envoyer au chauffeur"
+                      >
+                        <Send size={14} />
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
-            );
-          })}
-
-          {filter === "to_dispatch" && (
-            <section className="rounded-2xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-              <header className="flex items-center justify-between gap-3 px-5 pt-4">
-                <h3 className="text-[15px] font-extrabold tracking-tight text-ink">
-                  Actuellement en course <span className="ml-2 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">{inProgressCount} active{inProgressCount > 1 ? "s" : ""}</span>
-                </h3>
-                <button onClick={() => setFilter("in_progress")} className="text-[12px] font-bold text-accent hover:underline">Tout voir →</button>
-              </header>
-              <div className="overflow-x-auto p-5 pt-3">
-                {liveCourses.length === 0 ? (
-                  <p className="py-4 text-center text-[13px] text-label">Aucune course en cours.</p>
-                ) : (
-                  <table className="w-full min-w-[480px] text-left text-[13px]">
-                    <thead>
-                      <tr className="font-mono text-[10px] tracking-[0.1em] text-label uppercase">
-                        <th className="py-2 font-semibold">Course</th>
-                        <th className="py-2 font-semibold">Trajet</th>
-                        <th className="py-2 font-semibold">Chauffeur</th>
-                        <th className="py-2 font-semibold">Statut</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {liveCourses.map((c) => (
-                        <tr key={c.key} className="border-t border-line">
-                          <td className="py-2.5 font-mono text-[11.5px] font-bold text-ink">#{c.type === "navette" ? "NAV" : c.label}</td>
-                          <td className="max-w-[260px] truncate py-2.5 font-semibold text-ink">{c.pickup} <span className="text-label">→ {c.dropoff}</span></td>
-                          <td className="py-2.5 text-ink">{(drivers.find((d) => d.id === c.driverId) ?? drivers.find((d) => d.auth_id === c.driverId))?.name ?? "—"}</td>
-                          <td className="py-2.5"><span className="inline-block rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">{STATUS_DISPLAY[c.status] ?? c.status}</span></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </div>
-            </section>
-          )}
+            ))}
+          </div>
         </div>
 
         {/* Colonne latérale */}
