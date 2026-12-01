@@ -11,7 +11,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Phone, Menu, X, LogOut, UserCircle2, Search, Bell } from "lucide-react";
+import { Phone, Menu, X, LogOut, UserCircle2 } from "lucide-react";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/site-content";
 import { DASHBOARD_NAV_ITEMS, isProAccount } from "@/lib/dashboard-nav";
 import { ADMIN_NAV_ITEMS } from "@/lib/admin-nav";
@@ -128,7 +128,7 @@ export default function Header() {
   return (
     <>
       <header className="sticky top-0 z-50 bg-ink border-b border-white/10">
-        <div className={`mx-auto flex items-center justify-between px-[clamp(20px,4vw,28px)] ${isAdmin ? "h-[60px] max-w-none" : "h-[60px] sm:h-[80px] max-w-[1240px]"}`}>
+        <div className="mx-auto flex h-[60px] sm:h-[80px] max-w-[1240px] items-center justify-between px-[clamp(20px,4vw,28px)]">
 
           {/* Logo */}
           <Link href="/" className={`flex shrink-0 items-center overflow-visible ${isDashboard ? "order-2 lg:order-none" : ""}`}>
@@ -198,14 +198,6 @@ export default function Header() {
               </div>
             )}
 
-            {isAdmin && (
-              <div className="flex items-center gap-3">
-                <div className="flex w-[300px] items-center gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-[12.5px] text-white/50">
-                  <Search size={14} />
-                  <span className="truncate">Rechercher course, chauffeur, client…</span>
-                </div>
-              </div>
-            )}
             <a
               href={`tel:${PHONE_TEL}`}
               className="ml-4 flex items-center gap-2 rounded-[4px] bg-white/10 px-4 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-white/20"
@@ -213,20 +205,6 @@ export default function Header() {
               <Phone size={14} className="text-accent" />
               {PHONE_DISPLAY}
             </a>
-            {isAdmin && (
-              <>
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06] text-white">
-                  <Bell size={15} />
-                </span>
-                <div className="ml-1 flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-[12px] font-bold text-white">AD</span>
-                  <div className="text-left leading-tight">
-                    <div className="text-[13px] font-bold text-white">Admin</div>
-                    <div className="text-[11px] text-white/50">Dispatch Lead</div>
-                  </div>
-                </div>
-              </>
-            )}
           </div>
 
           {/* Bouton burger */}

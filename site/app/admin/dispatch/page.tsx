@@ -7,11 +7,11 @@ import { createClient } from "@/lib/supabase/client";
 import { ADMIN_VISIBLE_ORDERS } from "@/lib/admin-order-filter";
 import { natureLabel } from "@/lib/order-nature";
 import { htOf, orderAmountTTC } from "@/lib/price-display";
-import { AdminPage, AdminStat } from "@/components/dashboard/ui";
+import { AdminPage } from "@/components/dashboard/ui";
 import { useQueryParam } from "@/lib/use-query-state";
 import { formatScheduled, isScheduledAfterToday, orderScheduledAt } from "@/lib/order-schedule";
 import { AnomalyBadge, AnomalyList, useMissionAnomalies } from "@/components/admin/mission-anomalies";
-import { ArrowRight, Clock, MapPin, Navigation, Plus, Search, Send, Truck, Users, X, Zap } from "lucide-react";
+import { ArrowRight, Clock, Plus, Search, Send, Truck, Users, X, Zap } from "lucide-react";
 
 type Course = {
   key: string;
@@ -441,10 +441,10 @@ function AdminCoursesPageInner() {
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <AdminStat icon={Clock} tone="amber" label="En attente" value={String(pendingCount)} sub={pendingCount > 0 ? `${pendingCount} course${pendingCount > 1 ? "s" : ""} à attribuer` : "Tout est dispatché"} />
-        <AdminStat icon={Users} tone="green" label="Chauffeurs dispo" value={String(driversDispo.length)} sub={driversDispo.slice(0, 2).map((d) => d.name).join(", ") || "Aucun"} />
-        <AdminStat icon={Zap} tone="red" label="Taux d'attribution" value={`${dispatchRate} %`} sub={`${dispatchedCount} / ${toDispatchCount + dispatchedCount} courses dispatchées`} />
-        <AdminStat icon={Truck} tone="blue" label="Courses & navettes" value={String(courses.length)} sub={`Créneau actif · ${inProgressCount} en cours`} />
+        <StatCard icon={Clock} label="En attente" value={String(pendingCount)} sub={pendingCount > 0 ? "Priorité haute requise" : "Tout est dispatché"} accent={pendingCount > 0} />
+        <StatCard icon={Users} label="Chauffeurs dispo" value={String(driversDispo.length)} sub={driversDispo[0]?.name} />
+        <StatCard icon={Zap} label="Taux d'attribution" value={`${dispatchRate}%`} sub={`${dispatchedCount}/${courses.length || 0} dispatchées`} />
+        <StatCard icon={Truck} label="Courses & navettes" value={String(courses.length)} sub="Créneau en cours" />
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -459,12 +459,12 @@ function AdminCoursesPageInner() {
             <button
               key={key}
               onClick={() => setFilter(key)}
-              className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] font-bold transition-colors ${
-                filter === key ? "bg-accent-dark text-white shadow-sm" : "border border-line bg-white text-muted hover:text-ink"
+              className={`flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-bold transition-colors ${
+                filter === key ? "bg-accent text-white" : "border border-line bg-white text-muted hover:text-ink"
               }`}
             >
               {label}
-              <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${filter === key ? "bg-white/20" : "bg-paper"}`}>{count}</span>
+              <span className={`rounded-full px-1.5 py-0.5 text-[11px] ${filter === key ? "bg-white/20" : "bg-paper"}`}>{count}</span>
             </button>
           ))}
         </div>
@@ -499,36 +499,55 @@ function AdminCoursesPageInner() {
             const isClosed = ["livree", "delivered", "annulee", "cancelled"].includes(c.status);
             return (
               <div key={c.key} className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md border border-line bg-paper px-2 py-1 font-mono text-[11px] font-bold text-ink">#{c.type === "navette" ? "NAVETTE" : c.label}</span>
-                    {c.type !== "navette" && (
-                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${c.delai === "flash" ? "bg-red-50 text-red-700" : c.delai === "urgent" ? "bg-amber-100 text-amber-800" : c.scheduledAt ? "bg-violet-100 text-violet-800" : "bg-slate-100 text-slate-700"}`}>
-                        {c.delai === "flash" ? "Super" : c.delai === "urgent" ? "Urgent" : c.scheduledAt ? "Prévu" : "Normal"}
-                        {" · "}
-                        {formatTime(c.scheduledAt ?? c.createdAt)}
-                        {c.scheduledAt && isScheduledAfterToday(c.scheduledAt) ? ` (${formatScheduled(c.scheduledAt)})` : ""}
+                    <span className="rounded-md bg-paper px-2 py-1 font-mono text-[11px] font-bold text-muted">#{c.type === "navette" ? "NAVETTE" : c.label}</span>
+
+                      {c.type === "commande" && !c.billingStatus && c.status === "en_attente" && c.source !== "admin" && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold uppercase text-amber-800">Paiement en attente</span>
+                      )}
+                      {c.type === "commande" && c.billingStatus === "echec" && (
+                        <span className="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold uppercase text-white">Paiement non réussi</span>
+                      )}
+                      {c.clientType && (
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase ${c.clientType === 'entreprise' ? "bg-blue-50 text-blue-700" : "bg-orange-50 text-orange-700"}`}>
+                          {c.clientType === 'entreprise' ? 'PRO' : 'Particulier'}
+                        </span>
+                      )}
+                      {c.source && (
+                        <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600">
+                          {c.source === 'page_publique' ? 'Page publique' : c.source === 'admin' ? 'Admin' : c.source}
+                        </span>
+                      )}
+                      {c.delai && c.type !== "navette" && (
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase ${c.delai === 'flash' ? 'bg-red-50 text-red-700' : c.delai === 'urgent' ? 'bg-orange-50 text-orange-700' : 'bg-slate-100 text-slate-700'}`}>
+                          {c.delai === 'flash' ? 'Super 1h' : c.delai === 'urgent' ? 'Urgent 1h30' : c.delai === 'standard' ? 'Normal 3h' : c.delai}
+                        </span>
+                      )}
+                      {c.scheduledAt && (
+                        <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-bold uppercase text-violet-800" title="Date d'enlèvement demandée par le client">
+                          Prévue {formatScheduled(c.scheduledAt)}
+                        </span>
+                      )}
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase ${c.driverId ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-700"}`}>
+                        {c.driverId ? `Dispatchée${c.driverAcceptedAt ? ` à ${formatTime(c.driverAcceptedAt)}` : ""}` : "À dispatcher"}
                       </span>
-                    )}
-                    {(c.format || c.nature) && (
-                      <span className="text-[12px] font-medium text-label">{[c.format, c.nature ? natureLabel(c.nature, c.natureDetail) : null].filter(Boolean).join(" / ")}</span>
-                    )}
-                    {c.type === "commande" && !c.billingStatus && c.status === "en_attente" && c.source !== "admin" && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold uppercase text-amber-800">Paiement en attente</span>
-                    )}
-                    {c.type === "commande" && c.billingStatus === "echec" && (
-                      <span className="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold uppercase text-white">Paiement non réussi</span>
-                    )}
-                    {c.offPlan && (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold uppercase text-slate-600" title="Le planning de cette navette ne couvre pas aujourd'hui">
-                        Hors planning
-                      </span>
-                    )}
-                    <AnomalyBadge items={anomalies.forMission(c.id)} />
+                      {c.offPlan && (
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold uppercase text-slate-600" title="Le planning de cette navette ne couvre pas aujourd'hui">
+                          Hors planning
+                        </span>
+                      )}
+                      <AnomalyBadge items={anomalies.forMission(c.id)} />
                   </div>
-                  {c.price !== null && (
-                    <div className="text-[18px] font-extrabold leading-none tracking-tight text-ink">{c.price.toFixed(2).replace(".", ",")} € TTC</div>
-                  )}
+                  <div className="text-right">
+                    {c.price !== null && (
+                      <div className="font-mono text-[18px] font-bold leading-none tracking-tight text-ink">{c.price.toFixed(2)} € TTC</div>
+                    )}
+                    <div className="mt-1 font-mono text-[11px] text-label">
+                      {c.price !== null ? `${htOf(c.price).toFixed(2)} € HT · ` : ""}
+                      {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(new Date(c.createdAt))}
+                    </div>
+                  </div>
                 </div>
 
                     <AnomalyList items={anomalies.forMission(c.id)} onResolve={anomalies.resolve} />
@@ -536,11 +555,20 @@ function AdminCoursesPageInner() {
                 <div className="grid gap-5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
                   <div className="min-w-0">
                     <div className="font-mono text-[10px] font-semibold tracking-[0.12em] text-label uppercase">Client</div>
-                    <div className="mt-1 text-[14px] font-bold text-ink">{c.clientName}{c.clientType === "entreprise" && <span className="ml-2 rounded bg-blue-50 px-1.5 py-0.5 align-middle text-[10px] font-bold text-blue-700">PRO</span>}</div>
+                    <div className="mt-1 text-[14px] font-bold text-ink">{c.clientName}</div>
                     {c.contactName && <div className="mt-0.5 text-[12px] text-muted">Contact : {c.contactName} {c.contactPhone}</div>}
                     {/* Informations supplémentaires compactes si existantes */}
-                    {c.source && c.source !== "admin" && (
-                      <div className="mt-1 text-[11px] font-medium text-label">{c.source === "page_publique" ? "Page publique" : c.source}</div>
+                    {(c.format || c.price || c.contactName || c.driverId) && (
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-muted">
+                        {c.driverId && (
+                          <div className="flex items-center gap-1.5 rounded bg-green-50/50 px-1.5 py-0.5 font-bold text-green-700">
+                            <Truck size={10} />
+                            {(drivers.find((d) => d.id === c.driverId) ?? drivers.find((d) => d.auth_id === c.driverId))?.name ?? "chauffeur"}
+                          </div>
+                        )}
+                        {c.nature && <div><span className="font-bold text-label uppercase">Envoi:</span> {natureLabel(c.nature, c.natureDetail)}</div>}
+                        {c.format && <div><span className="font-bold text-label uppercase">Format:</span> {c.format}</div>}
+                      </div>
                     )}
                   </div>
                   <div className="min-w-0">
@@ -550,7 +578,7 @@ function AdminCoursesPageInner() {
                       {c.pickedUpAt || c.status === "livree" || c.status === "delivered" ? (
                         <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-green-500 text-[11px] text-white font-bold">✓</span>
                       ) : (
-                        <span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-red-500" />
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-green-500" />
                       )}
                       <span>
                         {c.pickup}
@@ -633,7 +661,7 @@ function AdminCoursesPageInner() {
                       {c.deliveredAt || c.status === "livree" || c.status === "delivered" ? (
                         <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-red-500 text-[11px] text-white font-bold">✓</span>
                       ) : (
-                        <MapPin size={13} className="shrink-0 text-accent" />
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" />
                       )}
                       <span className={c.deliveredAt || c.status === "livree" || c.status === "delivered" ? "line-through opacity-60" : ""}>
                         {c.dropoff}
@@ -668,7 +696,7 @@ function AdminCoursesPageInner() {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 rounded-xl bg-paper px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                   {c.driverId ? (
                     <>
                       <div className="flex items-center gap-2 text-[12.5px] font-semibold text-green-700">
@@ -703,7 +731,7 @@ function AdminCoursesPageInner() {
                   ) : (
                     <>
                       <div className="flex items-center gap-2 text-[12px] text-muted">
-                        <Navigation size={14} className="text-green-600" />
+                        <Zap size={14} className="text-accent" />
                         {rec ? (
                           <span>Recommandé : <strong className="text-ink">{rec.name}</strong>{rec.vehicle ? <span className="text-label"> ({rec.vehicle})</span> : null}</span>
                         ) : (
@@ -732,7 +760,7 @@ function AdminCoursesPageInner() {
                         <button
                           onClick={() => sendToDriver(c)}
                           disabled={!chosenId || sending === c.key}
-                          className="flex items-center justify-center gap-1.5 rounded-lg bg-accent-dark px-3.5 py-2 text-[12px] font-bold text-white transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+                          className="flex items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-[12px] font-bold text-white transition-colors hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <Send size={13} />
                           Assigner &amp; confirmer
@@ -764,7 +792,6 @@ function AdminCoursesPageInner() {
                         <th className="py-2 font-semibold">Trajet</th>
                         <th className="py-2 font-semibold">Chauffeur</th>
                         <th className="py-2 font-semibold">Statut</th>
-                        <th className="py-2 text-right font-semibold">Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -773,8 +800,7 @@ function AdminCoursesPageInner() {
                           <td className="py-2.5 font-mono text-[11.5px] font-bold text-ink">#{c.type === "navette" ? "NAV" : c.label}</td>
                           <td className="max-w-[260px] truncate py-2.5 font-semibold text-ink">{c.pickup} <span className="text-label">→ {c.dropoff}</span></td>
                           <td className="py-2.5 text-ink">{(drivers.find((d) => d.id === c.driverId) ?? drivers.find((d) => d.auth_id === c.driverId))?.name ?? "—"}</td>
-                          <td className="py-2.5"><span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700"><span className="h-1.5 w-1.5 rounded-full bg-blue-500" />{c.status === "picked_up" || c.status === "en_cours" ? "En route" : STATUS_DISPLAY[c.status] ?? c.status}</span></td>
-                          <td className="py-2.5 text-right"><button onClick={() => { setSearch(c.label); setFilter("in_progress"); }} className="rounded-lg border border-line bg-white px-3 py-1 text-[11.5px] font-bold text-ink hover:bg-paper">Suivre</button></td>
+                          <td className="py-2.5"><span className="inline-block rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">{STATUS_DISPLAY[c.status] ?? c.status}</span></td>
                         </tr>
                       ))}
                     </tbody>
@@ -791,7 +817,7 @@ function AdminCoursesPageInner() {
             <div className="flex flex-col gap-3 border-b border-line p-5">
               <div className="min-w-0">
                 <h2 className="truncate text-[15px] font-bold text-ink">Chauffeurs en service</h2>
-                <p className="mt-0.5 truncate text-[12.5px] font-medium text-muted">Disponibilité du personnel en temps réel.</p>
+                <p className="mt-0.5 truncate text-[12.5px] font-medium text-muted">Disponibilité du personnel.</p>
               </div>
               {(() => {
                 const occupiedCount = driversOnDuty.filter(d => courses.some(c => (c.driverId === d.id || c.driverId === d.auth_id) && c.status !== "livree" && c.status !== "delivered" && c.status !== "annulee" && c.status !== "cancelled")).length;
@@ -809,24 +835,52 @@ function AdminCoursesPageInner() {
               {driversOnDuty.length === 0 && (
                 <div className="p-6 text-center text-[13px] font-medium text-muted">Aucun chauffeur en service.</div>
               )}
-              {driversOnDuty.slice(0, 4).map((d) => {
-                const busy = activeCountOf(d) > 0 || d.status === "en_course";
-                return (
-                  <div key={d.id} className="flex items-center gap-3 px-5 py-3.5">
+              {driversOnDuty.slice(0, 4).map((d) => (
+                <div key={d.id} className="flex flex-col gap-3 p-4">
+                  <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-[12px] font-bold text-white">
                       {initialsOf(d.name)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[13px] font-bold text-ink" title={d.name}>{d.name}</div>
-                      <div className="truncate text-[11.5px] text-label">{d.vehicle || "Véhicule non renseigné"}</div>
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="truncate font-bold text-ink flex-1 min-w-0" title={d.name}>{d.name}</span>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                            courses.filter((c) => (c.driverId === d.id || c.driverId === d.auth_id) && c.status !== "livree" && c.status !== "delivered" && c.status !== "annulee" && c.status !== "cancelled").length > 0
+                              ? "bg-amber-100 text-amber-800"
+                              : d.status === "disponible" ? "bg-green-50 text-green-700" : d.status === "en_course" ? "bg-accent/10 text-accent" : "bg-paper text-muted"
+                          }`}
+                        >
+                          {courses.filter((c) => (c.driverId === d.id || c.driverId === d.auth_id) && c.status !== "livree" && c.status !== "delivered" && c.status !== "annulee" && c.status !== "cancelled").length > 0
+                            ? "Occupé"
+                            : STATUS_LABEL[d.status]}
+                        </span>
+                      </div>
+                      <div className="truncate text-[12px] text-muted">{d.vehicle || "Véhicule non renseigné"}</div>
+                      {(() => {
+                        const activeCoursesCount = courses.filter((c) => (c.driverId === d.id || c.driverId === d.auth_id) && c.status !== "livree" && c.status !== "delivered" && c.status !== "annulee" && c.status !== "cancelled").length;
+                        if (activeCoursesCount > 0) {
+                          return (
+                            <div className="truncate text-[11.5px] font-semibold text-blue-700">
+                              {activeCoursesCount} course{activeCoursesCount > 1 ? "s" : ""} sur son app
+                            </div>
+                          );
+                        }
+                        return null;
+                      })()}
                     </div>
-                    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${busy ? "bg-blue-50 text-blue-700" : "bg-green-50 text-green-700"}`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${busy ? "bg-blue-500" : "bg-green-500"}`} />
-                      {busy ? "En course" : "Disponible"}
-                    </span>
                   </div>
-                );
-              })}
+                  {d.status !== "hors_service" && firstPending && (
+                    <button
+                      onClick={() => quickAssign(d.id)}
+                      className="flex items-center justify-center gap-1.5 rounded-xl bg-ink px-3 py-2 text-[12px] font-bold text-white transition-colors hover:bg-ink/85"
+                    >
+                      Assigner direct à {firstPending.label}
+                      <ArrowRight size={13} />
+                    </button>
+                  )}
+                </div>
+              ))}
             </div>
 
             <div className="p-4">
@@ -856,5 +910,39 @@ function AdminCoursesPageInner() {
         </div>
       </div>
     </AdminPage>
+  );
+}
+
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  sub,
+  accent = false,
+}: {
+  icon: React.ElementType;
+  label: string;
+  value: string;
+  sub?: string;
+  accent?: boolean;
+}) {
+  return (
+    <div className={`rounded-2xl border p-3.5 sm:p-5 ${accent ? "border-accent/30 bg-accent/[0.04]" : "border-line bg-white"}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className={`min-w-0 font-mono text-[10px] leading-tight sm:text-[11px] font-semibold tracking-[0.03em] uppercase ${accent ? "text-accent" : "text-label"}`}>{label}</div>
+        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-8 sm:w-8 ${accent ? "bg-accent/10 text-accent" : "bg-paper text-muted"}`}>
+          <Icon size={15} strokeWidth={2.25} />
+        </div>
+      </div>
+      <div className={`mt-2 font-mono text-[22px] sm:text-[28px] font-bold leading-none tracking-[-0.02em] tabular-nums ${accent ? "text-accent" : "text-ink"}`}>
+        {value}
+      </div>
+      {sub && (
+        <div className="mt-2 flex items-start gap-1.5 text-[11px] font-medium leading-snug text-muted sm:text-[12px]">
+          <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-line" />
+          {sub}
+        </div>
+      )}
+    </div>
   );
 }
