@@ -4,8 +4,8 @@
  * Modal de commande rapide — même form que /dashboard/commander,
  * accessible depuis les CTA publics (Header, Hero, etc.)
  */
-import { useState, useEffect, useCallback } from "react";
-import { X, Zap, Clock, User, Building2, ChevronRight, ChevronLeft, CheckCircle2, Check } from "lucide-react";
+import { useState, useEffect, useCallback, Fragment } from "react";
+import { X, Zap, Clock, User, Building2, ChevronRight, ChevronLeft, CheckCircle2, Check, ShieldCheck, Navigation, FileCheck2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { payWithSavedMethod } from "@/lib/saved-payment";
@@ -20,7 +20,7 @@ import GuestAccountBox from "@/components/GuestAccountBox";
 import DeferredPaymentNote from "@/components/DeferredPaymentNote";
 import { saveOrderDraft, loadOrderDraft, clearOrderDraft, checkoutSessionIdFromUrl } from "@/lib/order-draft";
 import { ORDER_NATURES, NATURE_DETAIL_MAX, natureLabel } from "@/lib/order-nature";
-import { parisLocalToISO } from "@/lib/order-schedule";
+import { parisLocalToISO, parisDateStr } from "@/lib/order-schedule";
 
 interface OrderModalProps {
   open: boolean;
@@ -41,6 +41,36 @@ const tomorrowIso = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
+const FORMULE_LABEL: Record<string, string> = { standard: "Normal (3 h)", urgent: "Urgent (1 h 30)", flash: "Super (1 h)" };
+
+const FORMULE_MINUTES = { standard: 180, urgent: 90, flash: 60 } as const;
+/** Écart toléré : on ne fait pas payer une formule plus chère pour moins de 30 min de différence. */
+const TOLERANCE_MIN = 30;
+/** Enlèvement d'une course immédiate : en moins de 45 min, avant que le délai de la formule ne commence. */
+const PICKUP_LEAD_MIN = 45;
+
+/**
+ * Formule adaptée à l'heure de livraison souhaitée : la moins chère dont la durée dépasse le délai
+ * de 30 min au plus (Normal dès 2 h 30, Urgent dès 1 h, sinon Super). `minutes` = délai entre le
+ * départ (maintenant, ou l'heure d'enlèvement programmée) et l'heure demandée ; `over` = minutes
+ * de la formule au-delà de l'heure demandée (0 si elle tient dans le délai).
+ */
+function suggestFormula(deliveryBefore: string, scheduledDate: string, scheduledTime: string): { id: "standard" | "urgent" | "flash"; minutes: number; over: number; elapsed: number } | null {
+  if (!/^\d{1,2}:\d{2}$/.test(deliveryBefore)) return null;
+  const day = scheduledDate || parisDateStr();
+  const targetIso = parisLocalToISO(day, deliveryBefore);
+  // Enlèvement programmé sans heure : départ inconnu, pas de proposition.
+  const baseIso = scheduledDate ? (scheduledTime ? parisLocalToISO(scheduledDate, scheduledTime) : null) : new Date().toISOString();
+  if (!targetIso || !baseIso) return null;
+  // Le délai de la formule court à partir de la remise du colis au coursier. Course immédiate :
+  // l'enlèvement peut prendre jusqu'à 45 min, on les retire du temps disponible. Enlèvement
+  // programmé : le coursier est là à l'heure choisie, rien à retirer.
+  const elapsed = Math.round((new Date(targetIso).getTime() - new Date(baseIso).getTime()) / 60000);
+  const minutes = elapsed - (scheduledDate ? 0 : PICKUP_LEAD_MIN);
+  const id = minutes + TOLERANCE_MIN >= FORMULE_MINUTES.standard ? "standard" : minutes + TOLERANCE_MIN >= FORMULE_MINUTES.urgent ? "urgent" : "flash";
+  return { id, minutes, elapsed, over: Math.max(0, FORMULE_MINUTES[id] - minutes) };
+}
+
 export default function OrderModal({ open, onClose, initialPickup = "", initialDropoff = "", restoreDraft = false }: OrderModalProps) {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
@@ -55,6 +85,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
   const [delai, setDelai] = useState("standard");
   const [scheduledDate, setScheduledDate] = useState(""); // enlèvement un autre jour (optionnel)
   const [scheduledTime, setScheduledTime] = useState("");
+  const [deliveryBefore, setDeliveryBefore] = useState(""); // heure de livraison souhaitée (optionnelle)
   const [pickupAddress, setPickupAddress] = useState(initialPickup);
   const [dropoffAddress, setDropoffAddress] = useState(initialDropoff);
   const [contactName, setContactName] = useState(""); // nom de la société (pro)
@@ -81,6 +112,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
 
   // Pas de tarif hors Paris / Île-de-France ; petite couronne : prix au km (distance par la route).
   const [returnTrip, setReturnTrip] = useState(false);
+  const [recapOpen, setRecapOpen] = useState(false); // téléphone : détail du récapitulatif déplié
   const [addressFocused, setAddressFocused] = useState(false);
   // Arrêts intermédiaires, livrés avant l'adresse de livraison finale.
   const [stops, setStops] = useState<string[]>([]);
@@ -90,9 +122,16 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
   const priceUrgent = useRoutePrice(pickupAddress, dropoffAddress, "urgent", returnTrip, stops);
   const priceFlash = useRoutePrice(pickupAddress, dropoffAddress, "flash", returnTrip, stops);
 
+  // Heure de livraison saisie : on sélectionne la formule qui correspond au délai (le client peut ensuite en changer).
+  useEffect(() => {
+    const s = suggestFormula(deliveryBefore, scheduledDate, scheduledTime);
+    if (s) setDelai(s.id);
+  }, [deliveryBefore, scheduledDate, scheduledTime]);
+
   // Reset quand la modal ouvre
   useEffect(() => {
     if (open) {
+      setDeliveryBefore("");
       setStep(1);
       setSubmitted(false);
       setSubmitting(false);
@@ -284,8 +323,12 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
         nature,
         nature_detail: nature === "autre" ? natureDetail.trim() : null,
         delai,
-        notes: scheduledDate
-          ? `Enlèvement souhaité le ${scheduledDate.split("-").reverse().join("/")}${scheduledTime ? ` à ${scheduledTime}` : ""}${notes.trim() ? `\n${notes}` : ""}`
+        notes: scheduledDate || deliveryBefore
+          ? [
+              scheduledDate ? `Enlèvement souhaité le ${scheduledDate.split("-").reverse().join("/")}${scheduledTime ? ` à ${scheduledTime}` : ""}` : "",
+              deliveryBefore ? `Livraison souhaitée avant ${deliveryBefore.replace(":", "h")}` : "",
+              notes.trim(),
+            ].filter(Boolean).join("\n")
           : notes,
         // Date d'enlèvement programmée : lue par le dashboard admin (onglet « À venir ») et le suivi client.
         scheduled_at: scheduledDate ? parisLocalToISO(scheduledDate, scheduledTime) : null,
@@ -374,6 +417,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
   };
 
   const prices = estimatedPrice === null ? null : splitTTC(estimatedPrice);
+  const deliverySuggestion = suggestFormula(deliveryBefore, scheduledDate, scheduledTime);
 
   return (
     <div data-lenis-prevent className="relative z-[100]" aria-labelledby="modal-title" role="dialog" aria-modal="true">
@@ -386,47 +430,51 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
 
           {/* Panneau principal */}
           {/* Téléphone : plein écran, comme une page. Ordinateur : fenêtre centrée. */}
-          <div className="relative transform rounded-none sm:rounded-[4px] bg-paper-card text-left shadow-2xl transition-all sm:my-3 w-full sm:max-w-3xl flex flex-col h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[96dvh] overflow-hidden">
+          <div className="relative transform rounded-none sm:rounded-[4px] bg-paper-card text-left shadow-2xl transition-all sm:my-3 w-full sm:max-w-[980px] flex flex-col h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[96dvh] overflow-hidden">
 
-            {/* Header (Fixe) */}
-            <div className="flex flex-col gap-2 border-b border-line bg-paper-card px-6 py-2 shrink-0">
-              <div className="flex items-center justify-between">
+            {/* Header (Fixe) : bandeau clair, filet orange */}
+            <div className="shrink-0 border-b border-line bg-paper-card text-ink">
+              <span aria-hidden className="block h-[3px] bg-accent" />
+              <div className="flex items-start justify-between gap-4 px-6 pt-4">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-accent">Commander une course</p>
-                  <h2 className="text-base font-extrabold text-ink">Course express Paris &amp; IDF</h2>
+                  <p className="text-[12px] font-medium text-accent">Commande en ligne</p>
+                  <h2 id="modal-title" className="mt-1 text-[19px] font-bold leading-tight tracking-[-0.015em]">
+                    Course express Paris &amp; Île‑de‑France
+                  </h2>
                 </div>
                 <button
                   onClick={onClose}
-                  className="flex h-9 w-9 items-center justify-center rounded-[4px] text-label transition-colors hover:bg-paper hover:text-muted"
+                  className="-mr-2 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] text-label transition-colors hover:bg-paper hover:text-ink"
                   aria-label="Fermer"
                 >
                   <X size={20} />
                 </button>
               </div>
-              {/* Stepper */}
-              <div className="relative flex items-center justify-between px-2">
-                <div className="absolute left-2 right-2 top-1/2 -translate-y-1/2 h-1 rounded-full bg-paper" />
-                <div
-                  className="absolute left-2 top-1/2 -translate-y-1/2 h-1 rounded-full bg-accent transition-all duration-500"
-                  style={{ width: `calc((100% - 1rem) * ${(step - 1) / 2})` }}
-                />
-                {[1, 2, 3].map((s) => (
-                  <div
-                    key={s}
-                    className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold transition-colors ${step >= s ? "bg-accent text-white" : "bg-paper text-label"}`}
-                  >
-                    {step > s ? <CheckCircle2 size={14} /> : s}
-                  </div>
-                ))}
-              </div>
+              {/* Stepper : trois étapes nommées */}
+              <ol className="mt-4 grid grid-cols-3 gap-2 px-6 pb-4">
+                {["Itinéraire", "Contact", "Envoi"].map((name, i) => {
+                  const s = i + 1;
+                  const done = step > s;
+                  const current = step === s;
+                  return (
+                    <li key={name} aria-current={current ? "step" : undefined}>
+                      <span className={`block h-[3px] rounded-full transition-colors duration-500 ${step >= s ? "bg-accent" : "bg-line"}`} />
+                      <span className={`mt-2 flex items-center gap-2 text-[12px] font-medium ${current ? "text-ink" : done ? "text-muted" : "text-label"}`}>
+                        {done ? <Check size={13} className="text-accent" /> : <span className={current ? "text-accent" : ""}>{String(s).padStart(2, "0")}</span>}
+                        {name}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
             </div>
 
             {/* Contenu (2 colonnes) */}
             <div className="flex flex-col md:flex-row flex-1 min-h-0">
               
               {/* Colonne Gauche (Formulaire) */}
-              <div className="flex-1 flex flex-col min-h-0 md:border-r border-line">
-                <div className="flex-1 overflow-y-auto px-6 pt-2 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="flex-1 flex flex-col min-h-0">
+                <div className="flex-1 overflow-y-auto px-6 pt-6 pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {submitted ? (
             <div className="py-12 text-center">
               <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-full bg-green-50 text-emerald-500">
@@ -465,63 +513,124 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
             </div>
           ) : (
             <>
-              <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+              <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                <div>
+                  <h3 className="text-[22px] font-bold leading-tight tracking-[-0.02em] text-ink">
+                    {step === 1 ? "Où et quand ?" : step === 2 ? "Qui commande ?" : "Que faut-il transporter ?"}
+                  </h3>
+                  <p className="mt-1 text-[14px] text-muted">
+                    {step === 1
+                      ? "Choisissez la formule et saisissez vos adresses : le prix s’affiche tout de suite."
+                      : step === 2
+                        ? "Vos coordonnées servent à la confirmation de la course et à la facture."
+                        : "Ces précisions préparent le coursier. Le prix ne change pas jusqu’à 18 kg."}
+                  </p>
+                </div>
                 {/* Étape 1 : Itinéraire */}
                 {step === 1 && (
                   <div className="flex flex-col gap-4">
 
                     <div>
                       <div className="mb-3 flex items-center justify-between gap-3">
-                        <span className="text-xs font-bold uppercase tracking-wider text-ink">Délai de prise en charge</span>
-                        <span className="rounded-[4px] bg-orange-50 px-2 py-0.5 text-[11px] font-semibold text-orange-700">Garantie ponctualité</span>
+                        <span className="text-[13px] font-semibold text-ink">Délai de prise en charge</span>
+                        <span className="rounded-[4px] bg-paper px-2 py-0.5 text-[11px] font-semibold text-muted">Garantie ponctualité</span>
                       </div>
                       <div className="grid grid-cols-3 gap-2">
                         {[
-                          { id: 'standard', label: 'Normal : 3h', price: priceNormal, fallback: '—', Icon: Clock },
-                          { id: 'urgent', label: 'Urgent : 1h30', price: priceUrgent, fallback: '—', Icon: Zap },
-                          { id: 'flash', label: 'Super : 1h', price: priceFlash, fallback: '—', Icon: Zap },
-                        ].map(({ id, label, price, fallback, Icon }) => (
-                          <button
-                            key={id}
-                            type="button"
-                            onClick={() => setDelai(id)}
-                            className={`relative flex flex-col items-center gap-1 rounded-[4px] border-2 px-2 py-3 text-center transition-all ${delai === id ? 'border-accent bg-accent text-white' : 'border-line bg-paper-card text-muted hover:border-line'}`}
-                          >
-                            {id === 'flash' && (
-                              <span className="absolute -top-2 rounded bg-yellow-400 px-1.5 text-[11px] font-bold text-ink">EXPRESS</span>
-                            )}
-                            <span className={`flex h-8 w-8 items-center justify-center rounded-full ${delai === id ? 'bg-white/20' : 'bg-paper'}`}>
-                              <Icon size={16} />
-                            </span>
-                            <span className="text-xs font-bold uppercase leading-tight">{label}</span>
-                            <span className="text-sm font-bold">
-                              {price !== null ? `${price.toFixed(2).replace('.', ',')} €` : fallback}
-                              {price !== null && <span className="ml-1 text-[11px] font-normal opacity-80">TTC</span>}
-                            </span>
-                          </button>
-                        ))}
+                          { id: 'standard', label: 'Normal : 3h', price: priceNormal, fallback: '—' },
+                          { id: 'urgent', label: 'Urgent : 1h30', price: priceUrgent, fallback: '—' },
+                          { id: 'flash', label: 'Super : 1h', price: priceFlash, fallback: '—' },
+                        ].map(({ id, label, price, fallback }) => {
+                          const [formule, duree] = label.split(' : ');
+                          const selected = delai === id;
+                          return (
+                            <button
+                              key={id}
+                              type="button"
+                              onClick={() => setDelai(id)}
+                              aria-pressed={selected}
+                              className={`relative flex flex-col items-start gap-0.5 rounded-[4px] border px-3.5 py-3 text-left transition-all ${selected ? 'border-accent bg-accent/5 text-ink ring-1 ring-accent' : 'border-line bg-paper-card text-ink hover:border-label'}`}
+                            >
+                              {id === 'standard' && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src="/icons/delai-normal.png" alt="" aria-hidden="true" width={32} height={32} className="absolute right-2.5 top-2.5 h-8 w-8" />
+                              )}
+                              {(id === 'urgent' || id === 'flash') && (
+                                <span aria-hidden="true" className="absolute right-2.5 top-2.5 flex h-8 items-center">
+                                  {Array.from({ length: id === 'urgent' ? 1 : 2 }).map((_, n) => (
+                                    <Zap key={n} size={22} strokeWidth={1.5} className={`fill-yellow-400 text-yellow-500 ${n > 0 ? '-ml-1.5' : ''}`} />
+                                  ))}
+                                </span>
+                              )}
+                              {id === 'flash' && (
+                                <span className="absolute -top-2 right-2 rounded-[2px] bg-accent px-1.5 py-px text-[10.5px] font-bold tracking-wide text-white">EXPRESS</span>
+                              )}
+                              <span className={`flex items-center gap-1.5 text-[12px] font-medium ${selected ? 'text-accent-dark' : 'text-muted'}`}>
+                                {formule}
+                              </span>
+                              <span className="text-[15px] font-bold">{duree}</span>
+                              <span className="mt-1 text-[19px] font-extrabold leading-none tracking-[-0.02em] tabular-nums">
+                                {price !== null ? `${price.toFixed(2).replace('.', ',')} €` : fallback}
+                              </span>
+                              <span className={`text-[10.5px] text-label`}>TTC</span>
+                            </button>
+                          );
+                        })}
                       </div>
+                      <p className="mt-2.5 flex items-start gap-2 rounded-[4px] bg-paper px-3 py-2.5 text-[12.5px] leading-snug text-muted">
+                        <Clock size={15} className="mt-px shrink-0 text-label" />
+                        <span>
+                          <strong className="font-semibold text-ink">Le délai commence à la remise du colis au coursier.</strong>{" "}
+                          L’enlèvement a lieu en moins de 45 minutes, sous réserve de disponibilité au moment de la commande.
+                        </span>
+                      </p>
                     </div>
 
                     <div>
-                      <label htmlFor="order-scheduled-date" className="mb-2 block text-xs font-bold uppercase tracking-wider text-muted">Enlèvement un autre jour (optionnel)</label>
+                      <label htmlFor="order-delivery-before" className="mb-2 block text-[13px] font-semibold text-ink">Livraison souhaitée avant <span className="font-normal text-label">(optionnel)</span></label>
+                      <input
+                        id="order-delivery-before"
+                        type="time"
+                        min="08:00"
+                        max="23:00"
+                        value={deliveryBefore}
+                        onChange={(e) => setDeliveryBefore(e.target.value)}
+                        className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
+                      />
+                      {deliveryBefore && scheduledDate && !scheduledTime && (
+                        <p className="mt-1.5 text-[12px] text-muted">Indiquez aussi l’heure d’enlèvement ci-dessous pour que nous puissions proposer la formule adaptée.</p>
+                      )}
+                      {deliverySuggestion && (
+                        <p className="mt-1.5 text-[12.5px] text-muted" role="status">
+                          {deliverySuggestion.elapsed <= 0
+                            ? "Cette heure est déjà passée : choisissez une heure plus tardive."
+                            : deliverySuggestion.over > TOLERANCE_MIN
+                              ? `Notre délai le plus court est de 1 h : formule ${FORMULE_LABEL.flash} sélectionnée, mais une livraison avant ${deliveryBefore.replace(":", " h ")} ne peut pas être garantie.`
+                              : <>Pour une livraison avant {deliveryBefore.replace(":", " h ")}{scheduledDate ? "" : " (enlèvement compris)"}, formule adaptée : <strong className="font-semibold text-ink">{FORMULE_LABEL[deliverySuggestion.id]}</strong>{deliverySuggestion.over > 0 ? ` (jusqu’à ${deliverySuggestion.over} min après votre heure)` : ""}.</>}
+                        </p>
+                      )}
+                      <p className="mt-1 text-[11px] text-muted">Notre amplitude va de 8 h à 23 h, 7j/7.</p>
+                    </div>
+
+                    <div>
+                      <label htmlFor="order-scheduled-date" className="mb-2 block text-[13px] font-semibold text-ink">Enlèvement un autre jour (optionnel)</label>
                       <input
                         id="order-scheduled-date"
                         type="date"
                         min={tomorrowIso()}
                         value={scheduledDate}
                         onChange={(e) => setScheduledDate(e.target.value)}
-                        className="w-full rounded-[4px] border border-line bg-paper px-4 py-2 text-sm font-semibold text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                        className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
                       />
                       {scheduledDate && (
                         <div className="mt-3">
-                          <label htmlFor="order-scheduled-time" className="mb-2 block text-xs font-bold uppercase tracking-wider text-muted">Heure souhaitée</label>
+                          <label htmlFor="order-scheduled-time" className="mb-2 block text-[13px] font-semibold text-ink">Heure souhaitée</label>
                           <input
                             id="order-scheduled-time"
                             type="time"
                             value={scheduledTime}
                             onChange={(e) => setScheduledTime(e.target.value)}
-                            className="w-full rounded-[4px] border border-line bg-paper px-4 py-2 text-sm font-semibold text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                            className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
                           />
                         </div>
                       )}
@@ -530,10 +639,10 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
 
                     {/* Adresse enlèvement */}
                     <div className="relative pl-8" onFocus={() => setAddressFocused(true)} onBlur={() => setAddressFocused(false)}>
-                      <div className="absolute left-0 top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-[3px] border-emerald-500 bg-paper-card">
-                        <div className="h-2 w-2 rounded-full bg-emerald-500" />
+                      <div className="absolute left-0 top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-[3px] border-ink bg-paper-card">
+                        <div className="h-2 w-2 rounded-full bg-ink" />
                       </div>
-                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
+                      <label className="mb-1.5 block text-[13px] font-semibold text-ink">
                         Adresse d'enlèvement <span className="text-accent">*</span>
                       </label>
                       <AddressAutocomplete
@@ -541,7 +650,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                         onChange={setPickupAddress}
                         placeholder="Rue, ville..."
                         required
-                        className="w-full rounded-[4px] border border-line bg-paper px-4 py-2 text-sm font-semibold text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                        className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
                       />
                     </div>
 
@@ -549,14 +658,14 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                       <div key={i} className="relative pl-8">
                         <div className="absolute left-0 top-1.5 h-5 w-5 rounded-full border-[3px] border-gray-400 bg-paper-card" />
                         <div className="mb-1.5 flex items-center justify-between">
-                          <label className="block text-xs font-bold uppercase tracking-wider text-muted">Arrêt {i + 1}</label>
+                          <label className="block text-[13px] font-semibold text-ink">Arrêt {i + 1}</label>
                           <button type="button" onClick={() => setStops(stops.filter((_, j) => j !== i))} className="text-xs font-semibold text-muted hover:text-red-600">Retirer</button>
                         </div>
                         <AddressAutocomplete
                           value={stop}
                           onChange={(v) => setStops(stops.map((s, j) => (j === i ? v : s)))}
                           placeholder="Adresse de l’arrêt"
-                          className="w-full rounded-[4px] border border-line bg-paper px-4 py-2 text-sm font-semibold text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                          className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
                         />
                       </div>
                     ))}
@@ -577,7 +686,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                       <div className="absolute left-0 top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-[3px] border-accent bg-paper-card">
                         <div className="h-2 w-2 rounded-full bg-accent" />
                       </div>
-                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
+                      <label className="mb-1.5 block text-[13px] font-semibold text-ink">
                         Adresse de livraison <span className="text-accent">*</span>
                       </label>
                       <AddressAutocomplete
@@ -585,33 +694,12 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                         onChange={setDropoffAddress}
                         placeholder="Rue, ville..."
                         required
-                        className="w-full rounded-[4px] border border-line bg-paper px-4 py-2 text-sm font-semibold text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                        className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
                       />
                     </div>
                     {/* Pas d'alerte pendant la saisie : seule la liste d'adresses bouge. */}
                     {showZoneAlert && !addressFocused && <UnservedAddressAlert />}
 
-                    {/* Détail du prix (téléphone ; sur ordinateur il est dans le récapitulatif de droite) */}
-                    {prices && (
-                      <div className="rounded-[4px] border border-line bg-paper px-4 py-3 text-sm md:hidden">
-                        <div className="flex justify-between py-1">
-                          <span className="text-muted">Formule sélectionnée</span>
-                          <span className="font-semibold text-ink">{delai === 'standard' ? 'Normal (3h)' : delai === 'urgent' ? 'Urgent (1h30)' : 'Super (1h)'}</span>
-                        </div>
-                        <div className="flex justify-between py-1">
-                          <span className="text-muted">Sous-total HT</span>
-                          <span className="text-muted">{eur(prices.ht)}</span>
-                        </div>
-                        <div className="flex justify-between py-1">
-                          <span className="text-muted">TVA (20 %)</span>
-                          <span className="text-muted">{eur(prices.tva)}</span>
-                        </div>
-                        <div className="mt-1 flex items-baseline justify-between border-t border-line pt-2">
-                          <span className="font-bold text-ink">Total TTC</span>
-                          <span className="text-xl font-extrabold text-[#ed5518]">{eur(prices.ttc)}</span>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 )}
 
@@ -645,7 +733,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                       <div className="grid grid-cols-2 gap-2.5">
                       {clientType === "entreprise" && (
                         <div>
-                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">SIRET <span className="text-accent">*</span></label>
+                          <label className="mb-1.5 block text-[13px] font-semibold text-ink">SIRET <span className="text-accent">*</span></label>
                           <div className="flex gap-2">
                             <input
                               type="text"
@@ -668,7 +756,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                       )}
                       {clientType === "entreprise" && (
                         <div>
-                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">Nom de la société <span className="text-accent">*</span></label>
+                          <label className="mb-1.5 block text-[13px] font-semibold text-ink">Nom de la société <span className="text-accent">*</span></label>
                           {/* Nom officiel du SIRET (Sirene), non modifiable. */}
                           <input type="text" required readOnly value={contactName} placeholder="Rempli depuis le SIRET" className="w-full cursor-not-allowed rounded-[4px] border border-line bg-paper px-4 py-2 text-sm text-muted focus:outline-none" />
                         </div>
@@ -676,7 +764,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                       </div>
                       {clientType === "entreprise" && (
                         <div>
-                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">Adresse de facturation <span className="text-accent">*</span></label>
+                          <label className="mb-1.5 block text-[13px] font-semibold text-ink">Adresse de facturation <span className="text-accent">*</span></label>
                           {/* Adresse officielle du SIRET (Sirene), non modifiable : évite une facture adressée ailleurs. */}
                           <input
                             type="text"
@@ -689,17 +777,17 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                       )}
                       <div className="grid grid-cols-2 gap-2.5">
                         <div>
-                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">Prénom <span className="text-accent">*</span></label>
-                          <input type="text" required value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" placeholder="Jean" className="w-full rounded-[4px] border border-line bg-paper px-4 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30" />
+                          <label className="mb-1.5 block text-[13px] font-semibold text-ink">Prénom <span className="text-accent">*</span></label>
+                          <input type="text" required value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" placeholder="Jean" className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25" />
                         </div>
                         <div>
-                          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">Nom <span className="text-accent">*</span></label>
-                          <input type="text" required value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" placeholder="Dupont" className="w-full rounded-[4px] border border-line bg-paper px-4 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30" />
+                          <label className="mb-1.5 block text-[13px] font-semibold text-ink">Nom <span className="text-accent">*</span></label>
+                          <input type="text" required value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" placeholder="Dupont" className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25" />
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-2.5">
                       <div>
-                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">Téléphone<span className="text-accent">*</span></label>
+                        <label className="mb-1.5 block text-[13px] font-semibold text-ink">Téléphone<span className="text-accent">*</span></label>
                         <input
                           type="tel"
                           required
@@ -708,12 +796,12 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                           placeholder="06 12 34 56 78"
                           pattern="^(0[1-9]|(\+33)[1-9])[0-9 ]{8,9}$"
                           title="Numéro français valide : 06 12 34 56 78"
-                          className="w-full rounded-[4px] border border-line bg-paper px-4 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30"
+                          className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
                         />
                       </div>
                       <div>
-                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">Email <span className="text-accent">*</span></label>
-                        <input type="email" required value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="contact@societe.fr" className="w-full rounded-[4px] border border-line bg-paper px-4 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30" />
+                        <label className="mb-1.5 block text-[13px] font-semibold text-ink">Email <span className="text-accent">*</span></label>
+                        <input type="email" required value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="contact@societe.fr" className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25" />
                       </div>
                       </div>
                     </div>
@@ -726,7 +814,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                   <div className="flex flex-col gap-4">
                     <div>
                       <div className="mb-2 flex items-baseline justify-between gap-3">
-                        <label className="text-xs font-bold uppercase tracking-wider text-ink">Que voulez-vous envoyer ? <span className="text-accent">*</span></label>
+                        <label className="text-[13px] font-semibold text-ink">Que voulez-vous envoyer ? <span className="text-accent">*</span></label>
                         <span className="text-[11px] text-label">Pour préparer le coursier. Même tarif.</span>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
@@ -752,13 +840,13 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                           autoFocus
                           placeholder="Précisez ce que vous envoyez (ex. : clés, maquette, pièce détachée…)"
                           aria-label="Précisez ce que vous envoyez"
-                          className="mt-2 w-full rounded-[4px] border border-line bg-paper px-4 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30"
+                          className="mt-2 w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
                         />
                       )}
                     </div>
 
                     <div>
-                      <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink">Format du courrier <span className="text-accent">*</span></label>
+                      <label className="mb-2 block text-[13px] font-semibold text-ink">Format du courrier <span className="text-accent">*</span></label>
                       <div className="grid grid-cols-3 gap-2">
                         {[
                           { id: "doc", label: "Pli / Doc", sub: "< 1 kg" },
@@ -782,7 +870,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
 
                     {clientType === "entreprise" && (
                       <div>
-                        <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink">Mode de règlement <span className="text-accent">*</span></label>
+                        <label className="mb-2 block text-[13px] font-semibold text-ink">Mode de règlement <span className="text-accent">*</span></label>
                         <div className="grid grid-cols-2 gap-2">
                           {([
                             { id: "carte", label: "Carte bancaire", sub: "Paiement immédiat" },
@@ -831,63 +919,10 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                     )}
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink">Consignes au coursier <span className="font-normal normal-case text-label">(optionnel)</span></label>
-                      <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex : code 4821B, bâtiment C, 3e étage" className="w-full rounded-[4px] border border-line bg-paper px-4 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30" />
+                      <label className="mb-1.5 block text-[13px] font-semibold text-ink">Consignes au coursier <span className="font-normal text-label">(optionnel)</span></label>
+                      <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex : code 4821B, bâtiment C, 3e étage" className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25" />
                     </div>
 
-                    {/* Récapitulatif Prix (Mobile Uniquement) */}
-                    <div className="md:hidden bg-orange-50/50 border border-orange-100 rounded-[4px] p-6 mt-2">
-                      <h3 className="text-sm font-bold text-ink mb-4 flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#ed5518]" />
-                        Récapitulatif de votre commande
-                      </h3>
-                      <div className="space-y-2 text-[14px] text-muted mb-4">
-                        <div className="flex justify-between gap-4">
-                          <span>Départ :</span>
-                          <span className="font-medium text-ink truncate text-right">{pickupAddress || "À renseigner"}</span>
-                        </div>
-                        <div className="flex justify-between gap-4">
-                          <span>Arrivée :</span>
-                          <span className="font-medium text-ink truncate text-right">{dropoffAddress || "À renseigner"}</span>
-                        </div>
-                        {nature && (
-                          <div className="flex justify-between">
-                            <span>Envoi :</span>
-                            <span className="font-medium text-ink">{natureLabel(nature, natureDetail)}</span>
-                          </div>
-                        )}
-                        <div className="flex justify-between">
-                          <span>Format :</span>
-                          <span className="font-medium text-ink">{format === 'doc' ? 'Pli/Doc' : format === 'petit' ? 'Petit Colis' : 'Volumineux'}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Délai :</span>
-                          <span className="font-medium text-ink">{delai === 'standard' ? 'Normal' : delai === 'urgent' ? 'Urgent' : 'Super'}</span>
-                        </div>
-                        {returnTrip && (
-                          <div className="flex justify-between">
-                            <span>Retour à l’adresse d’enlèvement :</span>
-                            <span className="font-medium text-ink">oui (40 % de la course)</span>
-                          </div>
-                        )}
-                      </div>
-                      <div className="border-t border-orange-200/60 pt-4 flex items-end justify-between">
-                        <div>
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-orange-600/80 mb-0.5">Tarif estimé</div>
-                          <div className="text-xs text-muted">{clientType === "entreprise" && paymentMode === "fin_de_mois" ? (debitMethod === "virement" ? "Virement sous 30 jours" : "Prélèvement sous 30 jours") : "Règlement sécurisé par carte"}</div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-2xl font-extrabold text-[#ed5518]">
-                            {prices ? `${eur(prices.ttc)} TTC` : "-- €"}
-                          </div>
-                          {prices && (
-                            <div className="text-xs font-semibold text-muted">
-                              dont TVA {eur(prices.tva)} ({eur(prices.ht)} HT)
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 )}
 
@@ -902,11 +937,79 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                   </p>
                 )}
 
+                {/* Récapitulatif (téléphone) : toujours visible en bas, détail au toucher */}
+                {!submitted && (
+                  <div className="md:hidden shrink-0 border-t border-line bg-paper-card text-ink">
+                    {recapOpen && (
+                      <div className="max-h-[40dvh] overflow-y-auto border-b border-line px-6 py-4 text-[13px]">
+                        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+                          <dt className="text-label">Enlèvement</dt>
+                          <dd className={`text-right font-semibold ${pickupAddress ? "" : "text-label"}`}>{pickupAddress || "À renseigner"}</dd>
+                          {stops.filter((s) => s.trim()).map((s, i) => (
+                            <Fragment key={i}>
+                              <dt className="text-label">Arrêt {i + 1}</dt>
+                              <dd className="text-right font-semibold">{s}</dd>
+                            </Fragment>
+                          ))}
+                          <dt className="text-label">Livraison</dt>
+                          <dd className={`text-right font-semibold ${dropoffAddress ? "" : "text-label"}`}>{dropoffAddress || "À renseigner"}</dd>
+                          <dt className="text-label">Format</dt>
+                          <dd className="text-right font-semibold">{format === 'doc' ? 'Pli / Doc' : format === 'petit' ? 'Petit colis' : 'Volumineux'}</dd>
+                          {nature && (
+                            <>
+                              <dt className="text-label">Envoi</dt>
+                              <dd className="text-right font-semibold">{natureLabel(nature, natureDetail)}</dd>
+                            </>
+                          )}
+                          {prices && (
+                            <>
+                              <dt className="text-label">Prix HT</dt>
+                              <dd className="text-right font-semibold">{eur(prices.ht)}</dd>
+                              <dt className="text-label">TVA (20 %)</dt>
+                              <dd className="text-right font-semibold">{eur(prices.tva)}</dd>
+                            </>
+                          )}
+                        </dl>
+                        <label className="mt-4 flex cursor-pointer items-center gap-2.5 rounded-[4px] border border-line px-3 py-2.5">
+                          <input
+                            type="checkbox"
+                            checked={returnTrip}
+                            onChange={(e) => setReturnTrip(e.target.checked)}
+                            className="h-4 w-4 accent-[#ed5518]"
+                          />
+                          <span className="text-[13px] font-semibold text-ink">Retour à l’adresse d’enlèvement (40 %)</span>
+                        </label>
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setRecapOpen((o) => !o)}
+                      aria-expanded={recapOpen}
+                      className="flex w-full items-center justify-between gap-4 px-6 py-3 text-left"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-[12px] font-medium text-label">Tarif estimé</span>
+                        <span className="block truncate text-[12px] text-muted">
+                          {delai === 'standard' ? 'Normal (3 h)' : delai === 'urgent' ? 'Urgent (1 h 30)' : 'Super (1 h)'}
+                          {returnTrip ? " · avec retour" : ""} · {clientType === "entreprise" && paymentMode === "fin_de_mois" ? "facture 30 jours" : "paiement par carte"}
+                        </span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-2">
+                        <span className="text-[22px] font-extrabold leading-none tracking-[-0.02em] tabular-nums">
+                          {prices ? eur(prices.ttc) : "-- €"}
+                          {prices && <span className="ml-1 text-[11px] font-semibold tracking-normal text-muted">TTC</span>}
+                        </span>
+                        <ChevronRight size={18} className={`text-accent transition-transform ${recapOpen ? "rotate-90" : "-rotate-90"}`} />
+                      </span>
+                    </button>
+                  </div>
+                )}
+
                 {/* Footer Fixe (Navigation) */}
                 {!submitted && (
-                  <div className="shrink-0 flex items-center justify-between border-t border-line bg-paper-card px-6 py-4">
+                  <div className="shrink-0 flex items-center justify-between gap-3 border-t border-line bg-paper-card px-6 py-4 shadow-[0_-8px_20px_-12px_rgba(0,0,0,0.18)]">
                     {step > 1 ? (
-                      <button type="button" onClick={() => setStep(step - 1)} className="flex items-center gap-1.5 rounded-[4px] px-4 py-2.5 text-sm font-semibold text-muted hover:bg-paper transition-colors">
+                      <button type="button" onClick={() => setStep(step - 1)} className="flex items-center gap-1.5 rounded-[4px] border border-line px-4 py-3 text-sm font-semibold text-ink hover:border-ink transition-colors">
                         <ChevronLeft size={16} /> Retour
                       </button>
                     ) : <div />}
@@ -914,7 +1017,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                       type="button"
                       onClick={handleSubmit}
                       disabled={submitting || checkingAddress || outOfZone}
-                      className="ml-auto flex flex-1 items-center justify-center gap-2 rounded-[4px] bg-accent px-6 py-3 text-sm font-bold text-white hover:bg-accent-dark transition-colors disabled:opacity-60 sm:flex-none sm:rounded-[4px] sm:py-2.5"
+                      className="ml-auto flex flex-1 items-center justify-center gap-2 rounded-[4px] bg-accent px-7 py-3.5 text-[15px] font-bold text-white hover:bg-accent-dark transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
                     >
                       {submitting
                         ? (clientType === "entreprise" && paymentMode === "fin_de_mois" && debitMethod === "virement" ? "Envoi…" : "Redirection…")
@@ -928,78 +1031,95 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
               </div>
 
               {/* Récapitulatif (Droite - Desktop Uniquement) */}
-              <div className="hidden md:flex w-[300px] bg-paper p-6 flex-col shrink-0 overflow-y-auto">
-                <h3 className="text-sm font-bold text-ink mb-3 flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-[#ed5518]" />
-                  Récapitulatif de votre commande
-                </h3>
+              <aside className="hidden md:flex w-[320px] shrink-0 flex-col overflow-y-auto border-l border-line bg-paper p-6 text-ink">
+                <p className="text-[12px] font-medium text-label">Votre course</p>
 
-                <label className="mb-3 flex cursor-pointer items-center gap-2 rounded-[4px] border border-line bg-paper-card px-3 py-1.5">
+                {/* Trajet : départ, arrêts, arrivée sur une même ligne */}
+                <ol className="relative mt-4 flex flex-col gap-4 pl-6">
+                  <span aria-hidden className="absolute bottom-2 left-[7px] top-2 w-px bg-line" />
+                  <li className="relative">
+                    <span aria-hidden className="absolute -left-6 top-0.5 flex h-[15px] w-[15px] items-center justify-center rounded-full border-2 border-ink bg-paper">
+                      <span className="h-1.5 w-1.5 rounded-full bg-ink" />
+                    </span>
+                    <span className="block text-[12px] font-medium text-label">Enlèvement</span>
+                    <span className={`block text-[14px] font-medium leading-snug ${pickupAddress ? "text-ink" : "text-label"}`}>{pickupAddress || "À renseigner"}</span>
+                  </li>
+                  {stops.filter((s) => s.trim()).map((s, i) => (
+                    <li key={i} className="relative">
+                      <span aria-hidden className="absolute -left-6 top-0.5 h-[15px] w-[15px] rounded-full border-2 border-label bg-paper" />
+                      <span className="block text-[12px] font-medium text-label">Arrêt {i + 1}</span>
+                      <span className="block text-[14px] font-medium leading-snug text-ink">{s}</span>
+                    </li>
+                  ))}
+                  <li className="relative">
+                    <span aria-hidden className="absolute -left-6 top-0.5 flex h-[15px] w-[15px] items-center justify-center rounded-full border-2 border-accent bg-paper">
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                    </span>
+                    <span className="block text-[12px] font-medium text-label">Livraison</span>
+                    <span className={`block text-[14px] font-medium leading-snug ${dropoffAddress ? "text-ink" : "text-label"}`}>{dropoffAddress || "À renseigner"}</span>
+                  </li>
+                  {returnTrip && (
+                    <li className="relative">
+                      <span aria-hidden className="absolute -left-6 top-0.5 h-[15px] w-[15px] rounded-full border-2 border-label bg-paper" />
+                      <span className="block text-[12px] font-medium text-label">Retour</span>
+                      <span className="block text-[14px] font-medium leading-snug text-ink">À l’adresse d’enlèvement (40 % de la course)</span>
+                    </li>
+                  )}
+                </ol>
+
+                <label className="mt-5 flex cursor-pointer items-center gap-2.5 rounded-[4px] border border-line px-3 py-2.5 transition-colors hover:border-label">
                   <input
                     type="checkbox"
                     checked={returnTrip}
                     onChange={(e) => setReturnTrip(e.target.checked)}
                     className="h-4 w-4 accent-[#ed5518]"
                   />
-                  <span className="text-xs font-bold text-ink">Retour à l’adresse d’enlèvement (40 %)</span>
+                  <span className="text-[13px] font-semibold text-ink">Retour à l’adresse d’enlèvement (40 %)</span>
                 </label>
 
-                <div className="mb-3 border-b border-line pb-3">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-orange-600 mb-1">Tarif estimé</div>
-                  <div className="whitespace-nowrap text-3xl font-extrabold text-[#ed5518]">
-                    {prices ? `${eur(prices.ttc)} TTC` : "-- €"}
-                  </div>
-                  {prices && (
-                    <div className="text-xs font-semibold text-muted">
-                      dont TVA {eur(prices.tva)} ({eur(prices.ht)} HT)
-                    </div>
-                  )}
-                  <div className="mt-1 text-[11px] text-muted">{clientType === "entreprise" && paymentMode === "fin_de_mois" ? (debitMethod === "virement" ? "Virement sous 30 jours" : "Prélèvement sous 30 jours") : "Règlement sécurisé par carte"}</div>
-                </div>
-
-                <div className="flex-1 space-y-1.5 text-[13px] text-muted">
-                  <div className="flex flex-col gap-0.5 border-b border-line pb-2">
-                    <span className="text-xs font-semibold uppercase text-label">Départ</span>
-                    <span className="font-medium text-ink">{pickupAddress || "À renseigner"}</span>
-                  </div>
-                  
-                  <div className="flex flex-col gap-1 border-b border-line pb-3">
-                    <span className="text-xs font-semibold uppercase text-label">Arrivée</span>
-                    <span className="font-medium text-ink">{dropoffAddress || "À renseigner"}</span>
-                  </div>
-
-                  {stops.filter((s) => s.trim()).map((s, i) => (
-                    <div key={i} className="flex flex-col gap-1 border-b border-line pb-3">
-                      <span className="text-xs font-semibold uppercase text-label">Arrêt {i + 1}</span>
-                      <span className="font-medium text-ink">{s}</span>
-                    </div>
-                  ))}
-
-                  {returnTrip && (
-                    <div className="flex flex-col gap-1 border-b border-line pb-3">
-                      <span className="text-xs font-semibold uppercase text-label">Retour</span>
-                      <span className="font-medium text-ink">À l’adresse d’enlèvement (40 % de la course)</span>
-                    </div>
-                  )}
-
+                {/* Détail de la commande */}
+                <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-line pt-4 text-[13px]">
+                  <dt className="text-label">Formule</dt>
+                  <dd className="text-right font-semibold">{delai === 'standard' ? 'Normal (3 h)' : delai === 'urgent' ? 'Urgent (1 h 30)' : 'Super (1 h)'}</dd>
+                  <dt className="text-label">Format</dt>
+                  <dd className="text-right font-semibold">{format === 'doc' ? 'Pli / Doc' : format === 'petit' ? 'Petit colis' : 'Volumineux'}</dd>
                   {nature && (
-                    <div className="flex flex-col gap-1 border-b border-line pb-3">
-                      <span className="text-xs font-semibold uppercase text-label">Envoi</span>
-                      <span className="font-medium text-ink">{natureLabel(nature, natureDetail)}</span>
-                    </div>
+                    <>
+                      <dt className="text-label">Envoi</dt>
+                      <dd className="text-right font-semibold">{natureLabel(nature, natureDetail)}</dd>
+                    </>
                   )}
-                  <div className="flex flex-col gap-1 border-b border-line pb-3">
-                    <span className="text-xs font-semibold uppercase text-label">Format</span>
-                    <span className="font-medium text-ink">{format === 'doc' ? 'Pli/Doc' : format === 'petit' ? 'Petit Colis' : 'Volumineux'}</span>
+                </dl>
+
+                {/* Prix */}
+                <div className="mt-auto pt-6">
+                  <div className="border-t border-line pt-5">
+                    <p className="text-[12px] font-medium text-label">Tarif estimé</p>
+                    <p className="mt-1 whitespace-nowrap text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
+                      {prices ? eur(prices.ttc) : "-- €"}
+                      {prices && <span className="ml-1.5 text-[13px] font-semibold tracking-normal text-muted">TTC</span>}
+                    </p>
+                    {prices && (
+                      <p className="mt-1.5 text-[12px] text-muted">dont TVA {eur(prices.tva)} · {eur(prices.ht)} HT</p>
+                    )}
+                    <p className="mt-1 text-[12px] text-muted">{clientType === "entreprise" && paymentMode === "fin_de_mois" ? (debitMethod === "virement" ? "Virement sous 30 jours" : "Prélèvement sous 30 jours") : "Règlement sécurisé par carte"}</p>
                   </div>
-                  
-                  <div className="flex flex-col gap-1 pb-3">
-                    <span className="text-xs font-semibold uppercase text-label">Délai</span>
-                    <span className="font-medium text-ink">{delai === 'standard' ? 'Normal (3h)' : delai === 'urgent' ? 'Urgent (1h30)' : 'Super (1h)'}</span>
-                  </div>
+
+                  {/* Garanties */}
+                  <ul className="mt-5 grid gap-2.5 border-t border-line pt-4 text-[12.5px] text-ink">
+                    {[
+                      { Icon: ShieldCheck, text: "Marchandise assurée du départ à la remise" },
+                      { Icon: Navigation, text: "Suivi de la course en direct" },
+                      { Icon: FileCheck2, text: "Remise en main propre, horodatée et nominative" },
+                    ].map(({ Icon, text }) => (
+                      <li key={text} className="flex items-start gap-2.5">
+                        <Icon size={15} className="mt-px shrink-0 text-accent" />
+                        {text}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                
-              </div>
+              </aside>
 
             </div>
           </div>
