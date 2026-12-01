@@ -601,6 +601,13 @@ const REWRITTEN_CITY_SLUGS = new Set([
   "fontainebleau",
   "houilles",
   "lagny-sur-marne",
+  "nanterre",
+  "courbevoie",
+  "palaiseau",
+  "guyancourt",
+  "sarcelles",
+  "chelles",
+  "pontault-combault",
 ]);
 
 export function isZoneIndexed(zone: Zone): boolean {

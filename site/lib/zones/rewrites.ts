@@ -178,6 +178,139 @@ export const LOCAL_REWRITES: Record<string, LocalZoneContent> = {
       { q: "Quel délai vers Paris depuis Lagny ?", a: "On le confirme à la commande, selon l'heure et la destination, avant d'engager le coursier." },
     ],
   },
+
+  nanterre: {
+    landmarks: ["Préfecture des Hauts-de-Seine", "Tribunal judiciaire de Nanterre", "Université Paris Nanterre", "Paris La Défense Arena", "Parc André-Malraux", "RER A"],
+    intro: "Nanterre est la préfecture des Hauts-de-Seine. On y livre surtout le tribunal judiciaire et la préfecture, l'université Paris Nanterre et la Paris La Défense Arena, avec le quartier d'affaires de La Défense qui prolonge la ville à l'est.",
+    logisticsContext: "Le RER A, l'A14 et l'A86 se croisent à Nanterre, et les accès à La Défense saturent aux heures de pointe. La commune est très étendue : une adresse précise et un point de remise évitent de chercher en route.",
+    keyClients: ["Tribunal judiciaire", "Préfecture des Hauts-de-Seine", "Université Paris Nanterre", "Cabinets et PME de la ville"],
+    localGuide: {
+      title: "Nanterre : justice, administration et campus",
+      paragraphs: [
+        "Pour un cabinet d'avocats ou une étude des Hauts-de-Seine, Nanterre est d'abord l'adresse du tribunal judiciaire : les dépôts de pièces se jouent à l'heure près. Donnez-nous le service destinataire et l'heure limite : c'est elle qui fixe l'heure de départ du coursier.",
+        "L'université est un grand campus : indiquez le bâtiment, le service et un contact sur place. Les soirs de concert ou de match à la Paris La Défense Arena, la circulation autour change l'itinéraire : prévenez-nous si l'envoi tombe ce jour-là.",
+      ],
+    },
+    faq: [
+      { q: "Pouvez-vous déposer un acte au tribunal judiciaire de Nanterre ?", a: "Oui, en course dédiée, remis en main propre avec un justificatif horodaté. Précisez le service et l'heure limite de dépôt." },
+      { q: "Livrez-vous à l'université Paris Nanterre ?", a: "Oui. Indiquez le bâtiment, le service et un contact : le campus est vaste." },
+      { q: "Livrez-vous à La Défense depuis Nanterre ?", a: "Oui, c'est tout proche. Pour une tour, donnez l'entreprise, l'étage et un contact." },
+    ],
+  },
+
+  courbevoie: {
+    landmarks: ["La Défense (partie ouest)", "Faubourg de l'Arche", "Gare de Courbevoie", "Charras", "Pont de Neuilly", "Seine"],
+    intro: "Courbevoie occupe une grande partie de La Défense, avec ses tours et ses sièges. Côté Seine, la ville change : quartiers de bureaux et de logements autour de Charras et de la gare de Courbevoie, collés à Neuilly et à Paris 17e.",
+    logisticsContext: "Dans une tour, la remise passe par un accueil, un badge et un ascenseur. Ailleurs dans la ville, la circulation est celle d'une commune dense. Le deux-roues relie les deux sans chercher de stationnement.",
+    keyClients: ["Entreprises des tours de La Défense", "Faubourg de l'Arche", "Cabinets et PME de services", "Commerces de Charras"],
+    localGuide: {
+      title: "Courbevoie : livrer dans une tour de La Défense",
+      paragraphs: [
+        "Dans une tour, on ne remet pas un pli à la porte : on passe par l'accueil. Donnez le nom du destinataire, l'entreprise, l'étage et un numéro joignable : le coursier est annoncé comme un visiteur attendu.",
+        "Hors de La Défense, les courses vers Neuilly, Levallois ou Paris 17e sont très courtes. C'est là que le deux-roues gagne le plus, sur une adresse voisine que la voiture atteint après un long détour.",
+      ],
+    },
+    faq: [
+      { q: "Comment se passe une remise dans une tour de La Défense ?", a: "Le coursier se présente à l'accueil avec le nom du destinataire. Donnez l'étage, l'entreprise et un contact direct pour qu'il soit annoncé." },
+      { q: "Livrez-vous les colis volumineux dans les tours ?", a: "Notre flotte est en deux-roues, avec un top-case de 18 kg maximum. Au-delà, appelez-nous avant de commander." },
+      { q: "Livrez-vous à Neuilly ou Levallois depuis Courbevoie ?", a: "Oui, ce sont des communes voisines : les courses sont courtes." },
+    ],
+  },
+
+  palaiseau: {
+    landmarks: ["École polytechnique", "Télécom Paris", "Institut d'optique", "Plateau de Saclay", "RER B Palaiseau", "A10"],
+    intro: "Palaiseau est une ville universitaire et scientifique du sud de l'Île-de-France. L'École polytechnique, Télécom Paris et l'Institut d'optique sont sur le plateau de Saclay, tandis que le centre-ville, plus bas, est desservi par le RER B.",
+    logisticsContext: "Le plateau et la ville basse sont séparés par un dénivelé. Les campus sont étendus, avec plusieurs portes et un contrôle d'accès. Le laboratoire et le bâtiment suffisent à orienter le coursier dès l'entrée.",
+    keyClients: ["Écoles et campus du plateau", "Laboratoires de recherche", "Entreprises technologiques", "Cabinets et commerces du centre"],
+    localGuide: {
+      title: "Palaiseau : les campus du plateau de Saclay",
+      paragraphs: [
+        "Les campus ne sont pas des adresses de rue : ce sont des ensembles de bâtiments, avec des guérites, des badges et des laboratoires numérotés. Un colis adressé « à l'école » sans laboratoire ni bâtiment peut errer. Donnez le laboratoire, le bâtiment et un contact.",
+        "Les laboratoires reçoivent du matériel scientifique, des composants, des échantillons. Pour une pièce fragile ou sensible, précisez les dimensions, le poids et la fragilité : on vérifie que le top-case de 18 kg convient.",
+      ],
+    },
+    faq: [
+      { q: "Livrez-vous sur les campus de Palaiseau ?", a: "Oui, avec le laboratoire, le bâtiment et un contact. Les accès sont contrôlés." },
+      { q: "Transportez-vous du matériel scientifique ?", a: "Oui pour des pièces légères et protégées, jusqu'à 18 kg. Au-delà, appelez-nous." },
+      { q: "Livrez-vous à Massy ou Orsay depuis Palaiseau ?", a: "Oui, ce sont des communes voisines : les courses sont courtes." },
+    ],
+  },
+
+  guyancourt: {
+    landmarks: ["Technocentre", "Saint-Quentin-en-Yvelines", "Université de Versailles Saint-Quentin", "Étang de Saint-Quentin", "A12", "Montigny-le-Bretonneux (limite)"],
+    intro: "Guyancourt fait partie de la ville nouvelle de Saint-Quentin-en-Yvelines. La commune accueille un grand centre d'ingénierie automobile, un campus universitaire et de vastes zones de bureaux, autour de voies rapides et de ronds-points.",
+    logisticsContext: "Dans une ville nouvelle, les adresses se ressemblent. Les sites d'ingénierie sont fermés, avec accueil et badge : le coursier doit être annoncé avec le bâtiment, le service et un contact.",
+    keyClients: ["Centres d'ingénierie", "Université de Versailles Saint-Quentin", "Entreprises tertiaires", "Sous-traitants"],
+    localGuide: {
+      title: "Guyancourt : ingénierie et ville nouvelle",
+      paragraphs: [
+        "Les sites d'ingénierie sont de vastes campus avec plusieurs bâtiments. Donnez le bâtiment, le plateau et un contact direct : sans cela, le coursier reste bloqué à l'accueil.",
+        "Les équipes et leurs sous-traitants s'échangent des pièces, des prototypes, des disques durs. Précisez le poids, la fragilité et le niveau de confidentialité : la remise se fait en main propre, avec le nom de la personne et l'heure.",
+      ],
+    },
+    faq: [
+      { q: "Livrez-vous sur un site d'ingénierie à accès contrôlé ?", a: "Oui. Donnez le bâtiment, le service et un contact pour que le coursier soit annoncé." },
+      { q: "Pouvez-vous transporter des prototypes légers ?", a: "Oui, jusqu'à 18 kg. Précisez la fragilité à la commande." },
+      { q: "Livrez-vous à Montigny-le-Bretonneux ou Voisins depuis Guyancourt ?", a: "Oui, ce sont des communes voisines de la même ville nouvelle : les courses sont courtes." },
+    ],
+  },
+
+  sarcelles: {
+    landmarks: ["Gare de Sarcelles-Saint-Brice", "RER D", "Sarcelles Village", "Grands ensembles", "A1", "Garges-lès-Gonesse (limite)"],
+    intro: "Sarcelles, dans le Val-d'Oise, est connue pour ses grands ensembles bâtis dans les années 1950 et 1960. Elle est desservie par le RER D, qui rejoint Paris Gare du Nord, et bordée par l'A1.",
+    logisticsContext: "Dans les grands ensembles, une adresse de rue ne suffit pas toujours : bâtiment, cage et étage sont nécessaires. Les trois informations évitent au coursier de chercher la bonne entrée.",
+    keyClients: ["Commerces du centre", "PME de services", "Professions libérales", "Cabinets médicaux"],
+    localGuide: {
+      title: "Sarcelles : les grands ensembles, bâtiment par bâtiment",
+      paragraphs: [
+        "À Sarcelles, plusieurs bâtiments peuvent porter le même numéro de voie, et les cages d'escalier sont numérotées. Donnez le numéro du bâtiment, de la cage, l'étage et un contact joignable.",
+        "Les commerces et petites entreprises du centre envoient des plis, des commandes et des documents, vers Paris comme vers le Val-d'Oise. Pour des flux réguliers, une tournée à créneaux fixes est possible avec un compte entreprise.",
+      ],
+    },
+    faq: [
+      { q: "Livrez-vous dans les grands ensembles de Sarcelles ?", a: "Oui. Donnez le bâtiment, la cage, l'étage et un contact." },
+      { q: "Pouvez-vous organiser des tournées régulières ?", a: "Oui, avec un compte entreprise, sur créneaux fixes." },
+      { q: "Livrez-vous à Garges-lès-Gonesse ou Villiers-le-Bel depuis Sarcelles ?", a: "Oui, ce sont des communes voisines : les courses sont courtes." },
+    ],
+  },
+
+  chelles: {
+    landmarks: ["Abbaye de Chelles", "Marne", "Gare de Chelles-Gournay", "RER E", "Centre-ville", "Vaires-sur-Marne (limite)"],
+    intro: "Chelles est une grande commune de l'est francilien, sur la Marne, desservie par le RER E. Elle garde l'histoire de son abbaye et jouxte Vaires-sur-Marne. Cabinets, artisans et PME y envoient surtout des plis et des colis légers.",
+    logisticsContext: "La ville s'étale sur plusieurs kilomètres le long de la Marne, du centre historique à Gournay. Le RER E rejoint Paris vite, mais par la route le trajet est long. L'adresse exacte permet de donner un délai précis.",
+    keyClients: ["Cabinets libéraux", "PME de services", "Artisans", "Commerces du centre"],
+    localGuide: {
+      title: "Chelles : une grande commune étalée le long de la Marne",
+      paragraphs: [
+        "Une adresse mal située à Chelles peut rallonger un trajet d'un quart d'heure. Donnez le quartier (centre, Gournay), la rue, le numéro et un contact joignable à l'arrivée.",
+        "Les artisans et petites entreprises envoient des plis et des colis légers vers Paris et la Seine-et-Marne. Pour des échanges réguliers, un compte entreprise permet des passages sur créneaux fixes.",
+      ],
+    },
+    faq: [
+      { q: "Desservez-vous tous les quartiers de Chelles ?", a: "Oui, dont Gournay. Donnez le quartier et la rue pour un délai fiable." },
+      { q: "Livrez-vous à Vaires-sur-Marne ou Brou-sur-Chantereine depuis Chelles ?", a: "Oui, ce sont des communes voisines : les courses sont courtes." },
+      { q: "Peut-on prévoir un passage régulier ?", a: "Oui, avec un compte entreprise, sur créneaux fixes." },
+    ],
+  },
+
+  "pontault-combault": {
+    landmarks: ["RER E Pontault-Combault", "Francilienne (N104)", "A4 (proche)", "Roissy-en-Brie (limite)", "Zones d'activité", "Centre-ville"],
+    intro: "Pontault-Combault est une grande commune de Seine-et-Marne, desservie par le RER E. Elle mêle quartiers résidentiels et zones d'activité le long de la Francilienne, qui la relie aux autoroutes.",
+    logisticsContext: "Le centre est à l'écart, côté RER, et les zones d'activité de l'autre côté de la Francilienne. Pour une adresse en zone d'activité : la rue, le bâtiment et un contact au quai.",
+    keyClients: ["Entreprises des zones d'activité", "PME logistiques", "Entreprises industrielles", "Commerces du centre"],
+    localGuide: {
+      title: "Pontault-Combault : zones d'activité le long de la Francilienne",
+      paragraphs: [
+        "Les zones d'activité regroupent entrepôts, PME et services aux entreprises. Les horaires de réception y sont stricts : l'heure limite fixe le départ du coursier. Donnez le nom de la société, le bâtiment et le quai.",
+        "Ces entreprises envoient surtout des documents de livraison, des pièces et des échantillons. Pour des échanges réguliers avec Paris, une tournée à créneaux fixes est plus simple que des courses ponctuelles.",
+      ],
+    },
+    faq: [
+      { q: "Livrez-vous dans les zones d'activité de Pontault-Combault ?", a: "Oui, avec le nom de la société, le bâtiment et un contact au quai." },
+      { q: "Peut-on prévoir une tournée régulière ?", a: "Oui, avec un compte entreprise, sur créneaux fixes." },
+      { q: "Livrez-vous à Roissy-en-Brie ou Lognes depuis Pontault-Combault ?", a: "Oui, ce sont des communes voisines : les courses sont courtes." },
+    ],
+  },
 };
 
 export const EXTRA_REWRITES: Record<string, ExtraZoneContent> = {
@@ -323,6 +456,119 @@ export const EXTRA_REWRITES: Record<string, ExtraZoneContent> = {
     faq: [
       { q: "Peut-on prévoir un passage régulier ?", a: "Oui, avec un compte entreprise, sur créneaux fixes." },
       { q: "Quelle preuve de livraison recevons-nous ?", a: "Le nom de la personne qui a réceptionné, la date, l'heure et le lieu de remise." },
+    ],
+  },
+
+  nanterre: {
+    cases: [
+      { title: "Un acte à déposer avant l'heure limite", body: "Un cabinet doit déposer des pièces au tribunal judiciaire avant la fermeture du greffe. Le coursier part avec l'heure limite en tête et rapporte un justificatif horodaté." },
+      { title: "Du matériel pour un événement", body: "Un organisateur attend un colis léger avant un concert à l'Arena. Le coursier choisit l'itinéraire en tenant compte de la circulation autour de la salle." },
+      { title: "Un document pour l'université", body: "Un document est destiné à un service du campus. Le coursier le remet au bon bâtiment, contre signature." },
+    ],
+    tips: [
+      "Pour le tribunal : le service et l'heure limite de dépôt.",
+      "Sur le campus : le bâtiment, le service et un contact.",
+      "Les soirs d'événement à l'Arena : prévenez-nous.",
+    ],
+    faq: [
+      { q: "Peut-on prévoir un passage régulier ?", a: "Oui, avec un compte entreprise, sur créneaux fixes." },
+      { q: "Quelle preuve de livraison recevons-nous ?", a: "Le nom de la personne qui a réceptionné, la date, l'heure et le lieu de remise." },
+    ],
+  },
+  courbevoie: {
+    cases: [
+      { title: "Un pli pour un étage de tour", body: "Un pli doit arriver au 30e étage d'une tour. Le coursier est annoncé à l'accueil avec le nom du destinataire et monte avec lui." },
+      { title: "Un contrat entre Courbevoie et Paris 17e", body: "Un contrat doit être signé dans l'heure. La course est courte et la remise se fait en main propre." },
+      { title: "Un colis pour un cabinet de Charras", body: "Un cabinet attend un dossier d'un confrère de La Défense. Un seul coursier prend et remet." },
+    ],
+    tips: [
+      "Pour une tour : le nom du destinataire, l'étage et un contact direct.",
+      "Prévenez l'accueil de la venue du coursier.",
+      "Pour un envoi volumineux : le poids et les dimensions.",
+    ],
+    faq: [
+      { q: "Peut-on prévoir un passage régulier ?", a: "Oui, avec un compte entreprise, sur créneaux fixes." },
+      { q: "Quelle preuve de livraison recevons-nous ?", a: "Le nom de la personne qui a réceptionné, la date, l'heure et le lieu de remise." },
+    ],
+  },
+  palaiseau: {
+    cases: [
+      { title: "Un composant pour un laboratoire", body: "Un laboratoire attend un composant d'un fournisseur parisien. Le coursier le remet au bon bâtiment, à la personne désignée." },
+      { title: "Un échantillon pour un institut", body: "Un échantillon doit arriver avant la fin de la journée. Le coursier le prend dans un contenant adapté et le remet en main propre." },
+      { title: "Un document pour un service de l'école", body: "Un document est destiné à un service d'un campus. Le destinataire est prévenu, le coursier est attendu à la guérite." },
+    ],
+    tips: [
+      "Le laboratoire, le bâtiment et un contact joignable.",
+      "Pour une pièce fragile : le poids et les dimensions.",
+      "Prévenez le destinataire : les accès sont contrôlés.",
+    ],
+    faq: [
+      { q: "Peut-on prévoir un passage régulier ?", a: "Oui, avec un compte entreprise, sur créneaux fixes." },
+      { q: "Quelle preuve de livraison recevons-nous ?", a: "Le nom de la personne qui a réceptionné, la date, l'heure et le lieu de remise." },
+    ],
+  },
+  guyancourt: {
+    cases: [
+      { title: "Un prototype léger", body: "Une équipe attend un prototype d'un sous-traitant parisien. Le coursier le remet au bon plateau, en main propre." },
+      { title: "Un disque dur confidentiel", body: "Un disque dur doit changer de site. La remise se fait contre signature, avec le nom de la personne et l'heure." },
+      { title: "Un document pour le campus", body: "Un document est destiné à un service de l'université. Le coursier est attendu à l'accueil." },
+    ],
+    tips: [
+      "Le bâtiment, le plateau et un contact direct.",
+      "Précisez le poids, la fragilité et la confidentialité.",
+      "Prévenez l'accueil de la venue du coursier.",
+    ],
+    faq: [
+      { q: "Peut-on prévoir un passage régulier ?", a: "Oui, avec un compte entreprise, sur créneaux fixes." },
+      { q: "Quelle preuve de livraison recevons-nous ?", a: "Le nom de la personne qui a réceptionné, la date, l'heure et le lieu de remise." },
+    ],
+  },
+  sarcelles: {
+    cases: [
+      { title: "Un colis dans un grand ensemble", body: "Un commerçant livre un client dont l'adresse est un bâtiment numéroté. Avec la cage et l'étage, le coursier trouve la bonne entrée du premier coup." },
+      { title: "Un pli pour un cabinet", body: "Un cabinet du centre envoie un document à un confrère de Paris. La remise est tracée." },
+      { title: "Une commande du centre", body: "Une petite entreprise expédie une commande à un client de Garges-lès-Gonesse. La course est courte." },
+    ],
+    tips: [
+      "Le numéro du bâtiment, de la cage et l'étage.",
+      "Un contact joignable à l'arrivée.",
+      "Pour Garges-lès-Gonesse, les courses sont brèves.",
+    ],
+    faq: [
+      { q: "Quelle preuve de livraison recevons-nous ?", a: "Le nom de la personne qui a réceptionné, la date, l'heure et le lieu de remise." },
+      { q: "Livrez-vous le samedi ?", a: "Oui, les courses sont assurées 7j/7." },
+    ],
+  },
+  chelles: {
+    cases: [
+      { title: "Un pli pour Paris", body: "Un cabinet de Chelles envoie un pli à un confrère parisien. Le coursier le prend à l'adresse indiquée et le remet en main propre." },
+      { title: "Un colis d'artisan", body: "Un artisan envoie une pièce à un client de Seine-et-Marne. Le coursier prend et remet, sans arrêt intermédiaire." },
+      { title: "Un document pour Gournay", body: "Un document doit arriver à Gournay avant la fin de la journée. L'adresse exacte permet de confirmer l'heure." },
+    ],
+    tips: [
+      "Le quartier, la rue et le numéro : la ville est étendue.",
+      "Un contact joignable à l'arrivée.",
+      "Pour des échanges réguliers : un compte entreprise.",
+    ],
+    faq: [
+      { q: "Quelle preuve de livraison recevons-nous ?", a: "Le nom de la personne qui a réceptionné, la date, l'heure et le lieu de remise." },
+      { q: "Livrez-vous le samedi ?", a: "Oui, les courses sont assurées 7j/7." },
+    ],
+  },
+  "pontault-combault": {
+    cases: [
+      { title: "Des documents de livraison", body: "Une PME de la zone d'activité envoie des documents de livraison à un client de Paris. Le coursier les prend au quai et les remet en main propre." },
+      { title: "Une pièce urgente", body: "Une entreprise attend une pièce d'un fournisseur parisien avant la fin du créneau de réception. Le coursier part avec l'heure limite en tête." },
+      { title: "Un échantillon", body: "Un échantillon doit être remis à un laboratoire. La course est dédiée, sans regroupement." },
+    ],
+    tips: [
+      "Le nom de la société, le bâtiment et le quai.",
+      "L'heure limite de réception : elle fixe le départ.",
+      "Pour des échanges réguliers : une tournée à créneaux fixes.",
+    ],
+    faq: [
+      { q: "Quelle preuve de livraison recevons-nous ?", a: "Le nom de la personne qui a réceptionné, la date, l'heure et le lieu de remise." },
+      { q: "Livrez-vous le samedi ?", a: "Oui, les courses sont assurées 7j/7." },
     ],
   },
 };

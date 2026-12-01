@@ -77,6 +77,34 @@ const COMMUNE_PLANS: Record<string, { title: string; description: string }> = {
     title: "Coursier Lagny-sur-Marne : course dédiée, centre ancien",
     description: "Coursier à Lagny-sur-Marne : colis d'artisans et de commerçants, plis des cabinets, envois vers Paris. Remise en main propre, suivi en direct.",
   },
+  nanterre: {
+    title: "Coursier Nanterre : actes au tribunal et courses dédiées",
+    description: "Coursier à Nanterre : dépôts d'actes au tribunal judiciaire, plis pour la préfecture, envois vers l'université et La Défense. Une course dédiée.",
+  },
+  courbevoie: {
+    title: "Coursier Courbevoie : remises en tour à La Défense",
+    description: "Coursier à Courbevoie : plis remis à l'accueil des tours de La Défense, courses courtes vers Neuilly et Paris 17e. Une course dédiée, suivi en direct.",
+  },
+  palaiseau: {
+    title: "Coursier Palaiseau : campus du plateau de Saclay",
+    description: "Coursier à Palaiseau : pièces et échantillons pour les laboratoires du plateau de Saclay, documents pour les écoles. Une course dédiée, remise tracée.",
+  },
+  guyancourt: {
+    title: "Coursier Guyancourt : sites d'ingénierie et campus",
+    description: "Coursier à Guyancourt : pièces, prototypes légers et documents pour les sites d'ingénierie et le campus. Coursier annoncé, remise en main propre.",
+  },
+  sarcelles: {
+    title: "Coursier Sarcelles : course dédiée, bâtiment par bâtiment",
+    description: "Coursier à Sarcelles : livraisons dans les grands ensembles (bâtiment, cage, étage), plis des cabinets, envois vers Paris. Une course dédiée.",
+  },
+  chelles: {
+    title: "Coursier Chelles : course dédiée, de Gournay au centre",
+    description: "Coursier à Chelles : plis de cabinets, colis d'artisans, envois vers Paris et la Seine-et-Marne. Une course dédiée, remise tracée jusqu'au bout.",
+  },
+  "pontault-combault": {
+    title: "Coursier Pontault-Combault : zones d'activité, course dédiée",
+    description: "Coursier à Pontault-Combault : documents de livraison, pièces et échantillons pour les zones d'activité de la Francilienne. Une course dédiée.",
+  },
 };
 
 export function getZonePlan(zone: Zone): ZonePlan | undefined {
