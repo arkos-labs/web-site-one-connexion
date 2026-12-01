@@ -16,6 +16,7 @@ import { LOCAL_91 } from "./local-91";
 import { LOCAL_95 } from "./local-95";
 import { LOCAL_77 } from "./local-77";
 import { LOCAL_78 } from "./local-78";
+import { LOCAL_REWRITES, EXTRA_REWRITES } from "./rewrites";
 import { ZONES_92 } from "./data-92";
 import { ZONES_93 } from "./data-93";
 import { ZONES_94 } from "./data-94";
@@ -483,12 +484,14 @@ const COMMUNES_LOCAL: Record<string, LocalZoneContent> = {
   ...LOCAL_95,
   ...LOCAL_77,
   ...LOCAL_78,
+  ...LOCAL_REWRITES,
 };
 
 const EXTRA_LOCAL: Record<string, ExtraZoneContent> = {
   ...EXTRA_92,
   ...EXTRA_93,
   ...EXTRA_94,
+  ...EXTRA_REWRITES,
 };
 
 /** Une commune dotée de contenu local rédigé le remplace et masque la grille formatée des secteurs. */
@@ -585,7 +588,20 @@ const PETITE_COURONNE = new Set(["92", "93", "94", "77", "78", "91", "95"]); // 
  * (18/10/2026) : la grande couronne (77, 78, 91, 95), avec son contenu et 5 questions de FAQ.
  */
 /** Villes réécrites à la main, avec un texte propre : elles retournent dans l'index une par une. */
-const REWRITTEN_CITY_SLUGS = new Set(["villejuif", "charenton-le-pont"]);
+const REWRITTEN_CITY_SLUGS = new Set([
+  "villejuif",
+  "charenton-le-pont",
+  // Réécrites en décembre 2026 (lib/zones/rewrites.ts).
+  "corbeil-essonnes",
+  "juvisy-sur-orge",
+  "ermont",
+  "velizy-villacoublay",
+  "meaux",
+  "saint-germain-en-laye",
+  "fontainebleau",
+  "houilles",
+  "lagny-sur-marne",
+]);
 
 export function isZoneIndexed(zone: Zone): boolean {
   // Les 20 arrondissements de Paris sont indexés (contenu rédigé à la main, unique).

@@ -39,6 +39,46 @@ const ARRONDISSEMENT_TITLES: Record<string, string> = {
   "paris-18e": "Coursier Paris 18e : enlèvement sous 45 min, 7j/7",
 };
 
+/** Communes de grande couronne réécrites (décembre 2026) : un titre et une description propres à chacune. */
+const COMMUNE_PLANS: Record<string, { title: string; description: string }> = {
+  "corbeil-essonnes": {
+    title: "Coursier Corbeil-Essonnes : course dédiée, hôpital et centre",
+    description: "Coursier à Corbeil-Essonnes : prélèvements et dossiers pour le Sud Francilien, plis dans le centre. Une course dédiée, suivi jusqu'à la remise.",
+  },
+  "juvisy-sur-orge": {
+    title: "Coursier Juvisy-sur-Orge : course dédiée autour de la gare",
+    description: "Coursier à Juvisy-sur-Orge : plis et colis des deux côtés de la gare, envois vers Orly et Paris. Une course dédiée, suivi jusqu'à la remise.",
+  },
+  ermont: {
+    title: "Coursier Ermont : course dédiée autour de la gare",
+    description: "Coursier à Ermont : plis et prélèvements des cabinets, envois vers Eaubonne, Enghien et Paris. Une course dédiée, suivi jusqu'à la remise.",
+  },
+  "velizy-villacoublay": {
+    title: "Coursier Vélizy-Villacoublay : zones d'activité et Vélizy 2",
+    description: "Coursier à Vélizy-Villacoublay : pièces pour les zones d'activité, réassorts pour Vélizy 2, sites à accès contrôlé. Une course dédiée.",
+  },
+  meaux: {
+    title: "Coursier Meaux : course dédiée entre Meaux et Paris",
+    description: "Coursier à Meaux : prélèvements du centre hospitalier, actes et plis vers Paris, heure d'arrivée confirmée avant le départ. Une course dédiée.",
+  },
+  "saint-germain-en-laye": {
+    title: "Coursier Saint-Germain-en-Laye : plis et courses dédiées",
+    description: "Coursier à Saint-Germain-en-Laye : plis confidentiels pour les cabinets et études, envois vers le musée et Paris. Remise en main propre tracée.",
+  },
+  fontainebleau: {
+    title: "Coursier Fontainebleau : course dédiée depuis Paris",
+    description: "Coursier à Fontainebleau : documents et pièces pour l'école, les hôtels et le château, depuis Paris. Faisabilité confirmée avant le départ.",
+  },
+  houilles: {
+    title: "Coursier Houilles : course dédiée dans la boucle de la Seine",
+    description: "Coursier à Houilles : plis et prélèvements des cabinets, envois vers Sartrouville et Paris. Départ planifié selon les ponts. Une course dédiée.",
+  },
+  "lagny-sur-marne": {
+    title: "Coursier Lagny-sur-Marne : course dédiée, centre ancien",
+    description: "Coursier à Lagny-sur-Marne : colis d'artisans et de commerçants, plis des cabinets, envois vers Paris. Remise en main propre, suivi en direct.",
+  },
+};
+
 export function getZonePlan(zone: Zone): ZonePlan | undefined {
   if (zone.category === "paris" && zone.slug.startsWith("paris-")) {
     const ne = zone.name.replace("Paris ", ""); // « 1er », « 2e »… « 20e »
@@ -84,6 +124,21 @@ export function getZonePlan(zone: Zone): ZonePlan | undefined {
         "Courses depuis et vers Charenton-le-Pont",
         "Ce que nous transportons",
         "Organiser une course à Charenton-le-Pont",
+      ],
+    };
+  }
+  const commune = COMMUNE_PLANS[zone.slug];
+  if (commune) {
+    return {
+      kind: "commune",
+      title: commune.title,
+      description: commune.description,
+      h1: `Coursier ${zone.name} : une course dédiée pour vos envois`,
+      h2: [
+        `Les quartiers de ${zone.name} desservis`,
+        `Courses depuis et vers ${zone.name}`,
+        "Ce que nous transportons",
+        `Organiser une course à ${zone.name}`,
       ],
     };
   }
