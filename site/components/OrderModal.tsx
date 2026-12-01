@@ -71,6 +71,30 @@ function suggestFormula(deliveryBefore: string, scheduledDate: string, scheduled
   return { id, minutes, elapsed, over: Math.max(0, FORMULE_MINUTES[id] - minutes) };
 }
 
+const FORMULE_RANK = { standard: 0, urgent: 1, flash: 2 } as const;
+
+/** Une formule plus lente que celle qu'exige l'heure de livraison demandée est refusée (on peut en prendre une plus rapide). */
+function isFormulaTooSlow(id: string, suggestion: ReturnType<typeof suggestFormula>): boolean {
+  if (!suggestion || suggestion.elapsed <= 0) return false;
+  return (FORMULE_RANK[id as keyof typeof FORMULE_RANK] ?? 0) < FORMULE_RANK[suggestion.id];
+}
+
+/**
+ * Contrôle à chaque étape et à l'envoi, avec l'heure du moment : le client ne peut pas annoncer une
+ * livraison à 1 h puis garder la formule à 3 h. Renvoie le message d'erreur, ou null si tout est cohérent.
+ */
+function deadlineError(deliveryBefore: string, scheduledDate: string, scheduledTime: string, delai: string): string | null {
+  if (!deliveryBefore) return null;
+  if (scheduledDate && !scheduledTime) return "Indiquez l'heure d'enlèvement : sans elle, nous ne pouvons pas vérifier que votre heure de livraison est tenable.";
+  const s = suggestFormula(deliveryBefore, scheduledDate, scheduledTime);
+  if (!s) return null;
+  if (s.elapsed <= 0) return "L'heure de livraison souhaitée est déjà passée : choisissez une heure plus tardive.";
+  if (isFormulaTooSlow(delai, s)) {
+    return `Pour une livraison avant ${deliveryBefore.replace(":", " h ")}, la formule ${FORMULE_LABEL[delai]} est trop lente. Choisissez ${FORMULE_LABEL[s.id]} ou plus rapide, ou reculez l'heure de livraison.`;
+  }
+  return null;
+}
+
 export default function OrderModal({ open, onClose, initialPickup = "", initialDropoff = "", restoreDraft = false }: OrderModalProps) {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
@@ -230,6 +254,15 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
     // Le bouton n'est pas un submit : `required` n'est jamais appliqué. On vérifie à la main,
     // en refusant aussi les valeurs faites uniquement d'espaces.
     if (outOfZone) return; // adresse hors zone : alerte affichée, pas de commande
+    // Heure de livraison et formule doivent rester cohérentes (recalculé avec l'heure actuelle).
+    const deadlineProblem = deadlineError(deliveryBefore, scheduledDate, scheduledTime, delai);
+    if (deadlineProblem) {
+      const s = suggestFormula(deliveryBefore, scheduledDate, scheduledTime);
+      if (s && s.elapsed > 0 && isFormulaTooSlow(delai, s)) setDelai(s.id);
+      setFormError(deadlineProblem);
+      if (step !== 1) setStep(1);
+      return;
+    }
     if (step === 1 && (!pickupAddress.trim() || !dropoffAddress.trim())) {
       setFormError("Renseignez une adresse d'enlèvement et une adresse de livraison (des caractères, pas seulement des espaces).");
       return;
@@ -327,6 +360,8 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
           ? [
               scheduledDate ? `Enlèvement souhaité le ${scheduledDate.split("-").reverse().join("/")}${scheduledTime ? ` à ${scheduledTime}` : ""}` : "",
               deliveryBefore ? `Livraison souhaitée avant ${deliveryBefore.replace(":", "h")}` : "",
+              // Même la formule la plus rapide ne tient pas dans le délai demandé : le client en a été prévenu à l'écran.
+              (() => { const s = suggestFormula(deliveryBefore, scheduledDate, scheduledTime); return s && s.over > TOLERANCE_MIN ? `⚠ Délai demandé plus court que la formule choisie (${FORMULE_LABEL[delai]}) : livraison avant ${deliveryBefore.replace(":", "h")} non garantie.` : ""; })(),
               notes.trim(),
             ].filter(Boolean).join("\n")
           : notes,
@@ -543,13 +578,16 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                         ].map(({ id, label, price, fallback }) => {
                           const [formule, duree] = label.split(' : ');
                           const selected = delai === id;
+                          const tooSlow = isFormulaTooSlow(id, deliverySuggestion);
                           return (
                             <button
                               key={id}
                               type="button"
-                              onClick={() => setDelai(id)}
+                              onClick={() => { if (!tooSlow) setDelai(id); }}
+                              disabled={tooSlow}
                               aria-pressed={selected}
-                              className={`relative flex flex-col items-start gap-0.5 rounded-[4px] border px-3.5 py-3 text-left transition-all ${selected ? 'border-accent bg-accent/5 text-ink ring-1 ring-accent' : 'border-line bg-paper-card text-ink hover:border-label'}`}
+                              title={tooSlow ? `Trop lent pour une livraison avant ${deliveryBefore.replace(':', ' h ')}` : undefined}
+                              className={`relative flex flex-col items-start gap-0.5 rounded-[4px] border px-3.5 py-3 text-left transition-all ${tooSlow ? 'cursor-not-allowed border-line bg-paper text-label opacity-45' : selected ? 'border-accent bg-accent/5 text-ink ring-1 ring-accent' : 'border-line bg-paper-card text-ink hover:border-label'}`}
                             >
                               {id === 'standard' && (
                                 // eslint-disable-next-line @next/next/no-img-element
