@@ -11,7 +11,7 @@ import Footer from "@/components/Footer";
 import OrderModalProvider from "@/components/OrderModalProvider";
 import CookieConsent from "@/components/CookieConsent";
 import MobileActionBar from "@/components/MobileActionBar";
-import ChatWidget from "@/components/ChatWidget";
+import ChatWidget from "@/components/ChatWidgetLazy";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import Contentsquare from "./contentsquare";
 import { SITE_URL } from "@/lib/site-content";
