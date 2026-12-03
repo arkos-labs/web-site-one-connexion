@@ -395,15 +395,15 @@ export default function AdminOverviewPage() {
               </div>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left">
+              <table className="w-full text-left">
                 <thead>
                   <tr className="bg-paper font-mono text-[10px] tracking-[0.04em] text-label uppercase">
-                    <th className="px-5 py-2.5 font-semibold">Course</th>
-                    <th className="px-3 py-2.5 font-semibold">Trajet</th>
-                    <th className="px-3 py-2.5 font-semibold">Chauffeur</th>
-                    <th className="px-3 py-2.5 font-semibold">Statut</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Montant</th>
-                    <th className="px-5 py-2.5 text-right font-semibold">Action</th>
+                    <th className="px-3 py-2.5 font-semibold">Course</th>
+                    <th className="px-2 py-2.5 font-semibold">Trajet</th>
+                    <th className="px-2 py-2.5 font-semibold">Chauffeur</th>
+                    <th className="px-2 py-2.5 font-semibold">Statut</th>
+                    <th className="px-2 py-2.5 text-right font-semibold">Montant</th>
+                    <th className="px-3 py-2.5 text-right font-semibold">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -419,25 +419,25 @@ export default function AdminOverviewPage() {
                     const st = statusOf(o);
                     return (
                       <tr key={o.id} className="border-t border-line">
-                        <td className="px-5 py-3">
+                        <td className="whitespace-nowrap px-3 py-3">
                           <div className="font-mono text-[11px] font-bold text-ink">#{o.code}</div>
                           <div className="font-mono text-[10.5px] text-label">{o.time}</div>
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="px-2 py-3">
                           <div className="text-[12.5px] font-bold text-ink">{o.client}</div>
                           <div className="text-[10.5px] text-label">{o.route}</div>
                         </td>
-                        <td className="px-3 py-3 text-[12.5px] font-medium text-ink">
+                        <td className="whitespace-nowrap px-2 py-3 text-[12.5px] font-medium text-ink">
                           {name ?? <span className="text-muted">Non assigné</span>}
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="whitespace-nowrap px-2 py-3">
                           <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${st.cls}`}>
                             <span className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />
                             {st.label}
                           </span>
                         </td>
-                        <td className="px-3 py-3 text-right font-mono text-[12.5px] font-bold text-ink tabular-nums">{o.amount != null ? eur(o.amount) : "—"}</td>
-                        <td className="px-5 py-3 text-right">
+                        <td className="whitespace-nowrap px-2 py-3 text-right font-mono text-[12.5px] font-bold text-ink tabular-nums">{o.amount != null ? eur(o.amount) : "—"}</td>
+                        <td className="whitespace-nowrap px-3 py-3 text-right">
                           {o.driverId ? (
                             <Link href="/admin/courses" className="rounded-md border border-line px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-paper">
                               Suivre
