@@ -263,7 +263,7 @@ export default function AdminOverviewPage() {
             {lastRefresh ? `Actualisé à ${timeOf(lastRefresh.toISOString())}` : "Mise à jour en temps réel"}
           </button>
           <Link
-            href="/admin/courses"
+            href="/admin/courses?new=1"
             className="flex items-center gap-2 rounded-lg bg-accent-dark px-3.5 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-accent hover:text-white"
           >
             <Plus size={14} />
