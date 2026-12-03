@@ -1399,6 +1399,95 @@ export const GUIDES: Guide[] = [
     service: { href: "/tarifs", label: "Grille tarifaire" },
     published: "2026-11-29",
   },
+  {
+    slug: "messagerie-b2b-livraison-sur-rendez-vous",
+    title: "Messagerie B2B et livraison sur rendez-vous : le guide",
+    breadcrumb: "Messagerie B2B",
+    h1: "Messagerie B2B et livraison sur rendez-vous en Île-de-France",
+    seoTitle: "Messagerie B2B à Paris : livraison sur rendez-vous",
+    description:
+      "Messagerie B2B et livraison sur rendez-vous : quand choisir un coursier, comment fixer le créneau et ce qu'il coûte en Île-de-France.",
+    summary:
+      "Messagerie, course dédiée ou tournée régulière : comment choisir selon l'heure exigée, le volume et la récurrence de vos envois en Île-de-France.",
+    intro:
+      "Une messagerie B2B ramasse et distribue les colis de plusieurs entreprises dans un même véhicule. Elle convient aux volumes importants et aux envois sans urgence. Mais quand un destinataire attend un document ou un échantillon à une heure précise, le trajet partagé ne suffit pas toujours. Ce guide compare la messagerie, la course dédiée et la tournée régulière, puis explique comment organiser une livraison sur rendez-vous en Île-de-France.",
+    sections: [
+      {
+        heading: "Messagerie, course dédiée, tournée : la différence",
+        paragraphs: [
+          "La messagerie regroupe les envois de plusieurs expéditeurs dans une même tournée. Le coût par colis est bas, et le service s'adapte bien aux volumes. En contrepartie, l'heure de passage dépend de l'ordre de la tournée et du tri, et le créneau exact n'est pas toujours celui que vous demandez.",
+          "La course dédiée confie un envoi à un coursier, qui ne prend que cette commande. Le trajet est direct, et l'heure de départ se fixe à la commande. Une [tournée régulière](/services/tournees-regulieres) répète le même trajet sur des créneaux fixes, pour les envois qui reviennent chaque semaine.",
+          "Une précision : One Connexion ne propose pas de messagerie nationale. Nos courses et nos tournées se font à Paris, en petite couronne et dans une partie de la grande couronne. Pour un envoi vers une autre région, une messagerie nationale reste le bon outil.",
+        ],
+      },
+      {
+        heading: "Quand un créneau fixe devient nécessaire",
+        paragraphs: [
+          "Le critère de choix est simple. Si l'heure compte plus que le prix, prenez une course dédiée à heure fixe. Si l'envoi peut attendre la tournée du jour, une messagerie suffit. Les cas les plus fréquents sont les suivants :",
+        ],
+        list: [
+          "la remise d'un document avant une audience, un dépôt au greffe ou un rendez-vous de signature ;",
+          "une livraison e-commerce que le client a choisie sur un créneau ;",
+          "un échantillon ou un transport de laboratoire qui doit arriver avant une analyse ;",
+          "un envoi qui part des mêmes sites, aux mêmes destinataires, chaque semaine.",
+        ],
+      },
+      {
+        heading: "Organiser une livraison sur rendez-vous",
+        paragraphs: [
+          "Sur une boutique en ligne, le client peut prendre rendez-vous plusieurs jours à l'avance, puis le coursier vient chercher le colis sur le lieu d'enlèvement. Pour un envoi d'entreprise à entreprise, la démarche est la même : vous indiquez la plage horaire souhaitée lors de la commande, et la course est planifiée sur cette plage.",
+          "Pour éviter les allers-retours, préparez les informations suivantes avant de commander :",
+        ],
+        list: [
+          "la date et la plage horaire de remise, avec l'heure limite au-delà de laquelle l'envoi n'a plus d'intérêt ;",
+          "l'adresse exacte de remise, avec le nom de l'interlocuteur, l'étage et le code d'accès s'il y en a un ;",
+          "la nature de l'envoi et son poids approximatif, pour que le bon véhicule soit affecté ;",
+          "la consigne en cas d'absence du destinataire : nouvelle tentative, retour à l'expéditeur ou remise à une personne désignée.",
+        ],
+      },
+      {
+        heading: "Tournée régulière : ce qu'il faut préparer",
+        paragraphs: [
+          "Pour un besoin récurrent, commander une course à chaque envoi devient vite lourd. Une tournée régulière fixe la fréquence, les horaires de passage, le type de véhicule et la liste des arrêts. Un coordinateur confirme la tournée avant le premier passage.",
+          "La tournée se gère depuis le compte entreprise, dans l'onglet Navettes. Vous y indiquez le point de départ, les arrêts, le volume et les jours. Son prix est établi sur devis, selon les arrêts et le volume. Pour modifier un horaire ponctuellement, un appel au coordinateur suffit, avec un délai de prévenance convenu à l'avance.",
+        ],
+      },
+      {
+        heading: "Ce que coûte une livraison à heure fixe",
+        paragraphs: [
+          "À Paris, une course dédiée au tarif Standard, livrée sous 3 heures, démarre à 28 € TTC. Les formules plus rapides majorent ce prix : Urgent est à 1,5 fois le tarif Standard, et Flash à 2 fois. En petite couronne, la course coûte 39 € TTC jusqu'à 8 km par la route, puis 2 € TTC par kilomètre en plus. En grande couronne, le prix d'appel est de 59 € TTC minimum, selon la distance depuis Paris.",
+          "Tous ces montants sont TTC, TVA 20 % comprise, et la grille complète par zone et par délai figure sur la page [tarifs](/tarifs). Une tournée régulière, elle, n'a pas de grille fixe : son devis dépend du trajet et du volume.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Une messagerie peut-elle livrer sur un créneau précis ?",
+        answer:
+          "Cela dépend du transporteur et de l'offre retenue. Les messageries fonctionnent surtout par tournées, et un créneau précis s'obtient rarement sans supplément. Demandez la plage garantie par écrit avant de vous engager.",
+      },
+      {
+        question: "Une tournée régulière coûte-t-elle plus cher que des courses ?",
+        answer:
+          "Pas forcément. Une tournée est établie sur devis selon les arrêts, la fréquence et le volume. Pour un besoin répété, elle évite de commander chaque envoi séparément et de le suivre un par un.",
+      },
+      {
+        question: "Livrez-vous hors Île-de-France ?",
+        answer:
+          "Non. Nos courses et tournées se font à Paris, en petite couronne et dans une partie de la grande couronne, dans les départements 77, 78, 91 et 95. Pour un envoi national, une messagerie reste le bon choix.",
+      },
+      {
+        question: "Faut-il ouvrir un compte pour commander un créneau ?",
+        answer:
+          "Non, vous pouvez commander à la course. Un compte entreprise est utile pour les envois répétés : plusieurs comptes peuvent partager le même SIRET, les factures sont détaillées course par course, et le règlement se fait à 30 jours.",
+      },
+    ],
+    outro: [
+      "Pour un rendez-vous de signature ou une audience, la page [coursier pour avocat et notaire](/services/coursier-avocat-notaire) détaille les envois de dossiers. Les [villes desservies](/zones) sont listées zone par zone.",
+    ],
+    service: { href: "/services/tournees-regulieres", label: "Tournées régulières" },
+    published: "2026-12-03",
+  },
 ];
 
 export const GUIDE_SLUGS = GUIDES.map((g) => g.slug);
