@@ -28,6 +28,9 @@ type Profile = {
   siret: string | null;
   vat_number: string | null;
   billing_address: string | null;
+  billing_street: string | null;
+  billing_postal_code: string | null;
+  billing_city: string | null;
   email: string | null;
   guest: boolean;
 };
@@ -180,6 +183,9 @@ export default function AdminClientDetailPage() {
         siret: null,
         vat_number: null,
         billing_address: null,
+        billing_street: null,
+        billing_postal_code: null,
+        billing_city: null,
         email: guestEmail,
         guest: true,
       });
@@ -227,6 +233,9 @@ export default function AdminClientDetailPage() {
       siret: c?.siret || null,
       vat_number: c?.tax_id || null,
       billing_address: billing || null,
+      billing_street: c?.billing_address || null,
+      billing_postal_code: c?.billing_postal_code || null,
+      billing_city: c?.billing_city || null,
       email: c?.contact_email || null,
       guest: false,
     });
@@ -591,20 +600,7 @@ export default function AdminClientDetailPage() {
 
         {/* Colonne latérale */}
         <div className="flex flex-col gap-4">
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-            <h3 className="text-[13px] font-bold text-ink">{isPro ? "Informations société" : "Coordonnées"}</h3>
-            <div className="mt-3 flex flex-col gap-2.5 text-[12.5px]">
-              <InfoRow label="Email" value={profile.email} />
-              <InfoRow label="Téléphone" value={profile.phone} />
-              {isPro && !profile.guest && (
-                <>
-                  <InfoRow label="SIRET" value={profile.siret} />
-                  <InfoRow label="N° TVA" value={profile.vat_number} />
-                  <InfoRow label="Adresse de facturation" value={profile.billing_address} />
-                </>
-              )}
-            </div>
-          </div>
+          <ProfileEditor clientId={clientId} profile={profile} isPro={isPro} onSaved={load} />
 
           <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between gap-2">
@@ -662,6 +658,144 @@ function InvoiceAction({
     >
       {busy === invoiceId ? "…" : label}
     </button>
+  );
+}
+
+type EditableKey = "full_name" | "phone" | "company" | "siret" | "vat_number" | "billing_street" | "billing_postal_code" | "billing_city" | "email";
+
+const FIELD_INPUTS: { key: EditableKey; label: string; type?: string; placeholder?: string }[] = [
+  { key: "full_name", label: "Nom et prénom" },
+  { key: "phone", label: "Téléphone", type: "tel", placeholder: "06 00 00 00 00" },
+  { key: "email", label: "Email", type: "email" },
+  { key: "company", label: "Société" },
+  { key: "siret", label: "SIRET" },
+  { key: "vat_number", label: "N° TVA" },
+  { key: "billing_street", label: "Adresse de facturation" },
+  { key: "billing_postal_code", label: "Code postal" },
+  { key: "billing_city", label: "Ville" },
+];
+
+function valuesOf(profile: Profile): Record<EditableKey, string> {
+  return {
+    full_name: profile.full_name ?? "",
+    phone: profile.phone ?? "",
+    email: profile.email ?? "",
+    company: profile.company ?? "",
+    siret: profile.siret ?? "",
+    vat_number: profile.vat_number ?? "",
+    billing_street: profile.billing_street ?? "",
+    billing_postal_code: profile.billing_postal_code ?? "",
+    billing_city: profile.billing_city ?? "",
+  };
+}
+
+// Fiche client modifiable par l'admin : nom, téléphone, email, société et facturation.
+// Client sans compte : seuls le nom et le téléphone sont modifiables (l'email identifie la commande).
+function ProfileEditor({ clientId, profile, isPro, onSaved }: { clientId: string; profile: Profile; isPro: boolean; onSaved: () => void }) {
+  const [editing, setEditing] = useState(false);
+  const [values, setValues] = useState<Record<EditableKey, string>>(valuesOf(profile));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const guest = profile.guest;
+  const inputs = FIELD_INPUTS.filter((f) => !guest || f.key === "full_name" || f.key === "phone");
+
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/client-phone", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientId, fields: values }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        setError(data.error || "L'enregistrement a échoué.");
+        return;
+      }
+      setEditing(false);
+      onSaved();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const header = (
+    <div className="flex items-center justify-between gap-2">
+      <h3 className="text-[13px] font-bold text-ink">{isPro ? "Informations société" : "Coordonnées"}</h3>
+      {!editing && (
+        <button
+          type="button"
+          onClick={() => { setValues(valuesOf(profile)); setError(null); setEditing(true); }}
+          className="rounded-full border border-line px-2.5 py-0.5 text-[11px] font-bold text-muted hover:border-ink/20 hover:text-ink"
+        >
+          Modifier
+        </button>
+      )}
+    </div>
+  );
+
+  if (!editing) {
+    return (
+      <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+        {header}
+        <div className="mt-3 flex flex-col gap-2.5 text-[12.5px]">
+          <InfoRow label="Nom" value={profile.full_name} />
+          <InfoRow label="Email" value={profile.email} />
+          <InfoRow label="Téléphone" value={profile.phone} />
+          {!guest && (
+            <>
+              <InfoRow label="Société" value={profile.company} />
+              <InfoRow label="SIRET" value={profile.siret} />
+              <InfoRow label="N° TVA" value={profile.vat_number} />
+              <InfoRow label="Adresse de facturation" value={profile.billing_street} />
+              <InfoRow label="Code postal" value={profile.billing_postal_code} />
+              <InfoRow label="Ville" value={profile.billing_city} />
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+      {header}
+      <div className="mt-3 flex flex-col gap-3">
+        {inputs.map((f) => (
+          <label key={f.key} className="flex flex-col gap-1">
+            <span className="font-bold uppercase tracking-wide text-[10.5px] text-label">{f.label}</span>
+            <input
+              type={f.type ?? "text"}
+              value={values[f.key]}
+              placeholder={f.placeholder}
+              onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
+              className="h-9 w-full rounded-lg border border-line bg-white px-3 text-[13px] text-ink outline-none focus:border-accent"
+            />
+          </label>
+        ))}
+      </div>
+      {error && <p className="mt-3 text-[11.5px] font-semibold text-red-600">{error}</p>}
+      <div className="mt-4 flex justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => setEditing(false)}
+          disabled={saving}
+          className="rounded-full border border-line px-3 py-1 text-[11.5px] font-bold text-muted hover:text-ink disabled:opacity-50"
+        >
+          Annuler
+        </button>
+        <button
+          type="button"
+          onClick={save}
+          disabled={saving}
+          className="rounded-full bg-accent px-3 py-1 text-[11.5px] font-bold text-white hover:bg-accent-dark disabled:opacity-50"
+        >
+          {saving ? "…" : "Enregistrer"}
+        </button>
+      </div>
+    </div>
   );
 }
 
