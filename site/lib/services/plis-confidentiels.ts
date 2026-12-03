@@ -20,7 +20,7 @@ export const plisConfidentiels: Service = {
   seo: {
     title: "Pli confidentiel à Paris : coursier dédié, enlèvement sous 45 min",
     description:
-      "Un coursier, un pli, un seul trajet : aucun regroupement. Prise en charge en moins de 45 min, 7j/7, suivi en direct. Dès 28 € TTC à Paris.",
+      "Envoyer un pli confidentiel : un coursier dédié, sans regroupement, remise en main propre et preuve archivée. Prise en charge en moins de 45 min, 7j/7. Dès 28 € TTC à Paris.",
     keywords: [
       "pli confidentiel",
       "envoi pli confidentiel Paris",

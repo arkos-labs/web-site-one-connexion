@@ -9,7 +9,7 @@ import { ArrowRight } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import InlineLinks, { stripLinks } from "@/components/InlineLinks";
 import { GUIDE_SLUGS, getGuide } from "@/lib/guides";
-import { SITE_URL } from "@/lib/site-content";
+import { PHONE_DISPLAY, PHONE_TEL, SITE_URL } from "@/lib/site-content";
 
 type Params = { slug: string };
 
@@ -90,6 +90,20 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
               {guide.h1}
             </h1>
             <p className="text-[17px] leading-[1.6] text-white/70">{guide.intro}</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link
+                href="/#commander"
+                className="flex items-center justify-center gap-2 rounded-[6px] bg-accent px-6 py-3 text-[14px] font-bold text-white hover:bg-accent-dark"
+              >
+                Commander une course <ArrowRight size={15} />
+              </Link>
+              <a
+                href={`tel:${PHONE_TEL}`}
+                className="flex items-center justify-center gap-2 rounded-[6px] border border-white/25 px-6 py-3 text-[14px] font-semibold hover:bg-white/10"
+              >
+                Ou appeler : {PHONE_DISPLAY}
+              </a>
+            </div>
           </div>
         </section>
 
@@ -243,6 +257,12 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
               >
                 Commander une course <ArrowRight size={15} />
               </Link>
+              <a
+                href={`tel:${PHONE_TEL}`}
+                className="flex items-center justify-center gap-2 rounded-[6px] border border-white/25 px-6 py-3 text-[14px] font-semibold hover:bg-white/10"
+              >
+                {PHONE_DISPLAY}
+              </a>
             </div>
           </div>
         </article>
