@@ -943,6 +943,7 @@ export const GUIDES: Guide[] = [
         paragraphs: [
           "L'expéditeur prépare le colis, selon les consignes du laboratoire destinataire. Pour des échantillons biologiques, ces consignes reprennent souvent la référence UN3373, utilisée pour les envois de catégorie B : récipient étanche, emballage secondaire étanche avec absorbant, emballage extérieur rigide et étiqueté. C'est au laboratoire de confirmer la catégorie de son envoi ; le guide ne remplace pas ses procédures.",
           "Le coursier transporte le colis fermé, tel qu'il lui est remis, dans le sens indiqué, sans l'ouvrir et sans en vérifier le contenu. Son rôle commence à la prise en charge et finit à la remise, pas à la préparation du colis. Si un conditionnement vous paraît insuffisant pour la durée du trajet, dites-le avant la commande plutôt que de compter sur la course pour rattraper l'écart.",
+          "Un laboratoire ou un cabinet qui veut afficher clairement ses consignes d'envoi et ses horaires de dépôt gagne à les publier sur son propre site, par exemple avec un partenaire spécialisé : [Site web de luxe](https://digitalairmedia.eu/).",
         ],
       },
       {
