@@ -12,6 +12,13 @@ export type AdminNavItem = {
   badge?: string;
 };
 
+/** Sections du menu latéral admin (indices dans ADMIN_NAV_ITEMS). */
+export const ADMIN_NAV_SECTIONS: { label: string; hrefs: string[] }[] = [
+  { label: "Opérations", hrefs: ["/admin", "/admin/dispatch", "/admin/courses", "/admin/navettes", "/admin/chat"] },
+  { label: "Flotte & clients", hrefs: ["/admin/chauffeurs", "/admin/clients"] },
+  { label: "Finance & croissance", hrefs: ["/admin/chiffre-affaires", "/admin/rapprochement", "/admin/prospection", "/admin/trafic"] },
+];
+
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { name: "Vue d'ensemble", href: "/admin", icon: LayoutDashboard },
   { name: "Courses & dispatch", href: "/admin/dispatch", icon: Truck },

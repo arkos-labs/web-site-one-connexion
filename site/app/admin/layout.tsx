@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, ShieldCheck } from "lucide-react";
-import { ADMIN_NAV_ITEMS } from "@/lib/admin-nav";
+import { ADMIN_NAV_ITEMS, ADMIN_NAV_SECTIONS } from "@/lib/admin-nav";
 import { createClient } from "@/lib/supabase/client";
 import { PHONE_TEL } from "@/lib/site-content";
 import { isRevenueOrder } from "@/lib/revenue";
@@ -53,61 +53,53 @@ export default function AdminLayout({
   return (
     <div className="relative flex min-h-screen flex-col bg-[#FBFBFB]">
       <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-start gap-8 px-[clamp(20px,4vw,32px)] py-10 lg:flex-row">
-        <aside className="hidden w-full shrink-0 lg:block lg:w-[280px]">
-          <div className="sticky top-[96px] flex flex-col gap-6">
-            <div className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-              <div className="flex items-center justify-between gap-3 border-b border-line bg-ink p-5">
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-green-500 shadow-[0_0_6px_rgba(34,197,94,0.6)]" />
-                    <span className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">One Connexion</span>
-                  </div>
-                  <span className="text-[15px] font-bold text-white">Espace Admin</span>
+        <aside className="hidden w-full shrink-0 lg:block lg:w-[240px]">
+          <div className="sticky top-[96px] flex min-h-[calc(100dvh-140px)] flex-col rounded-2xl border border-line bg-white p-3 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+            <nav className="flex flex-1 flex-col gap-5 pt-2">
+              {ADMIN_NAV_SECTIONS.map((section) => (
+                <div key={section.label} className="flex flex-col gap-0.5">
+                  <div className="px-3 pb-1.5 text-[10px] font-bold tracking-[0.08em] text-label uppercase">{section.label}</div>
+                  {section.hrefs.map((href) => {
+                    const item = ADMIN_NAV_ITEMS.find((i) => i.href === href);
+                    if (!item) return null;
+                    const isActive = pathname === item.href;
+                    const Icon = item.icon;
+                    const badgeCount = item.href === "/admin/dispatch" ? pendingCount : 0;
+                    return (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors ${
+                          isActive ? "bg-[#FFF1E8] text-ink" : "text-muted hover:bg-paper hover:text-ink"
+                        }`}
+                      >
+                        <Icon size={15} strokeWidth={2} className={isActive ? "text-accent" : "text-label group-hover:text-ink"} />
+                        <span className="flex-1">{item.name}</span>
+                        {badgeCount > 0 && (
+                          <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-accent-dark px-1.5 text-[10px] font-bold text-white">
+                            {badgeCount}
+                          </span>
+                        )}
+                        {isActive && badgeCount === 0 && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />}
+                      </Link>
+                    );
+                  })}
                 </div>
-                <span className="shrink-0 rounded-full bg-white/10 px-2 py-1 text-[10px] font-bold text-white/60">v2.4</span>
+              ))}
+            </nav>
+
+            <div className="mt-6 flex flex-col gap-2 border-t border-line pt-3">
+              <button
+                onClick={handleLogout}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-semibold text-red-600 transition-colors hover:bg-red-50"
+              >
+                <LogOut size={15} strokeWidth={2} />
+                Déconnexion
+              </button>
+              <div className="flex items-center gap-2 px-3 text-[11px] font-medium text-label">
+                <ShieldCheck size={12} />
+                Session admin sécurisée
               </div>
-
-              <nav className="flex flex-col p-3">
-                {ADMIN_NAV_ITEMS.map((item) => {
-                  const isActive = pathname === item.href;
-                  const Icon = item.icon;
-                  const badgeCount = item.href === "/admin/courses" ? pendingCount : 0;
-                  return (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      className={`group relative flex items-center gap-3.5 rounded-xl px-4 py-3.5 text-[14px] font-semibold transition-all ${
-                        isActive
-                          ? "bg-accent/5 text-accent shadow-[inset_0_0_0_1px_rgba(232,93,31,0.15)]"
-                          : "text-muted hover:bg-paper hover:text-ink"
-                      }`}
-                    >
-                      <Icon size={18} strokeWidth={isActive ? 2.5 : 2} className={isActive ? "text-accent" : "text-label group-hover:text-ink"} />
-                      <span className="flex-1">{item.name}</span>
-
-                      {badgeCount > 0 && (
-                        <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-[10px] font-bold text-white">
-                          {badgeCount}
-                        </span>
-                      )}
-                      {isActive && badgeCount === 0 && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />}
-                    </Link>
-                  );
-                })}
-                <div className="my-2 border-t border-line" />
-                <button
-                  onClick={handleLogout}
-                  className="flex w-full items-center gap-3.5 rounded-xl px-4 py-3.5 text-[14px] font-semibold text-red-500 transition-colors hover:bg-red-50 hover:text-red-600"
-                >
-                  <LogOut size={18} strokeWidth={2} className="text-red-400" />
-                  Déconnexion
-                </button>
-              </nav>
-            </div>
-
-            <div className="flex items-center gap-2.5 px-2 text-[12px] font-medium text-label">
-              <ShieldCheck size={14} />
-              Session admin sécurisée
             </div>
           </div>
         </aside>
