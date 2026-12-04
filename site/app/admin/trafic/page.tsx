@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { AdminPage } from "@/components/dashboard/ui";
+import { Clock, Eye, Timer } from "lucide-react";
 
 type Row = { event_date: string; path: string; visits: number; seconds: number };
 type Range = 7 | 30;
@@ -63,8 +64,8 @@ export default function AdminTraficPage() {
             <button
               key={d}
               onClick={() => setRange(d)}
-              className={`rounded-full px-4 py-2 text-[13px] font-bold transition-colors ${
-                range === d ? "bg-accent text-white" : "border border-white/20 bg-white/[0.07] text-white hover:bg-white/15"
+              className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${
+                range === d ? "bg-accent-dark text-white" : "bg-white/10 text-white hover:bg-white/15"
               }`}
             >
               {d} jours
@@ -74,31 +75,34 @@ export default function AdminTraficPage() {
       }
     >
       <div className="grid grid-cols-3 gap-2 sm:gap-4">
-        <Card label="Pages consultées" value={totalVisits.toLocaleString("fr-FR")} />
-        <Card label="Temps moyen par page" value={formatDuration(avgSeconds)} />
-        <Card label="Temps total passé" value={formatDuration(totalSeconds)} />
+        <Card icon={Eye} box="bg-orange-100 text-accent" label="Pages consultées" value={totalVisits.toLocaleString("fr-FR")} sub={`Sur les ${range} derniers jours`} />
+        <Card icon={Timer} box="bg-sky-100 text-sky-600" label="Temps moyen par page" value={formatDuration(avgSeconds)} sub="Durée moyenne de lecture" />
+        <Card icon={Clock} box="bg-green-100 text-green-600" label="Temps total passé" value={formatDuration(totalSeconds)} sub="Cumul des sessions actives" />
       </div>
 
-      <div className="flex flex-col rounded-2xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-        <div className="border-b border-line p-5">
-          <h2 className="text-[15px] font-bold text-ink">Pages les plus vues · {range} derniers jours</h2>
-          <p className="mt-0.5 text-[12.5px] font-medium text-muted">Mesure agrégée par page et par jour : aucun identifiant de visiteur n&apos;est enregistré.</p>
+      <div className="flex flex-col overflow-hidden rounded-xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+        <div className="flex items-start justify-between gap-3 p-5">
+          <div>
+            <h2 className="text-[15px] font-bold text-ink">Pages les plus vues · {range} derniers jours</h2>
+            <p className="mt-0.5 text-[12px] font-medium text-muted">Mesure agrégée par page et par jour : aucun identifiant de visiteur n&apos;est enregistré.</p>
+          </div>
+          <span className="shrink-0 rounded-full bg-paper px-2.5 py-1 text-[10.5px] font-semibold text-muted">{byPage.length} page{byPage.length > 1 ? "s" : ""}</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="border-b border-line text-left text-[11px] font-bold uppercase tracking-wide text-label">
-                <th className="p-4">Page</th>
-                <th className="p-4 text-right">Vues</th>
-                <th className="p-4 text-right">Temps moyen</th>
+              <tr className="bg-paper text-left font-mono text-[10px] font-semibold tracking-[0.04em] text-label uppercase">
+                <th className="px-5 py-3">Page</th>
+                <th className="px-5 py-3 text-right">Vues</th>
+                <th className="px-5 py-3 text-right">Temps moyen</th>
               </tr>
             </thead>
             <tbody>
               {byPage.map((p) => (
                 <tr key={p.path} className="border-b border-line last:border-0">
-                  <td className="p-4 font-mono text-ink">{p.path}</td>
-                  <td className="p-4 text-right font-semibold tabular-nums text-ink">{p.visits}</td>
-                  <td className="p-4 text-right tabular-nums text-muted">{formatDuration(p.visits ? p.seconds / p.visits : 0)}</td>
+                  <td className="px-5 py-3.5 font-mono text-[12px] font-medium text-ink">{p.path}</td>
+                  <td className="px-5 py-3.5 text-right font-mono text-[12.5px] font-bold tabular-nums text-ink">{p.visits}</td>
+                  <td className="px-5 py-3.5 text-right font-mono text-[12px] tabular-nums text-muted">{formatDuration(p.visits ? p.seconds / p.visits : 0)}</td>
                 </tr>
               ))}
               {loaded && byPage.length === 0 && (
@@ -114,11 +118,19 @@ export default function AdminTraficPage() {
   );
 }
 
-function Card({ label, value }: { label: string; value: string }) {
+function Card({ icon: Icon, box, label, value, sub }: { icon: React.ElementType; box: string; label: string; value: string; sub: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-2.5 sm:p-5">
-      <div className="font-mono text-[9px] font-semibold uppercase leading-tight tracking-[0.03em] text-label sm:text-[11px]">{label}</div>
-      <div className="mt-2 font-mono text-[16px] font-bold leading-none tracking-[-0.02em] text-ink tabular-nums sm:text-[28px]">{value}</div>
+    <div className="rounded-xl border border-line bg-white p-2.5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] sm:p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="font-mono text-[9px] leading-tight font-semibold tracking-[0.04em] text-label uppercase sm:text-[10px]">{label}</div>
+          <div className="mt-1 font-mono text-[18px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums sm:text-[26px]">{value}</div>
+        </div>
+        <div className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-full sm:flex ${box}`}>
+          <Icon size={16} strokeWidth={2.25} />
+        </div>
+      </div>
+      <div className="mt-2 text-[10px] leading-snug font-medium text-muted sm:mt-3 sm:text-[11px]">{sub}</div>
     </div>
   );
 }
