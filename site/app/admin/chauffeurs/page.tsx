@@ -220,101 +220,70 @@ function AdminChauffeursPageInner() {
         <>
         <button
           onClick={load}
-          className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.07] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-white/15 hover:text-white"
+          className="flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-white/15 hover:text-white"
         >
           <Clock size={15} />
           {lastRefresh ? `Actualisé à ${new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(lastRefresh)}` : "Mise à jour en temps réel"}
         </button>
+        <a href="#ajout-chauffeur" className="flex items-center gap-2 rounded-lg bg-accent-dark px-3.5 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-accent hover:text-white">
+          <Plus size={14} /> Nouveau chauffeur
+        </a>
         </>
       }
     >
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard icon={Users} label="Total chauffeurs" value={String(total)} sub={`${total} enregistré${total > 1 ? "s" : ""} dans l'annuaire`} />
-        <StatCard icon={CheckCircle2} label="Disponibles immédiats" value={String(disponibles.length)} sub={disponibles[0]?.name} accent={disponibles.length > 0} />
-        <StatCard icon={Zap} label="En course / transit" value={String(enCourse.length)} sub={enCourse.map((d) => d.name.split(" ")[0]).join(" + ") || undefined} />
-        <StatCard icon={ShieldCheck} label="Disponibilité flotte" value={`${disponibilite}%`} sub="Disponible + en course" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard icon={Users} tone="gray" label="Total chauffeurs" value={String(total)} sub={`${total} enregistré${total > 1 ? "s" : ""} dans l'annuaire`} />
+        <StatCard icon={CheckCircle2} tone="orange" highlight label="Disponibles" value={String(disponibles.length)} sub={disponibles.slice(0, 2).map((d) => d.name).join(", ") || "Aucun disponible"} />
+        <StatCard icon={Zap} tone="blue" label="En course" value={String(enCourse.length)} sub={enCourse.map((d) => d.name.split(" ")[0]).join(" + ") || "Aucun transit actif"} />
+        <StatCard icon={ShieldCheck} tone="green" label="Disponibilité flotte" value={`${disponibilite}%`} sub="Disponibles + en course" />
       </div>
 
-      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+      <div id="ajout-chauffeur" className="flex scroll-mt-4 flex-col gap-4 rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
         <div className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-          <h2 className="text-[13px] font-bold uppercase tracking-wider text-ink">Ajout rapide d&apos;un chauffeur</h2>
+          <h2 className="font-mono text-[11px] font-bold tracking-[0.05em] text-ink uppercase">Ajout rapide d&apos;un chauffeur</h2>
         </div>
-        <form onSubmit={handleAdd} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-          <div className="flex flex-1 flex-col gap-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wide text-label">Nom &amp; prénom</label>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Ex: Karim Benali"
-              className="rounded-xl border border-line px-3.5 py-2.5 text-[13px] font-medium text-ink placeholder:text-label"
-              required
-            />
+        <form onSubmit={handleAdd} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex flex-col gap-1.5">
+            <label className="font-mono text-[10px] font-semibold tracking-[0.04em] text-label uppercase">Nom &amp; prénom</label>
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Karim Benali" className="rounded-lg border border-line bg-paper px-3 py-2 text-[12.5px] font-medium text-ink placeholder:text-label" required />
           </div>
-          <div className="flex flex-1 flex-col gap-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wide text-label">Téléphone mobile</label>
-            <input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              maxLength={10}
-              placeholder="06 12 34 56 78"
-              className="rounded-xl border border-line px-3.5 py-2.5 text-[13px] font-medium text-ink placeholder:text-label"
-            />
+          <div className="flex flex-col gap-1.5">
+            <label className="font-mono text-[10px] font-semibold tracking-[0.04em] text-label uppercase">Téléphone mobile</label>
+            <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={10} placeholder="06 12 34 56 78" className="rounded-lg border border-line bg-paper px-3 py-2 text-[12.5px] font-medium text-ink placeholder:text-label" />
           </div>
-          <div className="flex flex-1 flex-col gap-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wide text-label">Véhicule &amp; immatriculation</label>
-            <input
-              value={vehicle}
-              onChange={(e) => setVehicle(e.target.value)}
-              placeholder="Mercedes E (AB-482-CD)"
-              className="rounded-xl border border-line px-3.5 py-2.5 text-[13px] font-medium text-ink placeholder:text-label"
-            />
+          <div className="flex flex-col gap-1.5">
+            <label className="font-mono text-[10px] font-semibold tracking-[0.04em] text-label uppercase">Véhicule &amp; immatriculation</label>
+            <input value={vehicle} onChange={(e) => setVehicle(e.target.value)} placeholder="Mercedes E (AB-482-CD)" className="rounded-lg border border-line bg-paper px-3 py-2 text-[12.5px] font-medium text-ink placeholder:text-label" />
           </div>
-          <div className="flex min-w-[200px] flex-1 flex-col gap-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wide text-label">Email de connexion</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="chauffeur@exemple.com"
-              autoComplete="off"
-              className="rounded-xl border border-line px-3.5 py-2.5 text-[13px] font-medium text-ink placeholder:text-label"
-              required
-            />
+          <div className="flex flex-col gap-1.5">
+            <label className="font-mono text-[10px] font-semibold tracking-[0.04em] text-label uppercase">Email de connexion</label>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="chauffeur@exemple.com" autoComplete="off" className="rounded-lg border border-line bg-paper px-3 py-2 text-[12.5px] font-medium text-ink placeholder:text-label" required />
           </div>
-          <div className="flex min-w-[200px] flex-1 flex-col gap-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wide text-label">Mot de passe</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              minLength={8}
-              placeholder="8 caractères minimum"
-              autoComplete="new-password"
-              className="rounded-xl border border-line px-3.5 py-2.5 text-[13px] font-medium text-ink placeholder:text-label"
-              required
-            />
+          <div className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
+            <label className="font-mono text-[10px] font-semibold tracking-[0.04em] text-label uppercase">Mot de passe</label>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} placeholder="8 caractères minimum" autoComplete="new-password" className="rounded-lg border border-line bg-paper px-3 py-2 text-[12.5px] font-medium text-ink placeholder:text-label" required />
           </div>
-          <button type="submit" disabled={creating} className="flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-accent-dark disabled:opacity-60">
-            <Plus size={16} /> {creating ? "Création…" : "Ajouter"}
-          </button>
+          <div className="flex items-end">
+            <button type="submit" disabled={creating} className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent-dark px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-accent hover:text-white disabled:opacity-60">
+              <Plus size={14} /> {creating ? "Création…" : "Ajouter"}
+            </button>
+          </div>
         </form>
         {error && <p className="text-[13px] font-medium text-red-500">{error}</p>}
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] [&>*]:min-w-0">
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex-1"></div>
+            <h2 className="text-[16px] font-bold text-ink">Annuaire des chauffeurs</h2>
             <div className="relative">
-              <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-label" />
+              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-label" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Rechercher chauffeur…"
-                className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-[13px] font-medium text-ink placeholder:text-label sm:w-[220px]"
+                className="w-full rounded-lg border border-line bg-white py-2 pl-9 pr-3 text-[12.5px] font-medium text-ink placeholder:text-label sm:w-[220px]"
               />
             </div>
           </div>
@@ -324,55 +293,54 @@ function AdminChauffeursPageInner() {
               const assigned = coursesByDriver[d.id] ?? [];
               const isOccupied = assigned.length > 0;
               const displayStatus = isOccupied ? "en_course" : d.status;
+              const pill =
+                displayStatus === "disponible"
+                  ? "bg-green-50 text-green-700"
+                  : displayStatus === "en_course"
+                  ? "bg-sky-50 text-sky-700"
+                  : "bg-paper text-muted";
 
               return (
-                <div
-                  key={d.id}
-                  className={`relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-line bg-white p-4 pl-6 shadow-[0_2px_12px_rgba(0,0,0,0.02)] before:absolute before:inset-y-0 before:left-0 before:w-1.5 ${STATUS_BAR[displayStatus]}`}
-                >
+                <div key={d.id} className="rounded-xl border border-line bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <Link href={`/admin/chauffeurs/${d.id}`} className="group flex items-center gap-3">
+                    <Link href={`/admin/chauffeurs/${d.id}`} className="group flex min-w-0 items-center gap-3">
                       {photos[d.id] ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={photos[d.id]} alt={`Photo de ${d.name}`} className="h-11 w-11 shrink-0 rounded-full object-cover" />
                       ) : (
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-[12px] font-bold text-white">
+                        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${d.status === "hors_service" ? "bg-paper text-muted" : "bg-ink text-white"}`}>
                           {initialsOf(d.name)}
                         </div>
                       )}
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-ink group-hover:underline">{d.name}</span>
+                          <span className="text-[14px] font-bold text-ink group-hover:underline">{d.name}</span>
+                          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ${pill}`}>
+                            <span className={`h-1.5 w-1.5 rounded-full ${displayStatus === "disponible" ? "bg-green-500" : displayStatus === "en_course" ? "bg-sky-500" : "bg-label"}`} />
+                            {STATUS_LABEL[displayStatus]}
+                          </span>
                           {assigned.length > 0 && (
-                            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">
+                            <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10.5px] font-semibold text-sky-700">
                               {assigned.length} course{assigned.length > 1 ? "s" : ""} sur son app
                             </span>
                           )}
                         </div>
-                        <div className="mt-0.5 text-[12.5px] text-muted">{d.vehicle || "Véhicule non renseigné"}</div>
-                        <div className="text-[12.5px] text-muted">{d.phone || "-"}</div>
+                        <div className="mt-0.5 truncate font-mono text-[11px] text-label">
+                          {[d.vehicle || "Véhicule non renseigné", d.phone].filter(Boolean).join(" · ")}
+                        </div>
                       </div>
                     </Link>
-                    <div className="flex flex-wrap items-center gap-2 pl-14 sm:pl-0">
-                      <select
-                        value={displayStatus}
-                        disabled
-                        className={`appearance-none rounded-lg border border-transparent px-4 py-2 text-[13px] font-bold ${isOccupied ? "bg-amber-100 text-amber-800" : STATUS_BADGE[displayStatus]}`}
-                      >
-                        {Object.entries(STATUS_LABEL).map(([value, label]) => (
-                          <option key={value} value={value}>{label}</option>
-                        ))}
-                      </select>
+                    <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href={`/admin/chauffeurs/${d.id}`}
-                        className="flex items-center justify-center whitespace-nowrap rounded-lg border border-line bg-white px-4 py-2 text-[13px] font-bold text-ink transition-colors hover:bg-paper"
+                        className="flex items-center justify-center whitespace-nowrap rounded-lg border border-line bg-white px-3.5 py-1.5 text-[12px] font-semibold text-ink transition-colors hover:bg-paper"
                       >
                         Voir la fiche
                       </Link>
                       {d.status !== "hors_service" && (
                         <Link
-                          href="/admin/courses"
-                          className="flex items-center justify-center whitespace-nowrap rounded-lg bg-accent px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-accent-dark"
+                          href="/admin/dispatch"
+                          className="flex items-center justify-center whitespace-nowrap rounded-lg bg-accent-dark px-3.5 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-accent hover:text-white"
                         >
                           {assigned.length > 0 ? "Envoyer une autre course" : "Assigner course"}
                         </Link>
@@ -381,11 +349,11 @@ function AdminChauffeursPageInner() {
                   </div>
 
                   {assigned.length > 0 && (
-                    <div className="ml-14 flex flex-col gap-1.5 border-t border-line pt-3">
-                      <span className="text-[11px] font-bold uppercase tracking-wide text-label">Sur son application</span>
+                    <div className="mt-3 ml-14 flex flex-col gap-1.5 border-t border-line pt-3">
+                      <span className="font-mono text-[10px] font-semibold tracking-[0.04em] text-label uppercase">Sur son application</span>
                       {assigned.map((c) => (
-                        <div key={c.key} className="flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
-                          <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase ${c.type === "navette" ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-700"}`}>
+                        <div key={c.key} className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
+                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${c.type === "navette" ? "bg-sky-50 text-sky-700" : "bg-paper text-muted"}`}>
                             {c.type === "navette" ? "Navette" : "Course"}
                           </span>
                           <span className="font-semibold text-ink">{c.label}</span>
@@ -399,7 +367,7 @@ function AdminChauffeursPageInner() {
               );
             })}
             {visible.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-line bg-white p-8 text-center text-[13px] font-medium text-muted">
+              <div className="rounded-xl border border-dashed border-line bg-white p-8 text-center text-[13px] font-medium text-muted">
                 Aucun chauffeur dans ce filtre.
               </div>
             )}
@@ -407,30 +375,31 @@ function AdminChauffeursPageInner() {
         </div>
 
         {/* Colonne latérale */}
-        <div className="flex flex-col gap-4">
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-[13px] font-bold text-ink">Répartition par statut</h3>
-              <span className="rounded-full bg-paper px-2.5 py-1 text-[11px] font-bold text-muted">{total} chauffeur{total > 1 ? "s" : ""}</span>
+              <span className="rounded-full bg-paper px-2.5 py-1 text-[10.5px] font-semibold text-muted">{total} chauffeur{total > 1 ? "s" : ""}</span>
             </div>
-            <div className="mt-4 flex flex-col gap-3">
+            <div className="mt-4 flex flex-col gap-3.5">
               {(
                 [
                   ["disponible", "Disponibles", "bg-green-500"],
-                  ["en_course", "En course", "bg-blue-500"],
-                  ["hors_service", "Hors service", "bg-line"],
+                  ["en_course", "En course", "bg-sky-500"],
+                  ["hors_service", "Hors service", "bg-label"],
                 ] as const
               ).map(([status, label, dot]) => {
-                const count = drivers.filter((d) => d.status === status).length;
+                const count =
+                  status === "disponible" ? disponibles.length : status === "en_course" ? enCourse.length : drivers.filter((d) => d.status === "hors_service").length;
                 const pct = total ? Math.round((count / total) * 100) : 0;
                 return (
                   <div key={status} className="flex flex-col gap-1.5">
-                    <div className="flex items-center justify-between text-[12.5px] font-semibold text-muted">
+                    <div className="flex items-center justify-between text-[12px] font-semibold text-muted">
                       <span className="flex items-center gap-2">
                         <span className={`h-2 w-2 rounded-full ${dot}`} />
                         {label}
                       </span>
-                      <span className="text-ink">{count} ({pct}%)</span>
+                      <span className="font-mono text-ink">{count} ({pct}%)</span>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-paper">
                       <div className={`h-full rounded-full ${dot}`} style={{ width: `${pct}%` }} />
@@ -441,24 +410,15 @@ function AdminChauffeursPageInner() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+          <div className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
             <div className="flex items-center gap-2">
               <UserRound size={15} className="text-label" />
               <h3 className="text-[13px] font-bold text-ink">Repères d&apos;affectation</h3>
             </div>
-            <ul className="mt-3 flex flex-col gap-2.5 text-[12.5px] font-medium text-muted">
-              <li className="flex gap-2">
-                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                Privilégiez un chauffeur disponible proche de la prise en charge.
-              </li>
-              <li className="flex gap-2">
-                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                Repassez un chauffeur en &quot;hors service&quot; dès qu&apos;il termine sa journée.
-              </li>
-              <li className="flex gap-2">
-                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                Tenez le véhicule à jour pour fiabiliser le dispatch.
-              </li>
+            <ul className="mt-3 flex flex-col gap-2.5 text-[12px] font-medium text-muted">
+              <li className="flex gap-2"><span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />Privilégiez un chauffeur disponible proche de la prise en charge.</li>
+              <li className="flex gap-2"><span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />Repassez un chauffeur en &quot;hors service&quot; dès qu&apos;il termine sa journée.</li>
+              <li className="flex gap-2"><span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />Tenez le véhicule à jour pour fiabiliser le dispatch.</li>
             </ul>
           </div>
         </div>
@@ -467,34 +427,44 @@ function AdminChauffeursPageInner() {
   );
 }
 
+const TONES = {
+  gray: { box: "bg-paper text-muted", dot: "bg-label" },
+  green: { box: "bg-green-100 text-green-600", dot: "bg-green-500" },
+  orange: { box: "bg-orange-100 text-accent", dot: "bg-accent" },
+  blue: { box: "bg-sky-100 text-sky-600", dot: "bg-sky-500" },
+} as const;
+
 function StatCard({
   icon: Icon,
   label,
   value,
   sub,
-  accent = false,
+  tone,
+  highlight = false,
 }: {
   icon: React.ElementType;
   label: string;
   value: string;
   sub?: string;
-  accent?: boolean;
+  tone: keyof typeof TONES;
+  highlight?: boolean;
 }) {
+  const t = TONES[tone];
   return (
-    <div className={`rounded-2xl border p-3.5 sm:p-5 ${accent ? "border-accent/30 bg-accent/[0.04]" : "border-line bg-white"}`}>
+    <div className={`rounded-xl border p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] ${highlight ? "border-orange-200 bg-orange-50/70" : "border-line bg-white"}`}>
       <div className="flex items-start justify-between gap-2">
-        <div className={`min-w-0 font-mono text-[10px] leading-tight sm:text-[11px] font-semibold tracking-[0.03em] uppercase ${accent ? "text-accent" : "text-label"}`}>{label}</div>
-        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-8 sm:w-8 ${accent ? "bg-accent/10 text-accent" : "bg-paper text-muted"}`}>
-          <Icon size={15} strokeWidth={2.25} />
+        <div className="min-w-0">
+          <div className="font-mono text-[10px] leading-tight font-semibold tracking-[0.04em] text-label uppercase">{label}</div>
+          <div className="mt-1 font-mono text-[26px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums">{value}</div>
+        </div>
+        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${t.box}`}>
+          <Icon size={16} strokeWidth={2.25} />
         </div>
       </div>
-      <div className={`mt-2 font-mono text-[22px] sm:text-[28px] font-bold leading-none tracking-[-0.02em] tabular-nums ${accent ? "text-accent" : "text-ink"}`}>
-        {value}
-      </div>
       {sub && (
-        <div className="mt-2 flex items-start gap-1.5 text-[11px] font-medium leading-snug text-muted sm:text-[12px]">
-          <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-line" />
-          {sub}
+        <div className="mt-3 flex items-start gap-1.5 text-[11px] leading-snug font-medium text-muted">
+          <span className={`mt-[4px] h-1.5 w-1.5 shrink-0 rounded-full ${t.dot}`} />
+          <span className="min-w-0 truncate">{sub}</span>
         </div>
       )}
     </div>
