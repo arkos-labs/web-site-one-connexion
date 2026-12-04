@@ -250,18 +250,18 @@ export default function AdminDriverDetailPage() {
         driver.phone ? (
           <a
             href={`tel:${driver.phone.replace(/\s/g, "")}`}
-            className="flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-accent px-4 text-[13px] font-bold text-white transition-colors hover:bg-accent-dark hover:text-white"
+            className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent-dark px-3.5 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-accent hover:text-white"
           >
             <Phone size={15} /> Appeler
           </a>
         ) : undefined
       }
     >
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard icon={CheckCircle2} label="Courses livrées" value={String(delivered.length)} sub={`${deliveredThisMonth.length} ce mois-ci${avgDuration != null ? ` · ${durationLabel(avgDuration)} en moyenne` : ""}`} />
-        <StatCard icon={Euro} label="CA des courses" value={`${eur(revenue)} TTC`} sub={`${eur(revenueMonth)} TTC ce mois-ci`} />
-        <StatCard icon={Truck} label="En cours" value={String(active.length)} sub={lastDelivery ? `Dernière livraison le ${dateTime(lastDelivery)}` : "Aucune livraison"} accent={active.length > 0} />
-        <StatCard icon={Wallet} label="À payer au chauffeur" value={`${eur(payMonth)}`} sub={`Ce mois-ci · ${eur(payTotal)} en tout · ce mois-ci : ${eur(feesMonth)} de frais (TVA, Stripe, impôt), il te reste ≈ ${eur(marginMonth)}`} accent />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard tone="green" icon={CheckCircle2} label="Courses livrées" value={String(delivered.length)} sub={`${deliveredThisMonth.length} ce mois-ci${avgDuration != null ? ` · ${durationLabel(avgDuration)} en moyenne` : ""}`} />
+        <StatCard tone="gray" icon={Euro} label="CA des courses" value={`${eur(revenue)} TTC`} sub={`${eur(revenueMonth)} TTC ce mois-ci`} />
+        <StatCard tone="blue" icon={Truck} label="En cours" value={String(active.length)} sub={lastDelivery ? `Dernière livraison le ${dateTime(lastDelivery)}` : "Aucune livraison"} />
+        <StatCard tone="orange" highlight icon={Wallet} label="À payer au chauffeur" value={`${eur(payMonth)}`} sub={<>Net après frais &amp; commission (TVA, Stripe)<span className="mt-1 block text-[10.5px] text-label">Ce mois-ci · {eur(payTotal)} en tout · {eur(feesMonth)} de frais, il te reste ≈ {eur(marginMonth)}</span></>} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] [&>*]:min-w-0">
@@ -286,7 +286,7 @@ export default function AdminDriverDetailPage() {
                   <button
                     key={key}
                     onClick={() => setHistoryFilter(key)}
-                    className={`rounded-lg px-3 py-1.5 text-[12px] font-bold transition-colors ${historyFilter === key ? "bg-ink text-white" : "border border-line bg-white text-muted hover:text-ink"}`}
+                    className={`rounded-lg px-3 py-1.5 text-[12px] font-bold transition-colors ${historyFilter === key ? "bg-ink text-white" : "bg-paper text-muted hover:text-ink"}`}
                   >
                     {label}
                   </button>
@@ -294,31 +294,56 @@ export default function AdminDriverDetailPage() {
               </div>
             }
           >
-            {history.length === 0 && <div className="p-6 text-center text-[13px] font-medium text-muted">Aucune course sur cette période.</div>}
-            {history.map((o) => (
-              <CourseRow key={o.id} o={o} client={clientOf(o)} href={courseHref(o)} onSavePay={saveDriverPay} />
-            ))}
+            {history.length === 0 ? (
+              <div className="p-6 text-center text-[13px] font-medium text-muted">Aucune course sur cette période.</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="bg-paper font-mono text-[10px] tracking-[0.04em] text-label uppercase">
+                      <th className="px-5 py-2.5 font-semibold">Course</th>
+                      <th className="px-2 py-2.5 font-semibold">Trajet</th>
+                      <th className="px-2 py-2.5 font-semibold">Statut</th>
+                      <th className="px-5 py-2.5 text-right font-semibold">Montant TTC</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {history.map((o) => (
+                      <HistoryRow key={o.id} o={o} client={clientOf(o)} href={courseHref(o)} onSavePay={saveDriverPay} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </Card>
 
-          <Card title="Navettes" sub={navettes.length ? `${navettes.length} navette${navettes.length > 1 ? "s" : ""} confiée${navettes.length > 1 ? "s" : ""}.` : "Aucune navette confiée."}>
-            {navettes.map((n) => (
-              <div key={n.id} className="flex flex-col gap-1 p-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-bold text-ink">{n.name}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${n.status === "active" ? "bg-green-50 text-green-700" : "bg-slate-100 text-slate-500"}`}>
-                    {n.status === "active" ? "Active" : "Inactive"}
-                  </span>
-                  {n.days_str && <span className="text-[12px] font-semibold text-muted">{n.days_str}</span>}
-                </div>
-                <div className="text-[12.5px] text-muted">{n.pickup_address} → {n.dropoff_address}</div>
+          <Card
+            title="Navettes confiées"
+            sub={navettes.length ? undefined : "Aucune navette confiée."}
+            aside={navettes.length ? <span className="rounded-full bg-paper px-2.5 py-1 text-[10.5px] font-semibold text-muted">{navettes.filter((n) => n.status === "active").length} active{navettes.filter((n) => n.status === "active").length > 1 ? "s" : ""}</span> : undefined}
+          >
+            {navettes.length > 0 && (
+              <div className="flex flex-col gap-2 p-4">
+                {navettes.map((n) => (
+                  <div key={n.id} className="flex items-start justify-between gap-3 rounded-lg bg-paper px-4 py-3">
+                    <div className="min-w-0">
+                      <div className="text-[12.5px] font-bold text-ink">{n.name} · {n.pickup_address} → {n.dropoff_address}</div>
+                      {n.days_str && <div className="mt-0.5 font-mono text-[10.5px] text-label">{n.days_str}</div>}
+                    </div>
+                    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${n.status === "active" ? "bg-green-50 text-green-700" : "bg-white text-muted"}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${n.status === "active" ? "bg-green-500" : "bg-label"}`} />
+                      {n.status === "active" ? "Active" : "Inactive"}
+                    </span>
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </Card>
         </div>
 
         {/* Colonne latérale */}
         <div className="flex flex-col gap-4">
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+          <div className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
             <div className="flex flex-col items-center gap-3 text-center">
               <DriverPhoto url={account?.avatarUrl ?? null} name={driver.name} size="lg" />
               <div className="min-w-0">
@@ -339,7 +364,7 @@ export default function AdminDriverDetailPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+          <div className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-[13px] font-bold text-ink">Paiement du chauffeur</h3>
               {driver.iban && (
@@ -354,7 +379,7 @@ export default function AdminDriverDetailPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+          <div className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between gap-2">
               <h3 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
                 <AlertTriangle size={14} className={openAnomalies ? "text-red-600" : "text-label"} /> Incidents signalés
@@ -378,7 +403,7 @@ export default function AdminDriverDetailPage() {
           </div>
 
           {driver.notes && (
-            <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+            <div className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
               <h3 className="text-[13px] font-bold text-ink">Notes</h3>
               <p className="mt-2 whitespace-pre-line text-[12.5px] text-muted">{driver.notes}</p>
             </div>
@@ -502,6 +527,40 @@ function CourseRow({ o, client, href, onSavePay }: { o: OrderRow; client: string
   );
 }
 
+function HistoryRow({ o, client, href, onSavePay }: { o: OrderRow; client: string; href: string; onSavePay: (id: string, value: number | null) => Promise<boolean> }) {
+  const [open, setOpen] = useState(false);
+  const price = priceOf(o);
+  const isDelivered = DELIVERED.includes(o.status);
+  const isCancelled = CANCELLED.includes(o.status);
+  const d = new Date(o.created_at);
+  const when = `${new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit" }).format(d)} · ${new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(d)}`;
+  return (
+    <>
+      <tr className="cursor-pointer border-t border-line hover:bg-paper/50" onClick={() => setOpen((v) => !v)}>
+        <td className="whitespace-nowrap px-5 py-3">
+          <div className="font-mono text-[11px] font-bold text-ink">#{o.tracking_code ?? o.id.slice(0, 8)}</div>
+          <div className="font-mono text-[10.5px] text-label">{when}</div>
+        </td>
+        <td className="px-2 py-3 text-[12px] font-medium text-ink">{o.pickup_address} <span className="text-label">→</span> {o.dropoff_address}</td>
+        <td className="whitespace-nowrap px-2 py-3">
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${isCancelled ? "bg-red-50 text-red-700" : isDelivered ? "bg-green-50 text-green-700" : "bg-sky-50 text-sky-700"}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${isCancelled ? "bg-red-500" : isDelivered ? "bg-green-500" : "bg-sky-500"}`} />
+            {ORDER_STATUS_LABEL[o.status] ?? o.status}
+          </span>
+        </td>
+        <td className="whitespace-nowrap px-5 py-3 text-right font-mono text-[12.5px] font-bold text-ink tabular-nums">{price > 0 ? eur(price) : "—"}</td>
+      </tr>
+      {open && (
+        <tr className="bg-paper/40">
+          <td colSpan={4} className="p-0" onClick={(e) => e.stopPropagation()}>
+            <CourseRow o={o} client={client} href={href} onSavePay={onSavePay} />
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
 function BreakdownLine({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 text-muted">
@@ -513,7 +572,7 @@ function BreakdownLine({ label, value }: { label: string; value: string }) {
 
 function Card({ title, sub, aside, children }: { title: string; sub?: string; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col rounded-2xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-5">
         <div>
           <h2 className="text-[15px] font-bold text-ink">{title}</h2>
@@ -535,17 +594,26 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-function StatCard({ icon: Icon, label, value, sub, accent = false }: { icon: React.ElementType; label: string; value: string; sub?: string; accent?: boolean }) {
+const TONES = {
+  gray: { box: "bg-paper text-muted" },
+  green: { box: "bg-green-100 text-green-600" },
+  orange: { box: "bg-orange-100 text-accent" },
+  blue: { box: "bg-sky-100 text-sky-600" },
+} as const;
+
+function StatCard({ icon: Icon, label, value, sub, tone, highlight = false }: { icon: React.ElementType; label: string; value: string; sub?: React.ReactNode; tone: keyof typeof TONES; highlight?: boolean }) {
   return (
-    <div className={`rounded-2xl border p-3.5 sm:p-5 ${accent ? "border-accent/30 bg-accent/[0.04]" : "border-line bg-white"}`}>
+    <div className={`rounded-xl border p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] ${highlight ? "border-orange-200 bg-orange-50/70" : "border-line bg-white"}`}>
       <div className="flex items-start justify-between gap-2">
-        <div className={`min-w-0 font-mono text-[10px] font-semibold uppercase leading-tight tracking-[0.03em] sm:text-[11px] ${accent ? "text-accent" : "text-label"}`}>{label}</div>
-        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-8 sm:w-8 ${accent ? "bg-accent/10 text-accent" : "bg-paper text-muted"}`}>
-          <Icon size={15} strokeWidth={2.25} />
+        <div className="min-w-0">
+          <div className="font-mono text-[10px] font-semibold uppercase leading-tight tracking-[0.04em] text-label">{label}</div>
+          <div className="mt-1 font-mono text-[22px] font-bold leading-none tracking-[-0.02em] text-ink tabular-nums sm:text-[26px]">{value}</div>
+        </div>
+        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${TONES[tone].box}`}>
+          <Icon size={16} strokeWidth={2.25} />
         </div>
       </div>
-      <div className={`mt-2 font-mono text-[20px] font-bold leading-none tracking-[-0.02em] tabular-nums sm:text-[26px] ${accent ? "text-accent" : "text-ink"}`}>{value}</div>
-      {sub && <div className="mt-2 text-[11px] font-medium leading-snug text-muted sm:text-[12px]">{sub}</div>}
+      {sub && <div className="mt-3 text-[11px] font-medium leading-snug text-muted">{sub}</div>}
     </div>
   );
 }
