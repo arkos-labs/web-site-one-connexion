@@ -236,7 +236,7 @@ function CoursesListInner() {
         drivers={Array.from(drivers.entries()).map(([id, name]) => ({ id, name }))}
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <StatCard icon={Clock} tone="amber" label="À accepter" value={String(aAccepterCount)} sub="En attente de validation" />
         <StatCard
           icon={CheckCircle2}
@@ -451,18 +451,18 @@ function StatCard({
 }) {
   const t = TONES[tone];
   return (
-    <div className="rounded-xl border border-line bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+    <div className="rounded-xl border border-line bg-white p-2.5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] sm:p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="font-mono text-[10px] leading-tight font-semibold tracking-[0.04em] text-label uppercase">{label}</div>
-          <div className="mt-1 font-mono text-[26px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums">{value}</div>
+          <div className="font-mono text-[9px] leading-tight font-semibold tracking-[0.04em] text-label uppercase sm:text-[10px]">{label}</div>
+          <div className="mt-1 font-mono text-[20px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums sm:text-[26px]">{value}</div>
         </div>
-        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${t.box}`}>
+        <div className={`hidden h-9 w-9 shrink-0 sm:flex items-center justify-center rounded-full ${t.box}`}>
           <Icon size={16} strokeWidth={2.25} />
         </div>
       </div>
       {sub && (
-        <div className="mt-3 flex items-start gap-1.5 text-[11px] leading-snug font-medium text-muted">
+        <div className="mt-2 flex items-start gap-1.5 text-[10px] leading-snug sm:mt-3 sm:text-[11px] font-medium text-muted">
           <span className={`mt-[4px] h-1.5 w-1.5 shrink-0 rounded-full ${t.dot}`} />
           <span className="min-w-0">{sub}</span>
         </div>

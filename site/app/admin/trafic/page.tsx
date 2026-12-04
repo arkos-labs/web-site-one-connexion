@@ -73,7 +73,7 @@ export default function AdminTraficPage() {
         </div>
       }
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         <Card label="Pages consultées" value={totalVisits.toLocaleString("fr-FR")} />
         <Card label="Temps moyen par page" value={formatDuration(avgSeconds)} />
         <Card label="Temps total passé" value={formatDuration(totalSeconds)} />
@@ -116,9 +116,9 @@ export default function AdminTraficPage() {
 
 function Card({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-3.5 sm:p-5">
-      <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.03em] text-label sm:text-[11px]">{label}</div>
-      <div className="mt-2 font-mono text-[22px] font-bold leading-none tracking-[-0.02em] text-ink tabular-nums sm:text-[28px]">{value}</div>
+    <div className="rounded-2xl border border-line bg-white p-2.5 sm:p-5">
+      <div className="font-mono text-[9px] font-semibold uppercase leading-tight tracking-[0.03em] text-label sm:text-[11px]">{label}</div>
+      <div className="mt-2 font-mono text-[16px] font-bold leading-none tracking-[-0.02em] text-ink tabular-nums sm:text-[28px]">{value}</div>
     </div>
   );
 }
