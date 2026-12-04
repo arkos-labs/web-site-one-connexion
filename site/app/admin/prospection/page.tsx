@@ -114,6 +114,8 @@ export default function AdminProspectionPage() {
     return c;
   }, [rows]);
 
+  const latestBatch = rows.reduce<string | null>((max, r) => (r.batch_week && (!max || r.batch_week > max) ? r.batch_week : max), null);
+
   const visible = rows.filter(
     (r) =>
       (status === "all" || r.status === status) &&
@@ -123,8 +125,15 @@ export default function AdminProspectionPage() {
 
   return (
     <AdminPage
-      eyebrow="Prospection"
+      eyebrow="Prospection · Développement commercial"
       title="Entreprises à démarcher"
+      actions={
+        latestBatch ? (
+          <span className="flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2 text-[12.5px] font-semibold text-white">
+            Liste du {dateFr(latestBatch)}
+          </span>
+        ) : undefined
+      }
       subtitle="Chaque lundi, 10 nouvelles entreprises par secteur. Une entreprise n'apparaît qu'une fois : ici, on voit qui a été démarché."
     >
       {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
@@ -135,15 +144,16 @@ export default function AdminProspectionPage() {
             key={s.key}
             type="button"
             onClick={() => setStatus(s.key)}
-            className={`rounded-full px-3 py-1.5 text-sm font-semibold ${status === s.key ? "bg-ink text-white" : "bg-white text-ink border border-line"}`}
+            className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${status === s.key ? "bg-accent-dark text-white" : "border border-line bg-white text-muted hover:text-ink"}`}
           >
-            {s.label} <span className="opacity-60">({counts[s.key] ?? 0})</span>
+            {s.label}
+            <span className={`rounded-full px-1.5 py-0.5 text-[10.5px] ${status === s.key ? "bg-white/20" : "bg-paper"}`}>{counts[s.key] ?? 0}</span>
           </button>
         ))}
       </div>
 
       <div className="mb-6 flex flex-wrap gap-3">
-        <select value={sector} onChange={(e) => setSector(e.target.value)} className="rounded-lg border border-line bg-white px-3 py-2 text-sm">
+        <select value={sector} onChange={(e) => setSector(e.target.value)} className="rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink">
           <option value="all">Tous les secteurs</option>
           {SECTORS.map((s) => (
             <option key={s.key} value={s.key}>{s.label}</option>
@@ -153,7 +163,7 @@ export default function AdminProspectionPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Rechercher une entreprise ou une ville"
-          className="min-w-[220px] flex-1 rounded-lg border border-line bg-white px-3 py-2 text-sm"
+          className="min-w-[220px] flex-1 rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
         />
       </div>
 
@@ -164,30 +174,32 @@ export default function AdminProspectionPage() {
       ) : (
         <div className="space-y-3">
           {visible.map((p) => (
-            <div key={p.id} className="rounded-xl border border-line bg-white p-4">
+            <div key={p.id} className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="font-bold text-ink">{p.name}</div>
-                  <div className="text-sm text-muted">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[13.5px] font-bold uppercase text-ink">{p.name}</span>
+    <span className={`rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${
+      p.mail_status === "envoye" ? "bg-green-50 text-green-700"
+      : p.mail_status === "brouillon" ? "bg-amber-50 text-amber-800"
+      : "bg-paper text-muted"}`}>
+      {p.mail_status === "envoye" ? `Envoyé le ${dateFr(p.sent_at)}`
+        : p.mail_status === "brouillon" ? `Programmé le ${dateTimeFr(p.send_at)}`
+        : p.mail_status === "pas_d_email" ? "Sans adresse : à traiter à la main"
+        : "Non préparé"}
+    </span>
+                  </div>
+                  <div className="mt-1 font-mono text-[11px] text-label uppercase">
                     {p.postcode} {p.city} · {sectorLabel(p.sector)} · SIRET {p.siret}
                   </div>
-                  {p.need && <p className="mt-2 text-sm text-ink">{p.need}</p>}
+                  {p.need && <p className="mt-2 text-[13px] font-medium text-ink">{p.need}</p>}
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                     {p.website && (
                       <a href={p.website} target="_blank" rel="noreferrer" className="font-semibold text-accent-dark underline">
                         Site
                       </a>
                     )}
-                    <span className="text-muted">{p.email ?? "Adresse générique non trouvée"}</span>
-                    <span className={`rounded-full px-2 py-0.5 font-bold ${
-                      p.mail_status === "envoye" ? "bg-green-100 text-green-800"
-                      : p.mail_status === "brouillon" ? "bg-amber-100 text-amber-800"
-                      : "bg-gray-100 text-gray-600"}`}>
-                      {p.mail_status === "envoye" ? `Envoyé le ${dateFr(p.sent_at)}`
-                        : p.mail_status === "brouillon" ? `Programmé le ${dateTimeFr(p.send_at)}`
-                        : p.mail_status === "pas_d_email" ? "Sans adresse : à traiter à la main"
-                        : "Non préparé"}
-                    </span>
+                    {p.email ? <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[10.5px] font-semibold text-accent-dark">{p.email}</span> : <span className="text-muted">Adresse générique non trouvée</span>}
                   </div>
                   {p.mail_status === "brouillon" && p.mail_body && (
                     <details className="mt-2 text-sm">
@@ -201,23 +213,23 @@ export default function AdminProspectionPage() {
                     {p.contacted_at && <> · Démarché le {dateFr(p.contacted_at)}</>}
                   </div>
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex w-full flex-col gap-2 sm:w-[190px]">
                   <button
                     type="button"
                     onClick={() => setOpenMail(openMail === p.id ? null : p.id)}
-                    className="rounded-lg border border-ink px-3 py-2 text-sm font-bold text-ink hover:bg-ink hover:text-white"
+                    className="rounded-lg border border-line bg-white px-3 py-2 text-[12px] font-semibold text-ink hover:bg-paper"
                   >
                     {openMail === p.id ? "Fermer" : "Envoyer un e-mail"}
                   </button>
                   {p.status === "a_contacter" && (
-                    <button type="button" onClick={() => markContacted(p)} className="rounded-lg bg-accent px-3 py-2 text-sm font-bold text-white">
+                    <button type="button" onClick={() => markContacted(p)} className="rounded-lg bg-accent-dark px-3 py-2 text-[12px] font-semibold text-white hover:bg-accent hover:text-white">
                       Marquer démarché
                     </button>
                   )}
                   <select
                     value={p.status}
                     onChange={(e) => update(p.id, { status: e.target.value as Status })}
-                    className="rounded-lg border border-line bg-white px-3 py-2 text-sm"
+                    className="rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
                     aria-label="Statut"
                   >
                     {STATUSES.filter((s) => s.key !== "all").map((s) => (
@@ -243,7 +255,7 @@ export default function AdminProspectionPage() {
                 }}
                 placeholder="Notes (qui, quand, ce qui a été dit)"
                 rows={2}
-                className="mt-3 w-full rounded-lg border border-line px-3 py-2 text-sm"
+                className="mt-3 w-full rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink placeholder:text-label"
               />
             </div>
           ))}
@@ -310,48 +322,48 @@ Nous pouvons aussi mettre en place une navette à heure fixe, avec un compte ent
   }
 
   return (
-    <div className="mt-3 space-y-2 rounded-lg bg-paper p-3">
+    <div className="mt-4 space-y-2 rounded-lg border border-line bg-paper p-4">
       <input
         value={to}
         onChange={(e) => setTo(e.target.value)}
         placeholder="Adresse e-mail de l'entreprise (ex. contact@...)"
-        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
+        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
       />
       <input
         value={contact}
         onChange={(e) => setContact(e.target.value)}
         placeholder="Civilité et nom du contact (facultatif, ex. Madame Duval)"
-        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
+        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
       />
       <input
         value={subject}
         onChange={(e) => setSubject(e.target.value)}
-        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
+        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
       />
       <textarea
         value={body}
         onChange={(e) => setBody(e.target.value)}
         rows={8}
-        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
+        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
       />
       <p className="text-xs text-muted">
         Le bouton « Commander une course », la signature et la mention de désinscription sont ajoutés automatiquement.
       </p>
       {error && <p className="text-sm text-red-700">{error}</p>}
       <div className="flex flex-wrap items-center gap-2">
-        <label className="text-sm font-semibold text-ink" htmlFor={`send-at-${prospect.id}`}>Envoyer le</label>
+        <label className="text-[12px] font-semibold text-ink" htmlFor={`send-at-${prospect.id}`}>Envoyer le</label>
         <input
           id={`send-at-${prospect.id}`}
           type="datetime-local"
           value={sendAt}
           onChange={(e) => setSendAt(e.target.value)}
-          className="rounded-lg border border-line bg-white px-3 py-2 text-sm"
+          className="rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
         />
         <button
           type="button"
           onClick={schedule}
           disabled={!to.trim() || !subject.trim() || !body.trim() || !sendAt}
-          className="rounded-lg border border-ink px-4 py-2 text-sm font-bold text-ink disabled:opacity-40"
+          className="rounded-lg border border-line bg-white px-4 py-2 text-[12px] font-semibold text-ink hover:bg-paper disabled:opacity-40"
         >
           Programmer l&apos;envoi
         </button>
@@ -359,7 +371,7 @@ Nous pouvons aussi mettre en place une navette à heure fixe, avec un compte ent
           type="button"
           onClick={send}
           disabled={sending || !to.trim() || !subject.trim() || !body.trim()}
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
+          className="rounded-lg bg-accent-dark px-4 py-2 text-[12px] font-semibold text-white hover:bg-accent hover:text-white disabled:opacity-40"
         >
           {sending ? "Envoi…" : "Envoyer maintenant"}
         </button>
