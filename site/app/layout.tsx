@@ -14,6 +14,7 @@ import MobileActionBar from "@/components/MobileActionBar";
 import ChatWidget from "@/components/ChatWidget";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import Contentsquare from "./contentsquare";
+import MicrosoftClarity from "@/components/MicrosoftClarity";
 import { SITE_URL } from "@/lib/site-content";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -99,6 +100,7 @@ export default function RootLayout({
         <ChatWidget />
         <GoogleAnalytics />
         <Contentsquare />
+        <MicrosoftClarity />
         <CookieConsent />
         <Analytics />
         <SpeedInsights />
