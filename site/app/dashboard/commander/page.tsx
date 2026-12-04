@@ -55,10 +55,10 @@ const eur = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2,
 /* ── Styles partagés ──────────────────────────────────────────────────── */
 
 const INPUT =
-  "h-11 w-full rounded-[4px] border border-line bg-paper-card px-3.5 text-sm font-medium text-ink placeholder:text-label transition-colors hover:border-[#c9c5bd] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15";
+  "h-11 w-full rounded-lg border border-line bg-paper-card px-3.5 text-sm font-medium text-ink placeholder:text-label transition-colors hover:border-[#c9c5bd] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15";
 const INPUT_SM = INPUT.replace("h-11", "h-10");
 const ADDRESS_WRAP =
-  "[&_input]:h-11 [&_input]:rounded-[4px] [&_input]:bg-paper-card [&_input]:py-0 [&_input]:pl-10 [&_input]:pr-3.5 [&_input]:font-medium [&_input]:transition-colors [&_input]:hover:border-[#c9c5bd] [&_input]:focus:ring-2 [&_input]:focus:ring-accent/15";
+  "[&_input]:h-11 [&_input]:rounded-lg [&_input]:bg-paper-card [&_input]:py-0 [&_input]:pl-10 [&_input]:pr-3.5 [&_input]:font-medium [&_input]:transition-colors [&_input]:hover:border-[#c9c5bd] [&_input]:focus:ring-2 [&_input]:focus:ring-accent/15";
 const LABEL = "label-mono text-xs font-medium text-muted";
 
 type Favorite = { id: string; label: string; address: string };
@@ -90,99 +90,95 @@ function RoutePoint({
   onRemove?: () => void;
 }) {
   const [favOpen, setFavOpen] = useState(false);
-  const node =
-    kind === "start"
-      ? "border-ink bg-paper-card"
-      : kind === "end"
-      ? "border-accent bg-accent"
-      : "border-label bg-paper-card";
+  const node = kind === "start" ? "border-ink bg-white" : kind === "end" ? "border-accent bg-accent" : "border-label bg-white";
+
+  const verified = address.trim().length > 6 && isServedAddress(address);
+  const quick = (favorites ?? []).slice(0, 2);
 
   return (
-    <div className="relative">
-      <span
-        aria-hidden
-        className={`absolute -left-9 top-0 flex h-6 w-6 items-center justify-center rounded-full border-2 ${node}`}
-      >
-        {kind === "start" && <span className="h-2 w-2 rounded-full bg-ink" />}
-        {kind === "end" && <span className="h-2 w-2 rounded-full bg-paper-card" />}
-        {kind === "stop" && <span className="h-1.5 w-1.5 rounded-full bg-label" />}
-      </span>
-
-      <div className="relative mb-2 flex h-6 items-center justify-between">
-        <span className={LABEL}>
+    <div className="rounded-xl border border-line bg-paper p-4">
+      <div className="relative mb-3 flex min-h-6 flex-wrap items-center justify-between gap-2">
+        <span className="flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.04em] text-ink uppercase">
+          <span className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${node}`}>
+            {kind === "start" && <span className="h-1.5 w-1.5 rounded-full bg-ink" />}
+            {kind === "end" && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+            {kind === "stop" && <span className="h-1 w-1 rounded-full bg-label" />}
+          </span>
           {label} <span className="text-accent">*</span>
         </span>
 
-        {favorites && (
-          <>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {quick.map((fav) => (
+            <button
+              key={fav.id}
+              type="button"
+              onClick={() => onAddress(fav.address)}
+              className="max-w-[120px] truncate rounded-md border border-line bg-white px-2 py-1 text-[10.5px] font-semibold text-ink transition-colors hover:border-accent"
+              title={fav.address}
+            >
+              {fav.label}
+            </button>
+          ))}
+          {favorites && (
             <button
               type="button"
               onClick={() => setFavOpen((o) => !o)}
               aria-expanded={favOpen}
-              className="flex items-center gap-1.5 rounded-[4px] px-2 py-1 text-xs font-bold text-accent-dark transition-colors hover:bg-accent/10"
+              className="flex items-center gap-1 rounded-md px-1.5 py-1 text-[10.5px] font-bold text-accent-dark transition-colors hover:bg-accent/10"
             >
-              <Star size={13} strokeWidth={2.5} />
+              <Star size={12} strokeWidth={2.5} />
               Mes favoris
             </button>
-            {favOpen && (
-              <>
-                <button
-                  type="button"
-                  aria-label="Fermer les favoris"
-                  onClick={() => setFavOpen(false)}
-                  className="fixed inset-0 z-40 cursor-default"
-                />
-                <div className="absolute right-0 top-8 z-50 w-72 overflow-hidden rounded-[4px] border border-line bg-paper-card shadow-xl">
-                  {favorites.length === 0 ? (
-                    <div className="px-4 py-3 text-xs text-muted">
-                      Aucune adresse favorite.{" "}
-                      <Link href="/dashboard/adresses" className="font-bold text-accent-dark hover:underline">
-                        En ajouter
-                      </Link>
-                    </div>
-                  ) : (
-                    favorites.map((fav, i) => (
-                      <button
-                        key={fav.id}
-                        type="button"
-                        onClick={() => {
-                          onAddress(fav.address);
-                          setFavOpen(false);
-                        }}
-                        className={`w-full px-4 py-2.5 text-left transition-colors hover:bg-paper ${
-                          i < favorites.length - 1 ? "border-b border-line" : ""
-                        }`}
-                      >
-                        <div className="text-sm font-bold text-ink">{fav.label}</div>
-                        <div className="truncate text-xs text-muted">{fav.address}</div>
-                      </button>
-                    ))
-                  )}
-                </div>
-              </>
-            )}
-          </>
-        )}
+          )}
+          {onRemove && (
+            <button
+              type="button"
+              onClick={onRemove}
+              className="flex items-center gap-1 rounded-md px-1.5 py-1 text-[10.5px] font-bold text-red-600 transition-colors hover:bg-red-50"
+            >
+              <X size={12} strokeWidth={2.5} />
+              Supprimer
+            </button>
+          )}
+        </div>
 
-        {onRemove && (
-          <button
-            type="button"
-            onClick={onRemove}
-            className="flex items-center gap-1 rounded-[4px] px-2 py-1 text-xs font-bold text-red-600 transition-colors hover:bg-red-50"
-          >
-            <X size={13} strokeWidth={2.5} />
-            Supprimer
-          </button>
+        {favorites && favOpen && (
+          <>
+            <button type="button" aria-label="Fermer les favoris" onClick={() => setFavOpen(false)} className="fixed inset-0 z-40 cursor-default" />
+            <div className="absolute right-0 top-8 z-50 w-72 overflow-hidden rounded-lg border border-line bg-paper-card shadow-xl">
+              {favorites.length === 0 ? (
+                <div className="px-4 py-3 text-xs text-muted">
+                  Aucune adresse favorite.{" "}
+                  <Link href="/dashboard/adresses" className="font-bold text-accent-dark hover:underline">En ajouter</Link>
+                </div>
+              ) : (
+                favorites.map((fav, i) => (
+                  <button
+                    key={fav.id}
+                    type="button"
+                    onClick={() => { onAddress(fav.address); setFavOpen(false); }}
+                    className={`w-full px-4 py-2.5 text-left transition-colors hover:bg-paper ${i < favorites.length - 1 ? "border-b border-line" : ""}`}
+                  >
+                    <div className="text-sm font-bold text-ink">{fav.label}</div>
+                    <div className="truncate text-xs text-muted">{fav.address}</div>
+                  </button>
+                ))
+              )}
+            </div>
+          </>
         )}
       </div>
 
       <div className="relative mb-2">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center pl-3.5 text-label">
-          {kind === "start" ? <Search size={16} /> : <MapPin size={16} />}
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center pl-3.5 text-accent">
+          {kind === "start" ? <Search size={15} /> : <MapPin size={15} />}
         </div>
         <div className={ADDRESS_WRAP}>
           <AddressAutocomplete value={address} onChange={onAddress} required />
         </div>
+        {verified && (
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-green-50 px-2 py-0.5 text-[10px] font-bold text-green-700">Vérifié</span>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -283,6 +279,28 @@ export default function CommanderPage() {
       .catch(() => {});
     return () => { live = false; };
   }, [pickupAddress, dropoffAddress, deliveriesKey, delai, outOfZone]);
+
+  // Prix de chaque délai, affichés sur les cartes de l'étape 3.
+  const [delaiPrices, setDelaiPrices] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (!pickupAddress || !dropoffAddress || outOfZone) { setDelaiPrices({}); return; }
+    let live = true;
+    Promise.all(
+      DELAIS.map((d) =>
+        fetch("/api/pricing/quote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pickupAddress, deliveries: deliveriesKey.split("|"), service: d.id }),
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((r) => [d.id, r?.total] as const)
+          .catch(() => [d.id, undefined] as const),
+      ),
+    ).then((entries) => {
+      if (live) setDelaiPrices(Object.fromEntries(entries.filter(([, v]) => typeof v === "number")) as Record<string, number>);
+    });
+    return () => { live = false; };
+  }, [pickupAddress, dropoffAddress, deliveriesKey, outOfZone]);
 
   // Super 1 h : au plus 2 adresses de livraison.
   useEffect(() => {
@@ -423,14 +441,14 @@ export default function CommanderPage() {
   const done = step === 5;
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-[4px] border border-ink bg-paper-card shadow-[0_12px_40px_-12px_rgba(14,15,16,0.25)] [@media(min-height:760px)_and_(min-width:1024px)]:h-[calc(100dvh-160px)]">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-ink bg-paper-card shadow-[0_12px_40px_-12px_rgba(14,15,16,0.25)] [@media(min-height:760px)_and_(min-width:1024px)]:h-[calc(100dvh-160px)]">
       {/* ── Barre supérieure : titre + progression ───────────────────── */}
       <header className="relative flex flex-col gap-4 bg-ink px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-accent" />
         <div className="min-w-0">
           <div className="label-mono flex items-center gap-2 text-xs font-medium text-accent">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            Nouvelle course
+            Nouvelle course · Compte {isPro ? "Pro" : "Particulier"}
           </div>
           <h1 className="mt-1 text-[22px] font-extrabold leading-tight tracking-tight text-white sm:text-2xl">
             Commander une course express
@@ -448,9 +466,9 @@ export default function CommanderPage() {
                 <span
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors ${
                     complete
-                      ? "bg-paper-card text-ink"
+                      ? "bg-green-500 text-white"
                       : active
-                      ? "bg-accent text-white"
+                      ? "bg-accent-dark text-white"
                       : "border border-white/25 text-white/50"
                   }`}
                 >
@@ -498,22 +516,36 @@ export default function CommanderPage() {
             Le dispatching a bien pris en compte votre course. Un coursier arrivera sur place sous peu.
           </p>
           {trackingCode && (
-            <div className="mb-8 rounded-[4px] border border-line bg-paper px-8 py-4">
+            <div className="mb-8 rounded-lg border border-line bg-paper px-8 py-4">
               <p className="label-mono mb-1 text-xs font-medium text-muted">Code de suivi</p>
               <p className="font-mono text-2xl font-bold tracking-[0.2em] text-ink">{trackingCode}</p>
             </div>
           )}
+          <div className="mb-8 grid w-full max-w-xl grid-cols-1 gap-3 rounded-lg border border-line bg-paper p-4 text-left sm:grid-cols-3">
+            <div>
+              <div className="font-mono text-[10px] font-semibold tracking-[0.04em] text-label uppercase">Trajet</div>
+              <div className="mt-1 text-[12px] font-bold text-ink">{pickupAddress.split(",").slice(-1)[0].trim() || pickupAddress} → {dropoffAddress.split(",").slice(-1)[0].trim() || dropoffAddress}</div>
+            </div>
+            <div>
+              <div className="font-mono text-[10px] font-semibold tracking-[0.04em] text-label uppercase">Délai &amp; format</div>
+              <div className="mt-1 text-[12px] font-bold text-ink">{currentDelai.name} · {currentFormat.name.split(" ")[0]}</div>
+            </div>
+            <div>
+              <div className="font-mono text-[10px] font-semibold tracking-[0.04em] text-label uppercase">{isPro ? "Facturation pro 30j" : "Paiement"}</div>
+              <div className="mt-1 text-[12px] font-bold text-ink">{estimatedPrice !== null ? `${formatEur(estimatedPrice)} € TTC` : "—"}</div>
+            </div>
+          </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href="/dashboard/suivi"
-              className="flex h-12 items-center justify-center gap-2 rounded-[4px] border border-line px-7 text-sm font-bold text-ink transition-colors hover:bg-paper hover:text-ink"
+              className="flex h-12 items-center justify-center gap-2 rounded-lg border border-line px-7 text-sm font-bold text-ink transition-colors hover:bg-paper hover:text-ink"
             >
               Suivre la course
             </Link>
             <button
               type="button"
               onClick={resetAll}
-              className="flex h-12 items-center justify-center gap-2 rounded-[4px] bg-accent px-7 text-sm font-bold text-white shadow-sm transition-colors hover:bg-accent-dark"
+              className="flex h-12 items-center justify-center gap-2 rounded-lg bg-accent-dark px-7 text-sm font-bold text-white shadow-sm transition-colors hover:bg-accent hover:text-white"
             >
               Nouvelle commande
             </button>
@@ -532,13 +564,15 @@ export default function CommanderPage() {
               {/* ÉTAPE 1 — TRAJET */}
               {step === 1 && (
                 <div className="flex flex-col gap-5">
-                  <div>
-                    <h2 className="text-lg font-extrabold tracking-tight text-ink">Où récupérer et livrer ?</h2>
-                    <p className="mt-0.5 text-[13px] text-muted">Paris intra-muros et toute l'Île-de-France.</p>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h2 className="text-lg font-extrabold tracking-tight text-ink">Où récupérer et livrer ?</h2>
+                      <p className="mt-0.5 text-[13px] text-muted">Paris intra-muros et toute l'Île-de-France.</p>
+                    </div>
+                    <span className="flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-[11px] font-semibold text-accent-dark"><Zap size={12} /> Course dédiée directe</span>
                   </div>
 
-                  <div className="relative flex flex-col gap-4 pl-9">
-                    <span aria-hidden className="absolute bottom-6 left-[11px] top-6 border-l-2 border-dashed border-line" />
+                  <div className="relative flex flex-col gap-3">
 
                     <RoutePoint
                       kind="start"
@@ -570,7 +604,7 @@ export default function CommanderPage() {
                     <button
                       type="button"
                       onClick={addStop}
-                      className="flex h-9 items-center justify-center gap-1.5 rounded-[4px] border border-dashed border-[#c9c5bd] text-xs font-bold text-muted transition-colors hover:border-accent hover:bg-accent/5 hover:text-accent-dark"
+                      className="flex h-10 items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#c9c5bd] bg-white text-xs font-semibold text-muted transition-colors hover:border-accent hover:bg-accent/5 hover:text-accent-dark"
                     >
                       <Plus size={14} strokeWidth={2.5} />
                       Ajouter une adresse de livraison
@@ -610,8 +644,8 @@ export default function CommanderPage() {
                           role="radio"
                           aria-checked={selected}
                           onClick={() => { setNature(id); setNatureError(false); }}
-                          className={`flex items-center gap-2 rounded-[4px] border-2 px-3 py-3 text-left text-sm font-bold transition-all ${
-                            selected ? "border-accent bg-accent/[0.03] text-ink" : "border-line bg-paper-card text-muted hover:border-[#c9c5bd]"
+                          className={`flex flex-col items-center gap-1.5 rounded-lg border-2 px-3 py-3 text-center text-[13px] font-bold transition-all ${
+                            selected ? "border-accent bg-orange-50 text-ink" : "border-line bg-paper-card text-muted hover:border-[#c9c5bd]"
                           }`}
                         >
                           <Icon size={18} className={`shrink-0 ${selected ? "text-accent" : "text-label"}`} />
@@ -629,7 +663,7 @@ export default function CommanderPage() {
                       autoFocus
                       placeholder="Précisez ce que vous envoyez (ex. : clés, maquette, pièce détachée…)"
                       aria-label="Précisez ce que vous envoyez"
-                      className="mt-2 w-full rounded-[4px] border border-line bg-paper px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30"
+                      className="mt-2 w-full rounded-lg border border-line bg-paper px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30"
                     />
                   )}
                   {natureError && (
@@ -648,7 +682,7 @@ export default function CommanderPage() {
                       return (
                         <label
                           key={f.id}
-                          className={`relative flex cursor-pointer flex-col rounded-[4px] border-2 p-5 transition-all focus-within:ring-2 focus-within:ring-accent/30 ${
+                          className={`relative flex cursor-pointer flex-col rounded-lg border-2 p-5 transition-all focus-within:ring-2 focus-within:ring-accent/30 ${
                             selected ? "border-accent bg-accent/[0.03]" : "border-line bg-paper-card hover:border-[#c9c5bd]"
                           }`}
                         >
@@ -668,7 +702,7 @@ export default function CommanderPage() {
                             <Check size={11} strokeWidth={3.5} />
                           </span>
                           <span
-                            className={`mb-5 flex h-12 w-12 items-center justify-center rounded-[4px] transition-colors ${
+                            className={`mb-5 flex h-12 w-12 items-center justify-center rounded-lg transition-colors ${
                               selected ? "bg-accent text-white" : "bg-paper text-muted"
                             }`}
                           >
@@ -705,7 +739,7 @@ export default function CommanderPage() {
                       return (
                         <label
                           key={d.id}
-                          className={`flex items-center gap-2.5 rounded-[4px] border-2 px-3 py-3 transition-all focus-within:ring-2 focus-within:ring-accent/30 ${
+                          className={`flex items-center gap-2.5 rounded-lg border-2 px-3 py-3 transition-all focus-within:ring-2 focus-within:ring-accent/30 ${
                             disabled ? "cursor-not-allowed border-line bg-paper opacity-60"
                               : selected ? "cursor-pointer border-accent bg-accent/[0.03]" : "cursor-pointer border-line bg-paper-card hover:border-[#c9c5bd]"
                           }`}
@@ -720,7 +754,7 @@ export default function CommanderPage() {
                             className="sr-only"
                           />
                           <span
-                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] transition-colors ${
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
                               selected ? "bg-accent text-white" : "bg-paper text-muted"
                             }`}
                           >
@@ -729,6 +763,9 @@ export default function CommanderPage() {
                           <span className="flex min-w-0 flex-col">
                             <span className="text-[13px] font-extrabold leading-tight text-ink">{d.name}</span>
                             <span className={`text-xs font-medium ${selected ? "text-accent-dark" : "text-muted"}`}>{disabled ? `${MAX_FLASH_DELIVERIES} adresses max.` : d.hint}</span>
+                            {!disabled && delaiPrices[d.id] != null && (
+                              <span className="mt-1 font-mono text-[12px] font-bold text-ink">{isPro ? `${formatEur(htOf(delaiPrices[d.id]))} € HT` : `${formatEur(delaiPrices[d.id])} € TTC`}</span>
+                            )}
                           </span>
                         </label>
                       );
@@ -745,7 +782,7 @@ export default function CommanderPage() {
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="Digicode, remise à l'accueil, étage…"
                         rows={3}
-                        className="w-full flex-1 resize-none rounded-[4px] border border-line bg-paper-card px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-label transition-colors hover:border-[#c9c5bd] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
+                        className="w-full flex-1 resize-none rounded-lg border border-line bg-paper-card px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-label transition-colors hover:border-[#c9c5bd] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
                       />
                     </div>
                     <div className="flex flex-col gap-2.5">
@@ -851,7 +888,7 @@ export default function CommanderPage() {
                     type="button"
                     onClick={() => setStep(step - 1)}
                     aria-label="Retour"
-                    className="flex h-11 items-center gap-1.5 rounded-[4px] border border-line bg-paper-card px-3.5 text-sm font-bold text-ink transition-colors hover:bg-paper sm:px-4"
+                    className="flex h-11 items-center gap-1.5 rounded-lg border border-line bg-paper-card px-3.5 text-sm font-bold text-ink transition-colors hover:bg-paper sm:px-4"
                   >
                     <ChevronLeft size={16} strokeWidth={2.5} />
                     <span className="hidden sm:inline">Retour</span>
@@ -878,16 +915,16 @@ export default function CommanderPage() {
                   <button
                     type="submit"
                     disabled={outOfZone}
-                    className="group flex h-11 items-center gap-2 rounded-[4px] bg-ink px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#25272a] disabled:opacity-50"
+                    className="group flex h-11 items-center gap-2 rounded-lg bg-accent-dark px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-accent hover:text-white disabled:opacity-50"
                   >
-                    Continuer
+                    {step === 1 ? "Continuer vers le format" : step === 2 ? "Continuer vers le délai" : "Vérifier la commande"}
                     <ArrowRight size={16} strokeWidth={2.5} className="transition-transform group-hover:translate-x-0.5" />
                   </button>
                 ) : (
                   <button
                     type="submit"
                     disabled={submitting || outOfZone}
-                    className="flex h-11 items-center gap-2 whitespace-nowrap rounded-[4px] bg-accent px-5 text-sm sm:px-6 font-bold text-white shadow-sm transition-colors hover:bg-accent-dark disabled:opacity-60"
+                    className="flex h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-accent-dark px-5 text-sm sm:px-6 font-bold text-white shadow-sm transition-colors hover:bg-accent hover:text-white disabled:opacity-60"
                   >
                     {submitting ? (
                       <>
@@ -912,7 +949,7 @@ export default function CommanderPage() {
           {/* ── Récapitulatif live ─────────────────────────────────── */}
           <aside data-lenis-prevent className="hidden min-h-0 flex-col overflow-y-auto bg-ink text-white lg:flex">
             <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-white/10 bg-ink px-6 py-4">
-              <span className="label-mono text-xs font-medium text-white/60">Récapitulatif</span>
+              <span className="label-mono text-[11px] font-medium text-white/60">Récapitulatif en direct</span>
               <span className="flex items-center gap-1.5 text-xs font-semibold text-white/70">
                 <span className="h-1.5 w-1.5 rounded-full bg-green-400 shadow-[0_0_6px_rgba(74,222,128,0.6)]" />
                 Dispatch en ligne
@@ -948,15 +985,19 @@ export default function CommanderPage() {
               <span className="label-mono text-xs font-medium text-white/60">Tarif estimé</span>
               <div className="mt-2">
                 {estimatedPrice !== null ? (
-                  <>
-                    <div className="text-xs font-semibold text-white/60 mb-1">{formatEur(htOf(estimatedPrice))} € HT</div>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-[34px] font-extrabold leading-none tracking-tight">{formatEur(estimatedPrice)} €</span>
-                      <span className="text-sm font-semibold text-white/60">TTC</span>
+                  isPro ? (
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-[30px] font-extrabold leading-none tracking-tight">{formatEur(htOf(estimatedPrice))} € <span className="text-base">HT</span></span>
+                      <span className="font-mono text-[11px] font-semibold text-white/50">{formatEur(estimatedPrice)} € TTC</span>
                     </div>
-                  </>
+                  ) : (
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-[30px] font-extrabold leading-none tracking-tight">{formatEur(estimatedPrice)} € <span className="text-base">TTC</span></span>
+                      <span className="font-mono text-[11px] font-semibold text-white/50">{formatEur(htOf(estimatedPrice))} € HT</span>
+                    </div>
+                  )
                 ) : (
-                  <span className="text-[34px] font-extrabold leading-none tracking-tight">-- €</span>
+                  <span className="text-[30px] font-extrabold leading-none tracking-tight">-- €</span>
                 )}
               </div>
               {quote && quote.extras.length > 0 && (
@@ -974,7 +1015,7 @@ export default function CommanderPage() {
                   <li className="pt-1 text-[11px] text-white/50">Adresse en plus : 3 € par km depuis la précédente (1,50 € en grande couronne), selon le délai.</li>
                 </ul>
               )}
-              <div className="mt-3 rounded-[4px] bg-white/5 border border-white/10 p-3 text-xs text-white/80">
+              <div className="mt-3 rounded-lg bg-white/5 border border-white/10 p-3 text-xs text-white/80">
                 {isPro ? (
                   <>
                     <p className="font-bold text-white mb-1 flex items-center gap-1.5"><CalendarClock size={14} className="text-accent" /> Facture à 30 jours</p>
@@ -1020,13 +1061,13 @@ function ReviewCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`rounded-[4px] border border-line bg-paper-card p-4 ${wide ? "md:col-span-2" : ""}`}>
+    <div className={`rounded-lg border border-line bg-paper-card p-4 ${wide ? "md:col-span-2" : ""}`}>
       <div className="mb-2 flex items-center justify-between">
         <span className="label-mono text-xs font-medium text-muted">{title}</span>
         <button
           type="button"
           onClick={onEdit}
-          className="rounded-[4px] px-1.5 py-0.5 text-xs font-bold text-accent-dark transition-colors hover:bg-accent/10"
+          className="rounded-lg px-1.5 py-0.5 text-xs font-bold text-accent-dark transition-colors hover:bg-accent/10"
         >
           Modifier
         </button>
