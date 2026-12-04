@@ -91,7 +91,13 @@ function toCsvValue(v: string | number | null) {
 // Tous les montants stockés sont TTC (TVA 20 % « dont »). HT = TTC / 1,20,
 // arrondi à 2 décimales, comme sur la facture PDF (lib/generate-invoice-pdf.ts).
 const TVA_RATE = 0.2;
+const eur = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
 const htOf = (ttc: number) => Math.round((ttc / (1 + TVA_RATE)) * 100) / 100;
+
+const STATUS_FR: Record<string, string> = {
+  en_attente: "À accepter", assigned: "Assignée", driver_accepted: "Acceptée", confirmee: "Confirmée",
+  en_cours: "En cours", in_progress: "En cours", picked_up: "Enlevée", active: "Active",
+};
 
 const VALID_PERIODS: Period[] = ["jour", "semaine", "mois", "annee"];
 
@@ -236,6 +242,9 @@ function AdminChiffreAffairesPageInner() {
     return months;
   }, [billables]);
 
+  const cumul6 = monthlySeries.reduce((sum, m) => sum + m.commandes + m.navettes, 0);
+  const nowD = new Date();
+  const currentMonthKey = `${nowD.getFullYear()}-${nowD.getMonth()}`;
   const maxMonthly = Math.max(1, ...monthlySeries.map((m) => m.commandes + m.navettes));
 
   // Liste du bas : toutes les courses de la période choisie dans la barre de filtre.
@@ -277,17 +286,17 @@ function AdminChiffreAffairesPageInner() {
         <>
           <button
             onClick={load}
-            className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.07] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-white/15 hover:text-white"
+            className="flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-white/15 hover:text-white"
           >
             <Calendar size={15} />
             {lastRefresh ? `Actualisé à ${new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(lastRefresh)}` : "Mise à jour en temps réel"}
           </button>
           <button
             onClick={exportCsv}
-            className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-accent-dark hover:text-white"
+            className="flex items-center gap-2 rounded-lg bg-accent-dark px-3.5 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-accent hover:text-white"
           >
             <Download size={15} />
-            Exporter ({PERIOD_LABEL[period].toLowerCase()})
+            Exporter ({period === "mois" ? "ce mois" : PERIOD_LABEL[period].toLowerCase()})
           </button>
         </>
       }
@@ -298,8 +307,8 @@ function AdminChiffreAffairesPageInner() {
           <button
             key={p}
             onClick={() => setPeriod(p)}
-            className={`rounded-full px-4 py-2 text-[13px] font-bold transition-colors ${
-              period === p ? "bg-accent text-white" : "border border-line bg-white text-muted hover:text-ink"
+            className={`rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${
+              period === p ? "bg-accent-dark text-white" : "border border-line bg-white text-muted hover:text-ink"
             }`}
           >
             {PERIOD_LABEL[p]}
@@ -307,23 +316,35 @@ function AdminChiffreAffairesPageInner() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:gap-4">
-        <StatCard
-          label={PERIOD_LABEL[period]}
-          value={`${current.toFixed(2)} € TTC`}
-          ht={`${htOf(current).toFixed(2)} €`}
-          sub={`${currentCount} course${currentCount > 1 ? "s" : ""}`}
-          accent
-        />
+      <div className="flex flex-col gap-4 rounded-xl border border-orange-200 bg-orange-50/70 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="font-mono text-[10px] font-semibold tracking-[0.04em] text-accent-dark uppercase">
+            {period === "mois"
+              ? `Ce mois · ${new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date())}`
+              : PERIOD_LABEL[period]}
+          </div>
+          <div className="mt-1 font-mono text-[28px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums">{eur(current)} TTC</div>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-medium text-muted">
+            <span className="font-mono font-bold text-ink">dont HT : {eur(htOf(current))}</span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              {currentCount} course{currentCount > 1 ? "s" : ""} validée{currentCount > 1 ? "s" : ""}
+            </span>
+          </div>
+        </div>
+        <div className="rounded-lg border border-line bg-white px-4 py-3 sm:text-right">
+          <div className="font-mono text-[10px] font-semibold tracking-[0.04em] text-label uppercase">Cumul 6 mois</div>
+          <div className="mt-1 font-mono text-[16px] font-bold text-ink tabular-nums">{eur(cumul6)} TTC</div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] [&>*]:min-w-0">
-        <div className="flex flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+        <div className="flex flex-col rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
           <h2 className="text-[15px] font-bold text-ink">Évolution du chiffre d&apos;affaires</h2>
           <p className="mt-0.5 text-[12.5px] font-medium text-muted">Comparatif navettes récurrentes vs courses ponctuelles, 6 derniers mois.</p>
           <div className="mt-3 flex items-center gap-4 text-[11.5px] font-semibold text-muted">
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-accent" /> Courses ponctuelles</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-blue-500" /> Navettes récurrentes</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-sky-700" /> Navettes récurrentes</span>
           </div>
           <div className="mt-4 flex h-[220px] items-end gap-3">
             {monthlySeries.map((m) => {
@@ -332,8 +353,8 @@ function AdminChiffreAffairesPageInner() {
                 <div key={m.key} className="flex flex-1 flex-col items-center gap-2">
                   <span className="text-[11px] font-bold text-ink">{total > 0 ? `${total.toFixed(0)} €` : ""}</span>
                   <div className="flex w-full flex-col justify-end overflow-hidden rounded-t-md" style={{ height: "170px" }}>
-                    {m.navettes > 0 && <div className="w-full bg-blue-500" style={{ height: `${(m.navettes / maxMonthly) * 170}px` }} />}
-                    {m.commandes > 0 && <div className="w-full bg-accent" style={{ height: `${(m.commandes / maxMonthly) * 170}px` }} />}
+                    {m.navettes > 0 && <div className="w-full bg-sky-700" style={{ height: `${(m.navettes / maxMonthly) * 170}px` }} />}
+                    {m.commandes > 0 && <div className={`w-full ${m.key === currentMonthKey ? "bg-accent-dark" : "bg-accent"}`} style={{ height: `${(m.commandes / maxMonthly) * 170}px` }} />}
                     {total === 0 && <div className="w-full bg-paper" style={{ height: "4px" }} />}
                   </div>
                   <span className="text-[11px] font-semibold capitalize text-muted">{m.label}</span>
@@ -344,7 +365,7 @@ function AdminChiffreAffairesPageInner() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+          <div className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-[13px] font-bold text-ink">Répartition du chiffre d&apos;affaires</h3>
               <span className="rounded-full bg-paper px-2.5 py-1 text-[11px] font-bold text-muted">{totalWithNavettes.toFixed(0)} €</span>
@@ -352,7 +373,7 @@ function AdminChiffreAffairesPageInner() {
             <div className="mt-4 flex flex-col gap-3">
               {(
                 [
-                  ["Navettes récurrentes", navettesShare, navettesEstimate, "bg-blue-500"],
+                  ["Navettes récurrentes", navettesShare, navettesEstimate, "bg-sky-700"],
                   ["Courses ponctuelles", ordersShare, ordersTotal, "bg-accent"],
                 ] as const
               ).map(([label, pct, amount, dot]) => (
@@ -362,7 +383,7 @@ function AdminChiffreAffairesPageInner() {
                       <span className={`h-2 w-2 rounded-full ${dot}`} />
                       {label}
                     </span>
-                    <span className="text-ink">{amount.toFixed(0)} € ({pct}%)</span>
+                    <span className="font-mono text-ink">{amount.toFixed(0)} € ({pct} %)</span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-paper">
                     <div className={`h-full rounded-full ${dot}`} style={{ width: `${pct}%` }} />
@@ -372,7 +393,7 @@ function AdminChiffreAffairesPageInner() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+          <div className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
             <h3 className="text-[13px] font-bold text-ink">Repères financiers</h3>
             <ul className="mt-3 flex flex-col gap-2.5 text-[12.5px] font-medium text-muted">
               <li className="flex gap-2">
@@ -392,9 +413,9 @@ function AdminChiffreAffairesPageInner() {
         </div>
       </div>
 
-      <div className="flex flex-col rounded-2xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+      <div className="flex flex-col rounded-xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
         <div className="border-b border-line p-5">
-          <h2 className="text-[15px] font-bold text-ink">Courses · {PERIOD_LABEL[period]}</h2>
+          <div className="flex items-start justify-between gap-3"><h2 className="text-[15px] font-bold text-ink">Courses · {PERIOD_LABEL[period]}</h2><span className="rounded-full bg-paper px-2.5 py-1 text-[10.5px] font-semibold text-muted">{periodRows.length} ligne{periodRows.length > 1 ? "s" : ""}</span></div>
           <p className="mt-0.5 text-[12.5px] font-medium text-muted">
             {periodStart(period).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} au{" "}
             {new Date(periodEnd(period).getTime() - 86400000).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
@@ -404,7 +425,7 @@ function AdminChiffreAffairesPageInner() {
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="border-b border-line text-left text-[11px] font-bold uppercase tracking-wide text-label">
+              <tr className="bg-paper text-left font-mono text-[10px] font-semibold tracking-[0.04em] text-label uppercase">
                 <th className="p-4">Date / Réf.</th>
                 <th className="p-4">Client</th>
                 <th className="p-4">Trajet</th>
@@ -439,12 +460,12 @@ function AdminChiffreAffairesPageInner() {
                   <td className="p-4">
                     {b.type === "commande" && (b.status === "livree" || b.status === "delivered") ? (
                       b.paid ? (
-                        <span className="rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-bold text-green-700">Livrée · Payée</span>
+                        <span className="rounded-full bg-green-50 px-2.5 py-1 text-[10.5px] font-semibold text-green-700">Livrée · Payée</span>
                       ) : (
                         <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">Livrée · Pas encore payée</span>
                       )
                     ) : (
-                      <span className="rounded-full bg-paper px-2 py-0.5 text-[11px] font-bold text-muted">{b.status}</span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-[10.5px] font-semibold text-green-700"><span className="h-1.5 w-1.5 rounded-full bg-green-500" />{STATUS_FR[b.status] ?? b.status}</span>
                     )}
                   </td>
                   <td className="p-4 text-right font-semibold text-muted tabular-nums">{htOf(b.amount).toFixed(2)} €</td>
@@ -464,23 +485,5 @@ function AdminChiffreAffairesPageInner() {
         )}
       </div>
     </AdminPage>
-  );
-}
-
-function StatCard({ label, value, ht, sub, accent = false }: { label: string; value: string; ht?: string; sub?: string; accent?: boolean }) {
-  return (
-    <div className={`rounded-2xl border p-3.5 sm:p-5 ${accent ? "border-accent/30 bg-accent/[0.04]" : "border-line bg-white"}`}>
-      <div className={`font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.03em] uppercase ${accent ? "text-accent" : "text-label"}`}>{label}</div>
-      <div className={`mt-2 font-mono text-[22px] sm:text-[28px] font-bold leading-none tracking-[-0.02em] tabular-nums ${accent ? "text-accent" : "text-ink"}`}>{value}</div>
-      {ht && (
-        <div className="mt-1.5 font-mono text-[12px] sm:text-[13px] font-semibold tabular-nums text-muted">dont HT&nbsp;: {ht}</div>
-      )}
-      {sub && (
-        <div className="mt-2 flex items-start gap-1.5 text-[11px] font-medium leading-snug text-muted sm:text-[12px]">
-          <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-line" />
-          {sub}
-        </div>
-      )}
-    </div>
   );
 }
