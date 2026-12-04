@@ -28,6 +28,9 @@ type Profile = {
   siret: string | null;
   vat_number: string | null;
   billing_address: string | null;
+  billing_street: string | null;
+  billing_postal_code: string | null;
+  billing_city: string | null;
   email: string | null;
   guest: boolean;
 };
@@ -180,6 +183,9 @@ export default function AdminClientDetailPage() {
         siret: null,
         vat_number: null,
         billing_address: null,
+        billing_street: null,
+        billing_postal_code: null,
+        billing_city: null,
         email: guestEmail,
         guest: true,
       });
@@ -227,6 +233,9 @@ export default function AdminClientDetailPage() {
       siret: c?.siret || null,
       vat_number: c?.tax_id || null,
       billing_address: billing || null,
+      billing_street: c?.billing_address || null,
+      billing_postal_code: c?.billing_postal_code || null,
+      billing_city: c?.billing_city || null,
       email: c?.contact_email || null,
       guest: false,
     });
@@ -318,7 +327,7 @@ export default function AdminClientDetailPage() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-line bg-white">
+      <div className="rounded-xl border border-line bg-white">
         <LoadingState text="Chargement du profil client…" />
       </div>
     );
@@ -336,11 +345,11 @@ export default function AdminClientDetailPage() {
         <>
           <span>{profile.full_name || "Client sans nom"}</span>
           {isPro ? (
-            <span className="flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1 text-xs font-bold text-accent">
+            <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-semibold text-accent-dark">
               <Briefcase size={11} /> Entreprise
             </span>
           ) : (
-            <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">Particulier</span>
+            <span className="rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-700">Particulier</span>
           )}
         </>
       }
@@ -356,17 +365,18 @@ export default function AdminClientDetailPage() {
       actions={
         profile.guest ? undefined : (
           <Link
-            href={`/admin/courses?client=${profile.id}&name=${encodeURIComponent(profile.company || profile.full_name || "")}`}
-            className="flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-accent px-4 text-[13px] font-bold text-white transition-colors hover:bg-accent-dark hover:text-white"
+            href={`/admin/dispatch?client=${profile.id}&name=${encodeURIComponent(profile.company || profile.full_name || "")}`}
+            className="flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-accent-dark px-3.5 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-accent hover:text-white"
           >
             Voir dans Courses &amp; dispatch
           </Link>
         )
       }
     >
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard icon={Euro} label="CA généré" value={`${revenue.toFixed(2)} € TTC`} sub={`${htOf(revenue).toFixed(2)} € HT · Hors annulations`} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard tone="gray" icon={Euro} label="CA généré" value={`${revenue.toFixed(2)} € TTC`} sub={`${htOf(revenue).toFixed(2)} € HT · Hors annulations`} />
         <StatCard
+          tone="gray"
           icon={FileText}
           label="Facturation en attente"
           value={`${pendingTotal.toFixed(2)} € TTC`}
@@ -381,16 +391,16 @@ export default function AdminClientDetailPage() {
                     ? `${unpricedDelivered.length} course${unpricedDelivered.length > 1 ? "s" : ""} livrée${unpricedDelivered.length > 1 ? "s" : ""} sans prix`
                     : "À jour"
           }
-          accent={pendingTotal > 0 || unpricedDelivered.length > 0}
+          highlight={pendingTotal > 0 || unpricedDelivered.length > 0}
         />
-        <StatCard icon={CheckCircle2} label="Déjà payé" value={`${paidTotal.toFixed(2)} € TTC`} sub={`${htOf(paidTotal).toFixed(2)} € HT`} />
-        <StatCard icon={Building2} label="Navettes récurrentes" value={String(navettes.length)} sub={navettes.filter((n) => n.status === "active").length > 0 ? `${navettes.filter((n) => n.status === "active").length} active(s)` : undefined} />
+        <StatCard tone="green" icon={CheckCircle2} label="Déjà payé" value={`${paidTotal.toFixed(2)} € TTC`} sub={`${htOf(paidTotal).toFixed(2)} € HT`} />
+        <StatCard tone="gray" icon={Building2} label="Navettes récurrentes" value={String(navettes.length)} sub={navettes.filter((n) => n.status === "active").length > 0 ? `${navettes.filter((n) => n.status === "active").length} active(s)` : undefined} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] [&>*]:min-w-0">
         <div className="flex flex-col gap-4">
           {/* Facturation */}
-          <div className="flex flex-col rounded-2xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+          <div className="flex flex-col rounded-xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
             <div className="border-b border-line p-5">
               <h2 className="text-[15px] font-bold text-ink">Facturation</h2>
               <p className="mt-0.5 text-[12.5px] font-medium text-muted">
@@ -510,7 +520,7 @@ export default function AdminClientDetailPage() {
           </div>
 
           {/* Commandes */}
-          <div className="flex flex-col rounded-2xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+          <div className="flex flex-col rounded-xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
             <div className="border-b border-line p-5">
               <h2 className="text-[15px] font-bold text-ink">Historique des commandes</h2>
               <p className="mt-0.5 text-[12.5px] font-medium text-muted">{orders.length} commande{orders.length > 1 ? "s" : ""} au total.</p>
@@ -556,7 +566,7 @@ export default function AdminClientDetailPage() {
           </div>
 
           {/* Navettes */}
-          <div className="flex flex-col rounded-2xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+          <div className="flex flex-col rounded-xl border border-line bg-white shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
             <div className="border-b border-line p-5">
               <h2 className="text-[15px] font-bold text-ink">Navettes récurrentes</h2>
               <p className="mt-0.5 text-[12.5px] font-medium text-muted">{navettes.length} navette{navettes.length > 1 ? "s" : ""} configurée{navettes.length > 1 ? "s" : ""}.</p>
@@ -591,22 +601,9 @@ export default function AdminClientDetailPage() {
 
         {/* Colonne latérale */}
         <div className="flex flex-col gap-4">
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-            <h3 className="text-[13px] font-bold text-ink">{isPro ? "Informations société" : "Coordonnées"}</h3>
-            <div className="mt-3 flex flex-col gap-2.5 text-[12.5px]">
-              <InfoRow label="Email" value={profile.email} />
-              <InfoRow label="Téléphone" value={profile.phone} />
-              {isPro && !profile.guest && (
-                <>
-                  <InfoRow label="SIRET" value={profile.siret} />
-                  <InfoRow label="N° TVA" value={profile.vat_number} />
-                  <InfoRow label="Adresse de facturation" value={profile.billing_address} />
-                </>
-              )}
-            </div>
-          </div>
+          <ProfileEditor clientId={clientId} profile={profile} isPro={isPro} onSaved={load} />
 
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+          <div className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-[13px] font-bold text-ink">Adresses favorites</h3>
               <span className="rounded-full bg-paper px-2.5 py-1 text-[11px] font-bold text-muted">{addresses.length}</span>
@@ -665,6 +662,144 @@ function InvoiceAction({
   );
 }
 
+type EditableKey = "full_name" | "phone" | "company" | "siret" | "vat_number" | "billing_street" | "billing_postal_code" | "billing_city" | "email";
+
+const FIELD_INPUTS: { key: EditableKey; label: string; type?: string; placeholder?: string }[] = [
+  { key: "full_name", label: "Nom et prénom" },
+  { key: "phone", label: "Téléphone", type: "tel", placeholder: "06 00 00 00 00" },
+  { key: "email", label: "Email", type: "email" },
+  { key: "company", label: "Société" },
+  { key: "siret", label: "SIRET" },
+  { key: "vat_number", label: "N° TVA" },
+  { key: "billing_street", label: "Adresse de facturation" },
+  { key: "billing_postal_code", label: "Code postal" },
+  { key: "billing_city", label: "Ville" },
+];
+
+function valuesOf(profile: Profile): Record<EditableKey, string> {
+  return {
+    full_name: profile.full_name ?? "",
+    phone: profile.phone ?? "",
+    email: profile.email ?? "",
+    company: profile.company ?? "",
+    siret: profile.siret ?? "",
+    vat_number: profile.vat_number ?? "",
+    billing_street: profile.billing_street ?? "",
+    billing_postal_code: profile.billing_postal_code ?? "",
+    billing_city: profile.billing_city ?? "",
+  };
+}
+
+// Fiche client modifiable par l'admin : nom, téléphone, email, société et facturation.
+// Client sans compte : seuls le nom et le téléphone sont modifiables (l'email identifie la commande).
+function ProfileEditor({ clientId, profile, isPro, onSaved }: { clientId: string; profile: Profile; isPro: boolean; onSaved: () => void }) {
+  const [editing, setEditing] = useState(false);
+  const [values, setValues] = useState<Record<EditableKey, string>>(valuesOf(profile));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const guest = profile.guest;
+  const inputs = FIELD_INPUTS.filter((f) => !guest || f.key === "full_name" || f.key === "phone");
+
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/client-phone", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientId, fields: values }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        setError(data.error || "L'enregistrement a échoué.");
+        return;
+      }
+      setEditing(false);
+      onSaved();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const header = (
+    <div className="flex items-center justify-between gap-2">
+      <h3 className="text-[13px] font-bold text-ink">{isPro ? "Informations société" : "Coordonnées"}</h3>
+      {!editing && (
+        <button
+          type="button"
+          onClick={() => { setValues(valuesOf(profile)); setError(null); setEditing(true); }}
+          className="rounded-full border border-line px-2.5 py-0.5 text-[11px] font-bold text-muted hover:border-ink/20 hover:text-ink"
+        >
+          Modifier
+        </button>
+      )}
+    </div>
+  );
+
+  if (!editing) {
+    return (
+      <div className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+        {header}
+        <div className="mt-3 flex flex-col gap-2.5 text-[12.5px]">
+          <InfoRow label="Nom" value={profile.full_name} />
+          <InfoRow label="Email" value={profile.email} />
+          <InfoRow label="Téléphone" value={profile.phone} />
+          {!guest && (
+            <>
+              <InfoRow label="Société" value={profile.company} />
+              <InfoRow label="SIRET" value={profile.siret} />
+              <InfoRow label="N° TVA" value={profile.vat_number} />
+              <InfoRow label="Adresse de facturation" value={profile.billing_street} />
+              <InfoRow label="Code postal" value={profile.billing_postal_code} />
+              <InfoRow label="Ville" value={profile.billing_city} />
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+      {header}
+      <div className="mt-3 flex flex-col gap-3">
+        {inputs.map((f) => (
+          <label key={f.key} className="flex flex-col gap-1">
+            <span className="font-bold uppercase tracking-wide text-[10.5px] text-label">{f.label}</span>
+            <input
+              type={f.type ?? "text"}
+              value={values[f.key]}
+              placeholder={f.placeholder}
+              onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
+              className="h-9 w-full rounded-lg border border-line bg-white px-3 text-[13px] text-ink outline-none focus:border-accent"
+            />
+          </label>
+        ))}
+      </div>
+      {error && <p className="mt-3 text-[11.5px] font-semibold text-red-600">{error}</p>}
+      <div className="mt-4 flex justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => setEditing(false)}
+          disabled={saving}
+          className="rounded-full border border-line px-3 py-1 text-[11.5px] font-bold text-muted hover:text-ink disabled:opacity-50"
+        >
+          Annuler
+        </button>
+        <button
+          type="button"
+          onClick={save}
+          disabled={saving}
+          className="rounded-full bg-accent px-3 py-1 text-[11.5px] font-bold text-white hover:bg-accent-dark disabled:opacity-50"
+        >
+          {saving ? "…" : "Enregistrer"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function InfoRow({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="flex items-center justify-between gap-3">
@@ -674,36 +809,39 @@ function InfoRow({ label, value }: { label: string; value: string | null }) {
   );
 }
 
+const TONES = {
+  gray: "bg-paper text-muted",
+  green: "bg-green-100 text-green-600",
+  orange: "bg-orange-100 text-accent",
+} as const;
+
 function StatCard({
   icon: Icon,
   label,
   value,
   sub,
-  accent = false,
+  tone,
+  highlight = false,
 }: {
   icon: React.ElementType;
   label: string;
   value: string;
   sub?: string;
-  accent?: boolean;
+  tone: keyof typeof TONES;
+  highlight?: boolean;
 }) {
   return (
-    <div className={`rounded-2xl border p-3.5 sm:p-5 ${accent ? "border-accent/30 bg-accent/[0.04]" : "border-line bg-white"}`}>
+    <div className={`rounded-xl border p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] ${highlight ? "border-orange-200 bg-orange-50/70" : "border-line bg-white"}`}>
       <div className="flex items-start justify-between gap-2">
-        <div className={`min-w-0 font-mono text-[10px] leading-tight sm:text-[11px] font-semibold tracking-[0.03em] uppercase ${accent ? "text-accent" : "text-label"}`}>{label}</div>
-        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-8 sm:w-8 ${accent ? "bg-accent/10 text-accent" : "bg-paper text-muted"}`}>
-          <Icon size={15} strokeWidth={2.25} />
+        <div className="min-w-0">
+          <div className="font-mono text-[10px] leading-tight font-semibold tracking-[0.04em] text-label uppercase">{label}</div>
+          <div className="mt-1 font-mono text-[22px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums">{value}</div>
+        </div>
+        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${TONES[tone]}`}>
+          <Icon size={16} strokeWidth={2.25} />
         </div>
       </div>
-      <div className={`mt-2 font-mono text-[20px] sm:text-[24px] font-bold leading-none tracking-[-0.02em] tabular-nums ${accent ? "text-accent" : "text-ink"}`}>
-        {value}
-      </div>
-      {sub && (
-        <div className="mt-2 flex items-start gap-1.5 text-[11px] font-medium leading-snug text-muted sm:text-[12px]">
-          <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-line" />
-          {sub}
-        </div>
-      )}
+      {sub && <div className="mt-3 text-[11px] leading-snug font-medium text-muted">{sub}</div>}
     </div>
   );
 }
