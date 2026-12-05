@@ -145,7 +145,7 @@ export function getZonePlan(zone: Zone): ZonePlan | undefined {
       kind: "commune",
       title: "Coursier Charenton-le-Pont : course dédiée sous 45 min",
       description:
-        "Courses depuis et vers Charenton-le-Pont : un coursier dédié, aucun regroupement, enlèvement sous 45 min. Suivi en direct, 7j/7.",
+        "Livraison de courses, colis et plis depuis et vers Charenton-le-Pont : un coursier dédié, aucun regroupement, enlèvement sous 45 min. Suivi en direct, 7j/7.",
       h1: "Coursier Charenton-le-Pont : une course dédiée pour vos envois",
       h2: [
         "Les quartiers de Charenton-le-Pont desservis",

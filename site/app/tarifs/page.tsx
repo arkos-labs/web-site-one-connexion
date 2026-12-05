@@ -19,7 +19,7 @@ const euro = (n: number) =>
 
 const TITLE = "Tarif coursier Paris dès 28 € TTC : grille et prix au km";
 const DESCRIPTION =
-  "Tarif coursier à Paris dès 28 € TTC, puis 39 € TTC en petite couronne et 2 € par km au-delà de 8 km. Grille complète et exemples de courses.";
+  "Tarif coursier à Paris dès 28 € TTC, puis 39 € TTC en petite couronne et 2 € par km au-delà de 8 km. Prix affiché avant de commander : grille complète et exemples.";
 
 // Petite couronne : prix de base (jusqu'à 8 km) et chaque km en plus, par délai.
 const PC_LEVELS = [

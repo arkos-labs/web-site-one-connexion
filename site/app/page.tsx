@@ -15,7 +15,7 @@ import { getZonesByCategory } from "@/lib/zones/data";
 
 /* Accueil. Requête visée : « coursier Île-de-France ». Plan : quatre H2, dans l'ordre
    Services → Zones → Course dédiée (About) → Devis (Contact). */
-const TITLE = "Coursier Île-de-France : course dédiée, enlèvement sous 45 min";
+const TITLE = "One Connexion : coursier Île-de-France, enlèvement sous 45 min";
 const DESCRIPTION =
   "Coursier moto en Île-de-France : une course dédiée par envoi, enlèvement sous 45 min, 7j/7 de 8h à 23h. Suivi en direct et devis en ligne.";
 
