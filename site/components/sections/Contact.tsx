@@ -20,7 +20,7 @@ export default function Contact({
             {title ?? "Confiez-nous votre prochaine course."}
           </Title>
           <p className="text-[16px] text-white/90">
-            Ouvrez un compte entreprise en 2 minutes, sans engagement.
+            Prix affiché avant de commander, sans inscription. Compte entreprise en 2 minutes si vous préférez.
             {devisLink && (
               <>
                 {" "}Pour un volume régulier,{" "}
@@ -34,17 +34,17 @@ export default function Contact({
         </div>
         <div className="flex flex-wrap gap-4">
           <a
-            href="/inscription"
+            href="/#commander"
             className="flex items-center gap-2 rounded-[4px] bg-ink px-6 py-3.5 text-[14px] font-bold text-white hover:bg-paper-card hover:text-ink transition-colors"
           >
-            Ouvrir un compte
+            Commander une course
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </a>
           <a
-            href="/#commander"
+            href="/inscription"
             className="rounded-[4px] border border-white/40 px-6 py-3.5 text-[14px] font-semibold text-white hover:bg-white/10 transition-colors"
           >
-            Commander une course
+            Ouvrir un compte
           </a>
         </div>
       </div>
