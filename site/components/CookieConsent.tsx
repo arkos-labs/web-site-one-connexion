@@ -30,15 +30,20 @@ export default function CookieConsent() {
       aria-modal="true"
       aria-labelledby="cookie-title"
     >
-      <div className="w-full max-w-[560px] rounded-[28px] bg-white px-7 pb-8 pt-10 text-center shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:px-14 sm:pb-12 sm:pt-14">
-        <p className="mb-5 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-accent-dark">Cookies</p>
-        <h2 id="cookie-title" className="text-balance text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[44px]">
-          Votre choix, <br className="hidden sm:block" />
-          en un clic.
+      <div className="w-full max-w-[560px] rounded-[28px] bg-white max-h-[calc(100dvh-40px)] overflow-y-auto px-7 pb-8 pt-10 text-center shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:px-14 sm:pb-12 sm:pt-14">
+        <h2 id="cookie-title" className="text-balance text-[30px] font-semibold leading-[1.1] tracking-[-0.035em] text-ink sm:text-[38px]">
+          Ce site utilise des cookies
         </h2>
-        <p className="mx-auto mt-5 max-w-[40ch] text-pretty text-[17px] leading-[1.5] tracking-[-0.01em] text-muted sm:mt-6 sm:text-[19px]">
-          Nous utilisons des cookies de mesure d&apos;audience pour améliorer le site. Vous gardez la main.
-        </p>
+        <div className="mx-auto mt-5 max-w-[46ch] space-y-3 text-pretty text-[15px] leading-[1.55] tracking-[-0.005em] text-muted sm:mt-6 sm:text-[16px]">
+          <p>
+            Nous utilisons des cookies strictement nécessaires au fonctionnement du site, ainsi que des cookies de mesure d&apos;audience
+            (Google Analytics, Microsoft Clarity) qui nous permettent de connaître la fréquentation du site et d&apos;améliorer son contenu.
+          </p>
+          <p>
+            Les cookies de mesure d&apos;audience ne sont déposés qu&apos;avec votre accord. Vous pouvez les accepter ou les refuser, sans
+            conséquence sur l&apos;accès au site. Votre choix est conservé et vous pouvez le modifier à tout moment.
+          </p>
+        </div>
         <div className="mt-9 flex flex-col gap-3 sm:mt-11">
           <button
             onClick={() => save("all")}
@@ -57,7 +62,7 @@ export default function CookieConsent() {
           href="/politique-de-confidentialite"
           className="mt-6 inline-block text-[14px] font-medium text-muted underline underline-offset-4 transition hover:text-ink"
         >
-          En savoir plus
+          En savoir plus : politique de confidentialité
         </a>
       </div>
     </div>
