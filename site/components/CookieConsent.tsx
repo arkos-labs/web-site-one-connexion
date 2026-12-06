@@ -2,6 +2,23 @@
 
 import { useState, useEffect } from "react";
 
+// Cookies de mesure d'audience posés par Google Analytics, Microsoft Clarity et Contentsquare.
+const ANALYTICS_COOKIE = /^(_ga|_gid|_gat|_gcl|_clck|_clsk|CLID|ANONCHK|MR|MUID|SM|SRM_B|_cs)/;
+
+function clearAnalyticsCookies() {
+  const host = window.location.hostname;
+  const parts = host.split(".");
+  const domains = ["", host, `.${host}`];
+  if (parts.length > 2) domains.push(`.${parts.slice(-2).join(".")}`);
+  for (const pair of document.cookie.split(";")) {
+    const name = pair.split("=")[0].trim();
+    if (!ANALYTICS_COOKIE.test(name)) continue;
+    for (const d of domains) {
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d ? `; domain=${d}` : ""}`;
+    }
+  }
+}
+
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
 
@@ -14,10 +31,27 @@ export default function CookieConsent() {
     }
   }, []);
 
+  // Lien « Gérer mes cookies » du pied de page : réaffiche la fenêtre pour modifier son choix.
+  useEffect(() => {
+    const reopen = () => setVisible(true);
+    window.addEventListener("oc_open_cookie_settings", reopen);
+    return () => window.removeEventListener("oc_open_cookie_settings", reopen);
+  }, []);
+
   const save = (value: "all" | "essential") => {
-    try { localStorage.setItem("oc_cookie_consent", value); } catch {}
+    let before: string | null = null;
+    try {
+      before = localStorage.getItem("oc_cookie_consent");
+      localStorage.setItem("oc_cookie_consent", value);
+    } catch {}
     window.dispatchEvent(new Event("oc_consent_update"));
     setVisible(false);
+    // Consentement retiré : on supprime les cookies de mesure d'audience déjà déposés et on recharge la page
+    // pour que les outils déjà chargés s'arrêtent.
+    if (before === "all" && value === "essential") {
+      clearAnalyticsCookies();
+      window.location.reload();
+    }
   };
 
   if (!visible) return null;
