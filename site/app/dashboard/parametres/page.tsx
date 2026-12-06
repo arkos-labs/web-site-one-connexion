@@ -52,6 +52,8 @@ export default function ParametresPage() {
   const [siret, setSiret] = useState("");
   const [vatNumber, setVatNumber] = useState("");
   const [billingAddress, setBillingAddress] = useState("");
+  const [billingPostalCode, setBillingPostalCode] = useState("");
+  const [billingCity, setBillingCity] = useState("");
   // Informations de la société déjà renseignées : verrouillées (trigger clients_lock_company_info),
   // seul l'admin les modifie. Un champ encore vide peut être complété.
   const [locked, setLocked] = useState({ company: false, siret: false, vat: false, billing: false });
@@ -89,7 +91,7 @@ export default function ParametresPage() {
         // Charger données client (billing_address, siret, etc)
         const { data: clientData } = await supabase
           .from("clients")
-          .select("company_name, siret, tax_id, billing_address")
+          .select("company_name, siret, tax_id, billing_address, billing_postal_code, billing_city")
           .eq("id", user.id)
           .maybeSingle();
 
@@ -99,6 +101,8 @@ export default function ParametresPage() {
           setSiret(clientData.siret || "");
           setVatNumber(clientData.tax_id || "");
           setBillingAddress(billing);
+          setBillingPostalCode(clientData.billing_postal_code || "");
+          setBillingCity(clientData.billing_city || "");
           if (clientData.siret) setIsPro(true);
           setLocked({
             company: !!clientData.company_name?.trim(),
@@ -153,7 +157,11 @@ export default function ParametresPage() {
       // siret est UNIQUE en base : on envoie null plutôt qu'une chaîne vide
       if (!locked.siret) clientUpdate.siret = siret?.trim() ? siret.trim() : null;
       if (!locked.vat) clientUpdate.tax_id = vatNumber?.trim() ? vatNumber.trim() : null;
-      if (!locked.billing) clientUpdate.billing_address = billingAddress;
+      if (!locked.billing) {
+        clientUpdate.billing_address = billingAddress;
+        clientUpdate.billing_postal_code = billingPostalCode.trim() || null;
+        clientUpdate.billing_city = billingCity.trim() || null;
+      }
       const { error: clientError } = await supabase.from("clients").upsert(clientUpdate);
 
       if (clientError) {
@@ -295,9 +303,19 @@ export default function ParametresPage() {
                         autoComplete="street-address"
                         value={billingAddress}
                         onChange={(e) => setBillingAddress(e.target.value)}
-                        placeholder="Ex : 12 rue de la Paix, 75002 Paris"
+                        placeholder="Ex : 12 rue de la Paix"
                         className={INPUT}
                       />
+                    </div>
+                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      <div>
+                        <label htmlFor="billing-zip" className={LABEL}>Code postal</label>
+                        <input id="billing-zip" type="text" inputMode="numeric" autoComplete="postal-code" value={billingPostalCode} onChange={(e) => setBillingPostalCode(e.target.value)} placeholder="75002" className={INPUT} />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="billing-city" className={LABEL}>Ville</label>
+                        <input id="billing-city" type="text" autoComplete="address-level2" value={billingCity} onChange={(e) => setBillingCity(e.target.value)} placeholder="Paris" className={INPUT} />
+                      </div>
                     </div>
                   </div>
                 )}
@@ -330,7 +348,15 @@ export default function ParametresPage() {
                       </div>
                       <div className="sm:col-span-2">
                         <label htmlFor="billing" className={LABEL}>Adresse de facturation</label>
-                        <input id="billing" type="text" value={billingAddress} onChange={(e) => setBillingAddress(e.target.value)} readOnly={locked.billing} placeholder="Adresse complète" className={`${INPUT} ${locked.billing ? LOCKED : ""}`} />
+                        <input id="billing" type="text" value={billingAddress} onChange={(e) => setBillingAddress(e.target.value)} readOnly={locked.billing} placeholder="Ex : 12 rue de la Paix" className={`${INPUT} ${locked.billing ? LOCKED : ""}`} />
+                      </div>
+                      <div>
+                        <label htmlFor="billing-zip" className={LABEL}>Code postal</label>
+                        <input id="billing-zip" type="text" inputMode="numeric" autoComplete="postal-code" value={billingPostalCode} onChange={(e) => setBillingPostalCode(e.target.value)} readOnly={locked.billing} placeholder="75002" className={`${INPUT} ${locked.billing ? LOCKED : ""}`} />
+                      </div>
+                      <div>
+                        <label htmlFor="billing-city" className={LABEL}>Ville</label>
+                        <input id="billing-city" type="text" autoComplete="address-level2" value={billingCity} onChange={(e) => setBillingCity(e.target.value)} readOnly={locked.billing} placeholder="Paris" className={`${INPUT} ${locked.billing ? LOCKED : ""}`} />
                       </div>
                     </div>
                   </div>
