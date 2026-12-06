@@ -64,48 +64,50 @@ export default function CookieConsent() {
       aria-modal="true"
       aria-labelledby="cookie-title"
     >
-      <div className="w-full max-w-[560px] rounded-[28px] bg-white max-h-[calc(100dvh-40px)] overflow-y-auto px-7 pb-8 pt-8 text-center shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:px-14 sm:pb-12 sm:pt-14">
-        <h2 id="cookie-title" className="text-balance text-[30px] font-semibold leading-[1.1] tracking-[-0.035em] text-ink sm:text-[38px]">
+      <div className="w-full max-w-[560px] rounded-[28px] bg-white max-h-[calc(100dvh-40px)] overflow-y-auto px-6 pb-5 pt-6 text-center shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:px-12 sm:pb-6 sm:pt-8">
+        <h2 id="cookie-title" className="text-balance text-[26px] font-semibold leading-[1.1] tracking-[-0.035em] text-ink sm:text-[32px]">
           Ce site utilise des cookies
         </h2>
-        <p className="mx-auto mt-5 max-w-[46ch] text-pretty text-[15px] leading-[1.55] text-muted sm:mt-6 sm:text-[16px]">
+        <p className="mx-auto mt-3 max-w-[46ch] text-pretty text-[14px] leading-[1.45] text-muted sm:mt-4 sm:text-[15px]">
           Les cookies servent à faire fonctionner le site et à comprendre comment il est utilisé. Vous choisissez ceux que vous autorisez.
         </p>
-        <ul className="mx-auto mt-6 max-w-[46ch] space-y-3 text-left text-[14px] leading-[1.5] text-muted sm:text-[15px]">
-          <li className="rounded-2xl bg-paper px-4 py-3.5">
+        <ul className="mx-auto mt-4 max-w-[46ch] space-y-2 text-left text-[13px] leading-[1.4] text-muted sm:text-[14px]">
+          <li className="rounded-2xl bg-paper px-4 py-2.5">
             <strong className="block text-ink">Cookies nécessaires</strong>
             Connexion à votre compte, sécurité, mémorisation de votre choix sur les cookies. Ils sont indispensables : pas besoin de votre accord.
           </li>
-          <li className="rounded-2xl bg-paper px-4 py-3.5">
+          <li className="rounded-2xl bg-paper px-4 py-2.5">
             <strong className="block text-ink">Mesure d&apos;audience</strong>
             Pages les plus visitées, clics, durée de visite, parcours sur le site (Google Analytics, Microsoft Clarity, Contentsquare). Ils servent à améliorer le site et ne sont déposés qu&apos;avec votre accord.
           </li>
         </ul>
-        <p className="mx-auto mt-4 max-w-[46ch] text-[13px] leading-[1.5] text-muted">
-          Vous pouvez accepter ou refuser sans conséquence sur l&apos;accès au site, et modifier votre choix à tout moment via « Gérer mes cookies » en bas de page.
+        <p className="mx-auto mt-3 max-w-[46ch] text-[12px] leading-[1.4] text-muted">
+          Vous pouvez accepter sans conséquence sur l&apos;accès au site, et modifier votre choix à tout moment via « Gérer mes cookies » en bas de page.
         </p>
         {/* Boutons toujours visibles : collés en bas de la fenêtre, même si le texte défile sur petit écran. */}
-        <div className="sticky -bottom-8 -mx-7 mt-6 bg-white px-7 pb-1 pt-3 sm:static sm:mx-0 sm:mt-11 sm:p-0">
+        <div className="sticky -bottom-5 -mx-6 mt-4 bg-white px-6 pb-1 pt-2 sm:static sm:mx-0 sm:mt-6 sm:p-0">
           <div className="flex flex-col gap-3">
             <button
               onClick={() => save("all")}
-              className="h-14 w-full rounded-full bg-ink text-[17px] font-semibold tracking-[-0.01em] text-white transition hover:bg-ink/85 active:scale-[0.99]"
+              className="h-12 w-full rounded-full bg-ink text-[17px] font-semibold tracking-[-0.01em] text-white transition hover:bg-ink/85 active:scale-[0.99]"
             >
               Tout accepter
             </button>
+          </div>
+          <div className="mt-3 flex items-center justify-center gap-4">
             <button
               onClick={() => save("essential")}
-              className="h-14 w-full rounded-full border border-line bg-white text-[17px] font-semibold tracking-[-0.01em] text-ink transition hover:border-ink active:scale-[0.99]"
+              className="text-[13px] font-medium text-muted underline underline-offset-4 transition hover:text-ink"
             >
-              Tout refuser
+              Refuser
             </button>
+            <a
+              href="/politique-de-confidentialite"
+              className="text-[13px] font-medium text-muted underline underline-offset-4 transition hover:text-ink"
+            >
+              En savoir plus
+            </a>
           </div>
-          <a
-            href="/politique-de-confidentialite"
-            className="mt-4 inline-block text-[14px] font-medium text-muted underline underline-offset-4 transition hover:text-ink"
-          >
-            En savoir plus : politique de confidentialité
-          </a>
         </div>
       </div>
     </div>
