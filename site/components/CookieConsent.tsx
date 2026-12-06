@@ -23,37 +23,42 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    // Fenêtre centrée sur fond sombre, sur tous les écrans : le visiteur doit accepter ou refuser pour continuer.
+    // Fenêtre centrée sur tous les écrans, sobre et aérée : le visiteur doit accepter ou refuser pour continuer.
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/55 p-5 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cookie-title"
     >
-      <div className="w-full max-w-[480px] rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
-        <h2 id="cookie-title" className="text-[22px] font-bold tracking-[-0.02em] text-ink sm:text-[26px]">
-          Gestion des cookies 🍪
+      <div className="w-full max-w-[560px] rounded-[28px] bg-white px-7 pb-8 pt-10 text-center shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:px-14 sm:pb-12 sm:pt-14">
+        <p className="mb-5 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-accent-dark">Cookies</p>
+        <h2 id="cookie-title" className="text-balance text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[44px]">
+          Votre choix, <br className="hidden sm:block" />
+          en un clic.
         </h2>
-        <p className="mt-3 text-[15px] leading-[1.6] text-muted sm:text-[16px]">
-          Nous utilisons des cookies de mesure d&apos;audience pour analyser la fréquentation du site. Vous pouvez accepter ou refuser ces cookies.{" "}
-          <a href="/politique-de-confidentialite" className="font-semibold text-ink underline underline-offset-2">
-            En savoir plus
-          </a>
+        <p className="mx-auto mt-5 max-w-[40ch] text-pretty text-[17px] leading-[1.5] tracking-[-0.01em] text-muted sm:mt-6 sm:text-[19px]">
+          Nous utilisons des cookies de mesure d&apos;audience pour améliorer le site. Vous gardez la main.
         </p>
-        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <button
-            onClick={() => save("essential")}
-            className="rounded-full border border-line px-6 py-3.5 text-[15px] font-semibold text-ink transition hover:border-ink sm:py-3"
-          >
-            Tout refuser
-          </button>
+        <div className="mt-9 flex flex-col gap-3 sm:mt-11">
           <button
             onClick={() => save("all")}
-            className="rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-white transition hover:bg-ink/90 sm:py-3"
+            className="h-14 w-full rounded-full bg-ink text-[17px] font-semibold tracking-[-0.01em] text-white transition hover:bg-ink/85 active:scale-[0.99]"
           >
             Tout accepter
           </button>
+          <button
+            onClick={() => save("essential")}
+            className="h-14 w-full rounded-full border border-line bg-white text-[17px] font-semibold tracking-[-0.01em] text-ink transition hover:border-ink active:scale-[0.99]"
+          >
+            Tout refuser
+          </button>
         </div>
+        <a
+          href="/politique-de-confidentialite"
+          className="mt-6 inline-block text-[14px] font-medium text-muted underline underline-offset-4 transition hover:text-ink"
+        >
+          En savoir plus
+        </a>
       </div>
     </div>
   );
