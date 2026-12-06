@@ -528,6 +528,16 @@ export const LANDING_SERVICES: LandingService[] = [
         answer:
           "Non, on peut commander à la course. Un compte entreprise est utile pour des livraisons régulières : plusieurs comptes avec le même SIRET, factures détaillées course par course, à régler sous 30 jours.",
       },
+      {
+        question: "Quelle différence avec une messagerie B2B classique ?",
+        answer:
+          "Une messagerie regroupe plusieurs colis dans une tournée et passe par un centre de tri : l’heure de remise dépend de la fin de la tournée. Ici, un coursier prend en charge votre seul envoi et le conduit directement à destination, avec une remise en main propre horodatée. Nous intervenons en Île-de-France, pour des envois jusqu’à 18 kg.",
+      },
+      {
+        question: "Peut-on livrer sur rendez-vous chez un client ou sur un site industriel ?",
+        answer:
+          "Oui : indiquez à la commande l’heure limite de remise et les consignes d’accès (contact sur place, étage, quai). Nous confirmons la faisabilité avant d’engager la course.",
+      },
     ],
   },
 ];
