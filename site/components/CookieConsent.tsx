@@ -23,36 +23,35 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    // Téléphone : bandeau fin collé au-dessus de la barre « Appeler / Commander ». Ordinateur : carte en bas à gauche.
-    <div className="fixed inset-x-0 bottom-[76px] z-[9999] md:bottom-6 md:left-6 md:right-auto md:w-[300px]" role="region" aria-label="Choix des cookies">
-      <div className="relative flex items-center gap-2 border-t border-line bg-white px-3 py-2 shadow-[0_-2px_10px_rgba(0,0,0,0.12)] md:block md:rounded-xl md:border-t-0 md:p-3.5 md:shadow-xl md:ring-1 md:ring-black/5">
-        <button
-          onClick={() => save("essential")}
-          aria-label="Fermer et refuser les cookies non essentiels"
-          className="absolute right-2.5 top-2 hidden text-[16px] leading-none text-muted transition hover:text-ink md:block"
-        >
-          ×
-        </button>
-        <h2 className="hidden pr-6 text-[14px] font-semibold text-ink md:block">Gestion des cookies 🍪</h2>
-        <p className="min-w-0 flex-1 text-[11px] leading-tight text-muted md:mt-1.5 md:flex-none md:text-[12px] md:leading-snug">
-          <span className="md:hidden">Cookies de mesure d&apos;audience. </span>
-          <span className="hidden md:inline">Nous utilisons des cookies de mesure d&apos;audience pour analyser la fréquentation du site. Vous pouvez accepter ou refuser ces cookies. </span>
+    // Fenêtre centrée sur fond sombre, sur tous les écrans : le visiteur doit accepter ou refuser pour continuer.
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cookie-title"
+    >
+      <div className="w-full max-w-[480px] rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
+        <h2 id="cookie-title" className="text-[22px] font-bold tracking-[-0.02em] text-ink sm:text-[26px]">
+          Gestion des cookies 🍪
+        </h2>
+        <p className="mt-3 text-[15px] leading-[1.6] text-muted sm:text-[16px]">
+          Nous utilisons des cookies de mesure d&apos;audience pour analyser la fréquentation du site. Vous pouvez accepter ou refuser ces cookies.{" "}
           <a href="/politique-de-confidentialite" className="font-semibold text-ink underline underline-offset-2">
             En savoir plus
           </a>
         </p>
-        <div className="flex shrink-0 justify-end gap-1.5 md:mt-3">
+        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <button
             onClick={() => save("essential")}
-            className="rounded-full border border-line px-2.5 py-1.5 text-[12px] font-semibold text-ink transition hover:border-ink"
+            className="rounded-full border border-line px-6 py-3.5 text-[15px] font-semibold text-ink transition hover:border-ink sm:py-3"
           >
-            Refuser
+            Tout refuser
           </button>
           <button
             onClick={() => save("all")}
-            className="rounded-full bg-ink px-2.5 py-1.5 text-[12px] font-semibold text-white transition hover:bg-ink/90"
+            className="rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-white transition hover:bg-ink/90 sm:py-3"
           >
-            Accepter
+            Tout accepter
           </button>
         </div>
       </div>
