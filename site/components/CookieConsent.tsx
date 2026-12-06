@@ -64,40 +64,49 @@ export default function CookieConsent() {
       aria-modal="true"
       aria-labelledby="cookie-title"
     >
-      <div className="w-full max-w-[560px] rounded-[28px] bg-white max-h-[calc(100dvh-40px)] overflow-y-auto px-7 pb-8 pt-10 text-center shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:px-14 sm:pb-12 sm:pt-14">
+      <div className="w-full max-w-[560px] rounded-[28px] bg-white max-h-[calc(100dvh-40px)] overflow-y-auto px-7 pb-8 pt-8 text-center shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:px-14 sm:pb-12 sm:pt-14">
         <h2 id="cookie-title" className="text-balance text-[30px] font-semibold leading-[1.1] tracking-[-0.035em] text-ink sm:text-[38px]">
           Ce site utilise des cookies
         </h2>
-        <div className="mx-auto mt-5 max-w-[46ch] space-y-3 text-pretty text-[15px] leading-[1.55] tracking-[-0.005em] text-muted sm:mt-6 sm:text-[16px]">
-          <p>
-            Nous utilisons des cookies strictement nécessaires au fonctionnement du site, ainsi que des cookies de mesure d&apos;audience
-            (Google Analytics, Microsoft Clarity) qui nous permettent de connaître la fréquentation du site et d&apos;améliorer son contenu.
-          </p>
-          <p>
-            Les cookies de mesure d&apos;audience ne sont déposés qu&apos;avec votre accord. Vous pouvez les accepter ou les refuser, sans
-            conséquence sur l&apos;accès au site. Votre choix est conservé et vous pouvez le modifier à tout moment.
-          </p>
-        </div>
-        <div className="mt-9 flex flex-col gap-3 sm:mt-11">
-          <button
-            onClick={() => save("all")}
-            className="h-14 w-full rounded-full bg-ink text-[17px] font-semibold tracking-[-0.01em] text-white transition hover:bg-ink/85 active:scale-[0.99]"
+        <p className="mx-auto mt-5 max-w-[46ch] text-pretty text-[15px] leading-[1.55] text-muted sm:mt-6 sm:text-[16px]">
+          Les cookies servent à faire fonctionner le site et à comprendre comment il est utilisé. Vous choisissez ceux que vous autorisez.
+        </p>
+        <ul className="mx-auto mt-6 max-w-[46ch] space-y-3 text-left text-[14px] leading-[1.5] text-muted sm:text-[15px]">
+          <li className="rounded-2xl bg-paper px-4 py-3.5">
+            <strong className="block text-ink">Cookies nécessaires</strong>
+            Connexion à votre compte, sécurité, mémorisation de votre choix sur les cookies. Ils sont indispensables : pas besoin de votre accord.
+          </li>
+          <li className="rounded-2xl bg-paper px-4 py-3.5">
+            <strong className="block text-ink">Mesure d&apos;audience</strong>
+            Pages les plus visitées, clics, durée de visite, parcours sur le site (Google Analytics, Microsoft Clarity, Contentsquare). Ils servent à améliorer le site et ne sont déposés qu&apos;avec votre accord.
+          </li>
+        </ul>
+        <p className="mx-auto mt-4 max-w-[46ch] text-[13px] leading-[1.5] text-muted">
+          Vous pouvez accepter ou refuser sans conséquence sur l&apos;accès au site, et modifier votre choix à tout moment via « Gérer mes cookies » en bas de page.
+        </p>
+        {/* Boutons toujours visibles : collés en bas de la fenêtre, même si le texte défile sur petit écran. */}
+        <div className="sticky -bottom-8 -mx-7 mt-6 bg-white px-7 pb-1 pt-3 sm:static sm:mx-0 sm:mt-11 sm:p-0">
+          <div className="flex flex-col gap-3">
+            <button
+              onClick={() => save("all")}
+              className="h-14 w-full rounded-full bg-ink text-[17px] font-semibold tracking-[-0.01em] text-white transition hover:bg-ink/85 active:scale-[0.99]"
+            >
+              Tout accepter
+            </button>
+            <button
+              onClick={() => save("essential")}
+              className="h-14 w-full rounded-full border border-line bg-white text-[17px] font-semibold tracking-[-0.01em] text-ink transition hover:border-ink active:scale-[0.99]"
+            >
+              Tout refuser
+            </button>
+          </div>
+          <a
+            href="/politique-de-confidentialite"
+            className="mt-4 inline-block text-[14px] font-medium text-muted underline underline-offset-4 transition hover:text-ink"
           >
-            Tout accepter
-          </button>
-          <button
-            onClick={() => save("essential")}
-            className="h-14 w-full rounded-full border border-line bg-white text-[17px] font-semibold tracking-[-0.01em] text-ink transition hover:border-ink active:scale-[0.99]"
-          >
-            Tout refuser
-          </button>
+            En savoir plus : politique de confidentialité
+          </a>
         </div>
-        <a
-          href="/politique-de-confidentialite"
-          className="mt-6 inline-block text-[14px] font-medium text-muted underline underline-offset-4 transition hover:text-ink"
-        >
-          En savoir plus : politique de confidentialité
-        </a>
       </div>
     </div>
   );
