@@ -165,6 +165,10 @@ export default function SuiviPage() {
     return orderAmountTTC(d);
   };
 
+  /** Course livrée dont la facture reste à régler : renvoie vers la page de la course (virement). */
+  const toPay = (d: any): boolean =>
+    d.type !== "navette" && ["livree", "delivered"].includes(d.status) && !!d.billing_status && !["paye", "rembourse"].includes(d.billing_status);
+
   const Route = ({ d }: { d: any }) => {
     const stops: string[] = (Array.isArray(d.stops) ? d.stops : []).map((st: any) => st?.address || String(st));
     const points = [
@@ -301,7 +305,10 @@ export default function SuiviPage() {
                       <Anomalies id={d.id} />
                     </td>
                     <td className={`${TD} align-top`}><Price d={d} /></td>
-                    <td className={`${TD} whitespace-nowrap align-top`}><StatusPill tone={s.tone}>{s.label}</StatusPill></td>
+                    <td className={`${TD} whitespace-nowrap align-top`}>
+                      <StatusPill tone={s.tone}>{s.label}</StatusPill>
+                      {toPay(d) && <Link href={hrefOf(d)} onClick={(e) => e.stopPropagation()} className="mt-1.5 block text-[12px] font-bold text-accent-dark underline">À régler par virement →</Link>}
+                    </td>
                     <td className={`${TD} align-top text-right`}>
                       <ChevronRight size={18} className="text-label transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
                     </td>
@@ -325,6 +332,7 @@ export default function SuiviPage() {
                       </span>
                       <StatusPill tone={s.tone}>{s.label}</StatusPill>
                     </div>
+                    {toPay(d) && <span className="text-[12px] font-bold text-accent-dark underline">À régler par virement →</span>}
                     <Route d={d} />
                     <div className="flex items-end justify-between gap-3">
                       <span className="text-[13px] text-muted">{formatDate(d.created_at)}</span>
