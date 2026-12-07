@@ -1400,6 +1400,78 @@ export const GUIDES: Guide[] = [
     service: { href: "/tarifs", label: "Grille tarifaire" },
     published: "2026-11-29",
   },
+  {
+    slug: "tarif-coursier-express-ile-de-france",
+    title: "Tarif d'un coursier express en Île-de-France, course par course",
+    h1: "Tarif coursier express en Île-de-France : le prix de chaque course",
+    seoTitle: "Tarif coursier express Île-de-France : prix par course",
+    description:
+      "Tarif coursier express en Île-de-France : Paris dès 28 € TTC, petite couronne dès 39 € TTC, prix affiché avant commande. Grille par zone et par délai.",
+    summary:
+      "Le tarif d'une course express en Île-de-France, zone par zone : Normal, Urgent et Super, et ce que comprend le prix affiché.",
+    intro:
+      "Une entreprise qui commande un coursier express veut un prix net, pas une fourchette. À Paris, une course Normal (livraison sous 3 h) coûte 28 € TTC, soit 23,33 € HT. Ce montant, comme celui des autres formules, s'affiche avant la validation de la commande.",
+    sections: [
+      {
+        heading: "Paris : trois formules, trois prix fixes",
+        paragraphs: [
+          "À Paris intramuros, la course Normal (3 h) est facturée 28 € TTC, la formule Urgent (1 h 30) 42 € TTC et la formule Super (1 h) 56 € TTC. Ces trois montants sont fixes et affichés avant la commande, pas estimés après coup.",
+          "Pour le détail de chaque formule et des exemples de courses, la page [prix coursier express Paris](/guides/prix-coursier-express-paris) reprend la grille zone par zone.",
+        ],
+        table: {
+          head: ["Formule", "Délai", "Prix TTC"],
+          rows: [
+            ["Normal", "3 h", "28 €"],
+            ["Urgent", "1 h 30", "42 €"],
+            ["Super", "1 h", "56 €"],
+          ],
+          note: "Paris intramuros. Prix par course, TVA 20 % comprise.",
+        },
+      },
+      {
+        heading: "Petite couronne (92, 93, 94) et grande couronne",
+        paragraphs: [
+          "Hors Paris, le calcul garde la même logique sur une autre base. En petite couronne, la course Normal démarre à 39 € TTC avec 8 km de route inclus, puis 2 € TTC par kilomètre supplémentaire. En Urgent, le départ est à 58,50 € TTC, puis 3 € TTC par kilomètre au-delà des 8 km inclus.",
+          "En grande couronne (77, 78, 91, 95), les montants sont plus élevés, car la distance moyenne entre enlèvement et livraison est plus grande. Le prix s'affiche dès que les deux adresses et le délai sont saisis. Les communes desservies sont détaillées sur la page [coursier Paris banlieue](/guides/coursier-paris-banlieue).",
+        ],
+      },
+      {
+        heading: "Ce qui ne change pas le prix",
+        paragraphs: [
+          "Le tarif dépend de deux variables observables : la zone et le délai. Il ne dépend pas du contenu de l'envoi. Un pli confidentiel, un dossier d'appel d'offres ou un colis de 18 kg sont facturés au même tarif, dans la même zone et pour le même délai.",
+          "La facturation se fait par course, et non par abonnement imposé. Pour les entreprises qui commandent régulièrement, un [compte entreprise](/services/compte-entreprise) donne accès à un tarif dégressif selon le volume mensuel et à une facturation à 30 jours.",
+          "Pour une entreprise, cela évite de négocier un devis avant chaque envoi : la grille est publique, et le montant découle de la zone et du délai choisis.",
+        ],
+      },
+      {
+        heading: "Ce que comprend le tarif affiché",
+        paragraphs: [
+          "Le montant affiché n'est pas un prix d'appel suivi de frais annexes. Il couvre l'enlèvement, le trajet direct jusqu'à la remise, et le suivi de la course en ligne. Une facture est émise pour chaque course, avec la TVA détaillée.",
+          "Si une course ne peut pas être tenue dans le délai demandé, cela se voit au moment de la commande : elle n'est pas lancée au tarif annoncé puis réajustée en cours de route. Si votre envoi dépasse 18 kg ou demande un véhicule spécifique, il vaut mieux le signaler avant de commander.",
+          "Le service de course dédiée fonctionne comme le transport de passagers à la course, sans circuit partagé. Par exemple, un [transfert gare Toulouse](https://roadnkool-vtc-chauffeur-toulouse.com/) proposé par Roadnkool, service de VTC, se facture de la même façon, à la course.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Le tarif change-t-il si l'envoi est confidentiel ou médical ?",
+        answer:
+          "Non, à zone et délai identiques, tant que le poids reste dans la limite de 18 kg. Pour les envois médicaux, vérifiez les conditions d'envoi avant de commander.",
+      },
+      {
+        question: "Existe-t-il un tarif dégressif pour les entreprises ?",
+        answer:
+          "Oui, avec un compte entreprise : le tarif baisse selon le volume mensuel de courses, et la facturation peut se faire à 30 jours.",
+      },
+      {
+        question: "Le prix est-il différent entre Paris et la banlieue ?",
+        answer:
+          "Oui. Paris part de 28 € TTC en Normal ; la petite couronne démarre à 39 € TTC avec 8 km inclus, puis 2 € TTC par kilomètre supplémentaire.",
+      },
+    ],
+    service: { href: "/tarifs", label: "Grille tarifaire" },
+    published: "2026-12-07",
+  },
 ];
 
 export const GUIDE_SLUGS = GUIDES.map((g) => g.slug);
