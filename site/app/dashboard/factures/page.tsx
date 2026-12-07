@@ -163,6 +163,47 @@ export default function FacturesPage() {
       </StatusPill>
     );
 
+  // Règlement par virement : copie référence, bénéficiaire, IBAN, BIC et montant en un clic.
+  const [copiedRef, setCopiedRef] = useState<string | null>(null);
+  const copyBank = async (reference: string, amount: number) => {
+    try {
+      const r = await fetch("/api/bank-details");
+      const d = r.ok ? await r.json() : null;
+      if (!d?.iban) return;
+      const text = [
+        `Référence à indiquer : ${reference}`,
+        `Bénéficiaire : ${d.holder}`,
+        `IBAN : ${d.iban}`,
+        d.bic ? `BIC : ${d.bic}` : null,
+        `Montant : ${eur(amount)}`,
+      ].filter(Boolean).join("\n");
+      await navigator.clipboard.writeText(text);
+      setCopiedRef(reference);
+      setTimeout(() => setCopiedRef(null), 2000);
+    } catch {
+      /* copie impossible : rien d'affiché */
+    }
+  };
+  const ReglementActions = ({ invoice }: { invoice: { number: string; amount: number; href: string; status: string } }) =>
+    invoice.status === "emise" || invoice.status === "echec" ? (
+      <div className="mt-1.5 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); copyBank(invoice.number, invoice.amount); }}
+          className="rounded-[4px] bg-ink px-2.5 py-1 text-[12px] font-bold text-white hover:bg-ink/80"
+        >
+          {copiedRef === invoice.number ? "Coordonnées copiées" : "Règlement par virement"}
+        </button>
+        <Link
+          href={invoice.href}
+          onClick={(e) => e.stopPropagation()}
+          className="rounded-[4px] border border-ink px-2.5 py-1 text-[12px] font-bold text-ink hover:bg-paper-card"
+        >
+          Règlement par carte
+        </Link>
+      </div>
+    ) : null;
+
   return (
     <PageShell
       eyebrow="Facturation & relevés"
@@ -263,7 +304,7 @@ export default function FacturesPage() {
                     <div className="text-sm font-extrabold text-ink">{eur(invoice.amount)} TTC</div>
                     <div className="text-[11px] font-medium text-muted">{eur(htOf(invoice.amount))} HT</div>
                   </td>
-                  <td className={`${TD} whitespace-nowrap`}><Status status={invoice.status} dueDate={invoice.dueDate} /></td>
+                  <td className={`${TD} whitespace-nowrap`}><Status status={invoice.status} dueDate={invoice.dueDate} /><ReglementActions invoice={invoice} /></td>
                   <td className={`${TD} text-right`}>
                     <ChevronRight size={18} className="text-label transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
                   </td>
@@ -280,6 +321,7 @@ export default function FacturesPage() {
                     <span className="font-mono text-[13px] font-bold">{invoice.number}</span>
                     <Status status={invoice.status} dueDate={invoice.dueDate} />
                   </div>
+                  <ReglementActions invoice={invoice} />
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-xs capitalize text-muted">{invoice.date} · {volume(invoice)}</span>
                     <div className="text-right">
