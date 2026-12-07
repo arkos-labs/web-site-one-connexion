@@ -185,7 +185,7 @@ export default function FacturesPage() {
     }
   };
   const ReglementActions = ({ invoice }: { invoice: { number: string; amount: number; href: string; status: string } }) =>
-    invoice.status === "emise" || invoice.status === "echec" ? (
+    !["payee", "rembourse", "en_cours", "emission", "envoi", "retenue"].includes(invoice.status) ? (
       <div className="mt-1.5 flex flex-wrap gap-2">
         <button
           type="button"
