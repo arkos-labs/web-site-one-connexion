@@ -66,7 +66,7 @@ export default function FacturesPage() {
 
         const { data } = await supabase
           .from("invoices")
-          .select("id, invoice_number, billing_period_start, status, total_amount, invoice_items(count)")
+          .select("id, invoice_number, billing_period_start, status, total_amount, pdf_url, invoice_items(count)")
           .eq("client_id", user.id)
           .order("billing_period_start", { ascending: false });
 
@@ -112,6 +112,7 @@ export default function FacturesPage() {
           navettes: 0,
           status: r.status as string,
           dueDate: null as string | null,
+          pdfUrl: (r.pdf_url as string | null) ?? null,
         })),
         ...orderRows.map((o) => ({
           id: o.id as string,
@@ -124,6 +125,7 @@ export default function FacturesPage() {
           navettes: 0,
           status: o.billing_status === "paye" ? "payee" : o.billing_status === "rembourse" ? "rembourse" : o.billing_status === "echec" ? "echec" : "emise",
           dueDate: (o.payment_due_date as string | null) ?? null,
+          pdfUrl: null as string | null,
         })),
       ].sort((a, b) => new Date(b.sortAt).getTime() - new Date(a.sortAt).getTime()),
     [rows, orderRows]
@@ -184,7 +186,7 @@ export default function FacturesPage() {
       /* copie impossible : rien d'affiché */
     }
   };
-  const ReglementActions = ({ invoice }: { invoice: { number: string; amount: number; href: string; status: string } }) =>
+  const ReglementActions = ({ invoice }: { invoice: { number: string; amount: number; href: string; status: string; pdfUrl: string | null } }) =>
     !["payee", "rembourse", "en_cours", "emission", "envoi", "retenue"].includes(invoice.status) ? (
       <div className="mt-1.5 flex flex-wrap gap-2">
         <button
@@ -201,6 +203,15 @@ export default function FacturesPage() {
         >
           Règlement par carte
         </Link>
+        <a
+          href={invoice.pdfUrl ?? invoice.href}
+          target={invoice.pdfUrl ? "_blank" : undefined}
+          rel={invoice.pdfUrl ? "noreferrer" : undefined}
+          onClick={(e) => e.stopPropagation()}
+          className="rounded-[4px] border border-line px-2.5 py-1 text-[12px] font-bold text-ink hover:bg-paper-card"
+        >
+          Télécharger la facture
+        </a>
       </div>
     ) : null;
 
