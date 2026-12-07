@@ -362,14 +362,14 @@ export default function FacturesPage() {
             role="dialog"
             aria-label="Règlement par virement"
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-md flex-col gap-4 overflow-y-auto bg-paper-card p-6 shadow-xl"
+            className="flex h-full w-full max-w-md flex-col gap-6 overflow-y-auto bg-white p-7 shadow-2xl"
           >
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Règlement</p>
-                <h2 className="text-lg font-extrabold text-ink">Règlement par virement</h2>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Facture {virement.reference}</p>
+                <h2 className="mt-1 text-xl font-extrabold text-ink">Règlement par virement</h2>
               </div>
-              <button type="button" onClick={() => setVirement(null)} aria-label="Fermer" className="rounded-[4px] p-1.5 text-ink hover:bg-line">
+              <button type="button" onClick={() => setVirement(null)} aria-label="Fermer" className="rounded-[4px] p-1.5 text-ink hover:bg-paper-card">
                 <X size={18} />
               </button>
             </div>
