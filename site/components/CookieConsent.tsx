@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { trackEvent } from "@/lib/track-event";
 
 // Cookies de mesure d'audience posés par Google Analytics, Microsoft Clarity et Contentsquare.
 const ANALYTICS_COOKIE = /^(_ga|_gid|_gat|_gcl|_clck|_clsk|CLID|ANONCHK|MR|MUID|SM|SRM_B|_cs)/;
@@ -45,6 +46,8 @@ export default function CookieConsent() {
       localStorage.setItem("oc_cookie_consent", value);
     } catch {}
     window.dispatchEvent(new Event("oc_consent_update"));
+    // Choix enregistré en agrégat (sans cookie, sans donnée personnelle) : affiché dans le tableau Telegram.
+    trackEvent(value === "all" ? "cookies_accept" : "cookies_refuse");
     setVisible(false);
     // Consentement retiré : on supprime les cookies de mesure d'audience déjà déposés et on recharge la page
     // pour que les outils déjà chargés s'arrêtent.
