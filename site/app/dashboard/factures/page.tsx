@@ -9,6 +9,8 @@ import { fetchSavedMethod, type SavedMethod } from "@/lib/saved-payment";
 import { PageShell, SearchInput, KpiStrip, StatusPill, EmptyState, LoadingState, TH, TD, BTN_PRIMARY, BTN_ACCENT } from "@/components/dashboard/ui";
 import { formatEur, htOf, normalizeOrderPriceTTC } from "@/lib/price-display";
 import { CLIENT_VISIBLE_ORDERS } from "@/lib/admin-order-filter";
+import VirementPanel from "@/components/dashboard/VirementPanel";
+import { X } from "lucide-react";
 
 const eur = (n: number) => `${formatEur(n)} €`;
 
@@ -66,7 +68,7 @@ export default function FacturesPage() {
 
         const { data } = await supabase
           .from("invoices")
-          .select("id, invoice_number, billing_period_start, status, total_amount, invoice_items(count)")
+          .select("id, invoice_number, billing_period_start, status, total_amount, pdf_url, hosted_invoice_url, invoice_items(count)")
           .eq("client_id", user.id)
           .order("billing_period_start", { ascending: false });
 
@@ -112,6 +114,8 @@ export default function FacturesPage() {
           navettes: 0,
           status: r.status as string,
           dueDate: null as string | null,
+          pdfUrl: (r.pdf_url as string | null) ?? null,
+          payUrl: (r.hosted_invoice_url as string | null) ?? null,
         })),
         ...orderRows.map((o) => ({
           id: o.id as string,
@@ -124,6 +128,8 @@ export default function FacturesPage() {
           navettes: 0,
           status: o.billing_status === "paye" ? "payee" : o.billing_status === "rembourse" ? "rembourse" : o.billing_status === "echec" ? "echec" : "emise",
           dueDate: (o.payment_due_date as string | null) ?? null,
+          pdfUrl: null as string | null,
+          payUrl: null as string | null,
         })),
       ].sort((a, b) => new Date(b.sortAt).getTime() - new Date(a.sortAt).getTime()),
     [rows, orderRows]
@@ -162,6 +168,62 @@ export default function FacturesPage() {
           : "À régler"}
       </StatusPill>
     );
+
+  // Règlement par virement : panneau latéral avec les coordonnées à copier, sans changer de page.
+  const [virement, setVirement] = useState<{ reference: string; amount: number } | null>(null);
+
+  // Règlement par carte : ouvre directement la facture Stripe (même onglet).
+  const payByCard = async (invoice: { id: string; href: string; payUrl: string | null }) => {
+    if (invoice.payUrl) {
+      window.location.href = invoice.payUrl;
+      return;
+    }
+    // Course : l'URL Stripe est lue à la demande, par la commande.
+    try {
+      const r = await fetch("/api/orders/invoice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: invoice.id }),
+      });
+      const d = r.ok ? await r.json() : null;
+      if (d?.invoice?.url) {
+        window.location.href = d.invoice.url;
+        return;
+      }
+    } catch {
+      /* ignoré : on reste sur la liste */
+    }
+    window.location.href = invoice.href;
+  };
+
+  const ReglementActions = ({ invoice }: { invoice: { id: string; number: string; amount: number; href: string; status: string; pdfUrl: string | null; payUrl: string | null } }) =>
+    !["payee", "rembourse", "en_cours", "emission", "envoi", "retenue"].includes(invoice.status) ? (
+      <div className="mt-1.5 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); setVirement({ reference: invoice.number, amount: invoice.amount }); }}
+          className="rounded-[4px] bg-ink px-2.5 py-1 text-[12px] font-bold text-white hover:bg-ink/80"
+        >
+          Règlement par virement
+        </button>
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); payByCard(invoice); }}
+          className="rounded-[4px] border border-ink px-2.5 py-1 text-[12px] font-bold text-ink hover:bg-paper-card"
+        >
+          Règlement par carte
+        </button>
+        <a
+          href={invoice.pdfUrl ?? invoice.href}
+          target={invoice.pdfUrl ? "_blank" : undefined}
+          rel={invoice.pdfUrl ? "noreferrer" : undefined}
+          onClick={(e) => e.stopPropagation()}
+          className="rounded-[4px] border border-line px-2.5 py-1 text-[12px] font-bold text-ink hover:bg-paper-card"
+        >
+          Télécharger la facture
+        </a>
+      </div>
+    ) : null;
 
   return (
     <PageShell
@@ -263,7 +325,7 @@ export default function FacturesPage() {
                     <div className="text-sm font-extrabold text-ink">{eur(invoice.amount)} TTC</div>
                     <div className="text-[11px] font-medium text-muted">{eur(htOf(invoice.amount))} HT</div>
                   </td>
-                  <td className={`${TD} whitespace-nowrap`}><Status status={invoice.status} dueDate={invoice.dueDate} /></td>
+                  <td className={`${TD} whitespace-nowrap`}><Status status={invoice.status} dueDate={invoice.dueDate} /><ReglementActions invoice={invoice} /></td>
                   <td className={`${TD} text-right`}>
                     <ChevronRight size={18} className="text-label transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
                   </td>
@@ -280,6 +342,7 @@ export default function FacturesPage() {
                     <span className="font-mono text-[13px] font-bold">{invoice.number}</span>
                     <Status status={invoice.status} dueDate={invoice.dueDate} />
                   </div>
+                  <ReglementActions invoice={invoice} />
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-xs capitalize text-muted">{invoice.date} · {volume(invoice)}</span>
                     <div className="text-right">
@@ -291,6 +354,27 @@ export default function FacturesPage() {
               </li>
             ))}
           </ul>
+        </div>
+      )}
+      {virement && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-ink/30" onClick={() => setVirement(null)}>
+          <aside
+            role="dialog"
+            aria-label="Règlement par virement"
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-full w-full max-w-md flex-col gap-6 overflow-y-auto bg-white p-7 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Facture {virement.reference}</p>
+                <h2 className="mt-1 text-xl font-extrabold text-ink">Règlement par virement</h2>
+              </div>
+              <button type="button" onClick={() => setVirement(null)} aria-label="Fermer" className="rounded-[4px] p-1.5 text-ink hover:bg-paper-card">
+                <X size={18} />
+              </button>
+            </div>
+            <VirementPanel reference={virement.reference} amountTTC={virement.amount} />
+          </aside>
         </div>
       )}
     </PageShell>

@@ -272,6 +272,14 @@ export default function Footer() {
               {l.label}
             </Link>
           ))}
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("oc_open_cookie_settings"))}
+            className="font-mono text-[11px] tracking-[0.12em] uppercase transition-colors hover:!text-[rgba(244,242,238,0.5)]"
+            style={{ color: "rgba(244,242,238,0.25)", background: "none", border: 0, padding: 0, cursor: "pointer" }}
+          >
+            Gérer mes cookies
+          </button>
         </div>
       </div>
     </footer>

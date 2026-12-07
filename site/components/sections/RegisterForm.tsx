@@ -30,6 +30,8 @@ export default function RegisterForm() {
   const [siret, setSiret] = useState("");
   const [raisonSociale, setRaisonSociale] = useState("");
   const [adresseFacturation, setAdresseFacturation] = useState("");
+  const [codePostal, setCodePostal] = useState("");
+  const [ville, setVille] = useState("");
   const [tva, setTva] = useState("");
 
   const [error, setError] = useState<string | null>(null);
@@ -67,6 +69,9 @@ export default function RegisterForm() {
         // Raison sociale officielle (Sirene) remplie automatiquement, adresse si le champ est vide.
         if (result.sireneData.raison_sociale) setRaisonSociale(result.sireneData.raison_sociale);
         if (result.sireneData.adresse && !adresseFacturation.trim()) setAdresseFacturation(result.sireneData.adresse);
+        // Code postal et ville issus de Sirene, remplis automatiquement.
+        if (result.sireneData.code_postal) setCodePostal(result.sireneData.code_postal);
+        if (result.sireneData.ville) setVille(result.sireneData.ville);
         setError(null);
       } else {
         setError(result.errors?.join(" ") || "SIRET invalide.");
@@ -101,6 +106,10 @@ export default function RegisterForm() {
         setError("Adresse de facturation obligatoire.");
         return;
       }
+      if (!codePostal.trim() || !ville.trim()) {
+        setError("Code postal et ville obligatoires.");
+        return;
+      }
       if (!tva) {
         setError("SIRET non validé. Cliquez sur 'Vérifier SIRET' d'abord.");
         return;
@@ -121,6 +130,8 @@ export default function RegisterForm() {
           siret: accountType === "pro" ? siret : null,
           raison_sociale: accountType === "pro" ? raisonSociale : null,
           adresse_facturation: accountType === "pro" ? adresseFacturation : null,
+          code_postal: accountType === "pro" ? codePostal : null,
+          ville: accountType === "pro" ? ville : null,
           tva_number: accountType === "pro" ? tva : null,
         },
       },
@@ -329,12 +340,40 @@ export default function RegisterForm() {
                     <label className="text-xs font-bold uppercase tracking-wider text-muted">Adresse de Facturation <span className="text-accent">*</span></label>
                     <input
                       type="text"
-                      placeholder="ex. 123 Rue de la Paix, 75000 Paris"
+                      placeholder="ex. 123 Rue de la Paix"
                       value={adresseFacturation}
                       onChange={(e) => setAdresseFacturation(e.target.value)}
                       className="w-full rounded-[4px] border border-line bg-transparent px-4 py-2.5 text-sm text-ink placeholder:text-label focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
                       required
                     />
+                  </div>
+
+                  {/* Code postal et ville (remplis automatiquement avec le SIRET) */}
+                  <div className="grid grid-cols-[120px_1fr] gap-2">
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold uppercase tracking-wider text-muted">Code postal <span className="text-accent">*</span></label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="75000"
+                        value={codePostal}
+                        onChange={(e) => setCodePostal(e.target.value.replace(/\D/g, "").slice(0, 5))}
+                        maxLength={5}
+                        className="w-full rounded-[4px] border border-line bg-transparent px-4 py-2.5 text-sm text-ink placeholder:text-label focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                        required
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold uppercase tracking-wider text-muted">Ville <span className="text-accent">*</span></label>
+                      <input
+                        type="text"
+                        placeholder="Paris"
+                        value={ville}
+                        onChange={(e) => setVille(e.target.value)}
+                        className="w-full rounded-[4px] border border-line bg-transparent px-4 py-2.5 text-sm text-ink placeholder:text-label focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                        required
+                      />
+                    </div>
                   </div>
 
                   {/* TVA (lecture seule) */}

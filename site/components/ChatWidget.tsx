@@ -37,6 +37,8 @@ export default function ChatWidget() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [callback, setCallback] = useState(false);
+  // Téléphone : le bouton reste caché tant que le visiteur est dans le haut de page, pour ne pas couvrir « Commander ma course ».
+  const [scrolled, setScrolled] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -48,6 +50,13 @@ export default function ChatWidget() {
     const top = last && messages[messages.length - 1]?.role === "assistant" && !callback ? last.offsetTop - 12 : list.scrollHeight;
     list.scrollTo({ top, behavior: "smooth" });
   }, [messages, loading, callback]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 700);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -121,7 +130,7 @@ export default function ChatWidget() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Ouvrir l'assistant"
-          className={`fixed right-4 z-[45] flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-lg shadow-black/25 transition hover:bg-accent-dark md:bottom-6 md:right-6 ${aboveActionBar ? "bottom-[92px]" : "bottom-4"}`}
+          className={`fixed right-4 z-[45] flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-lg shadow-black/25 transition hover:bg-accent-dark md:bottom-6 md:right-6 ${scrolled || pathname !== "/" ? "" : "max-md:hidden"} ${aboveActionBar ? "bottom-[92px]" : "bottom-4"}`}
           style={aboveActionBar ? undefined : { marginBottom: "env(safe-area-inset-bottom)" }}
         >
           <MessageCircle size={26} />

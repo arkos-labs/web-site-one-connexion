@@ -35,6 +35,7 @@ export default function ContactPage() {
       });
       if (!res.ok) throw new Error();
       trackEvent("demande_devis", { form: "contact" });
+      trackEvent("generate_lead", { form: "contact" });
       setIsSubmitted(true);
       setFormData({ name: "", email: "", company: "", phone: "", pickupCity: "", shipment: "", message: "", website: "" });
     } catch {

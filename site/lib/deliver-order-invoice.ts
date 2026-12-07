@@ -116,12 +116,9 @@ export async function deliverOrderInvoice(supabase: SupabaseClient, stripe: Stri
       const taxRate = await vatRateId(stripe);
       const delivered = o.delivered_at ? fr(new Date(o.delivered_at)) : fr(new Date());
 
-      // Facture à régler : le client choisit sur la page de la facture, carte ou virement (IBAN dédié).
+      // Facture à régler : carte uniquement ; le virement se fait depuis la banque du client, hors Stripe.
       const payBy: Stripe.InvoiceCreateParams['payment_settings'] = unpaid ? {
-        payment_method_types: ['card', 'customer_balance'],
-        payment_method_options: {
-          customer_balance: { funding_type: 'bank_transfer', bank_transfer: { type: 'eu_bank_transfer', eu_bank_transfer: { country: 'FR' } } },
-        },
+        payment_method_types: ['card'],
       } : undefined;
       const createDraft = (paymentSettings: typeof payBy, key: string) => stripe.invoices.create(
         {
