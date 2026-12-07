@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams, usePathname } from "next/navigation";
-import { CreditCard, Download, ExternalLink } from "lucide-react";
+import { CreditCard, Download, ExternalLink, Copy, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { PageShell, KpiStrip, StatusPill, ErrorState, LoadingState, TH, TD, BTN_ACCENT } from "@/components/dashboard/ui";
 import { htOf, normalizeOrderPriceTTC } from "@/lib/price-display";
@@ -89,6 +89,33 @@ export default function FactureDetailsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [invoiceId]);
 
+  // Virement : toutes les coordonnées copiées d'un coup (coordonnées lues côté serveur).
+  const [bankCopied, setBankCopied] = useState(false);
+  const [bankError, setBankError] = useState<string | null>(null);
+  const copyBankDetails = async () => {
+    setBankError(null);
+    try {
+      const r = await fetch("/api/bank-details");
+      const d = r.ok ? await r.json() : null;
+      if (!d?.iban || !invoice) {
+        setBankError("Coordonnées bancaires indisponibles.");
+        return;
+      }
+      const text = [
+        `Référence à indiquer : ${invoice.number}`,
+        `Bénéficiaire : ${d.holder}`,
+        `IBAN : ${d.iban}`,
+        d.bic ? `BIC : ${d.bic}` : null,
+        `Montant : ${invoice.total.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`,
+      ].filter(Boolean).join("\n");
+      await navigator.clipboard.writeText(text);
+      setBankCopied(true);
+      setTimeout(() => setBankCopied(false), 2000);
+    } catch {
+      setBankError("Copie impossible, réessayez.");
+    }
+  };
+
   const back = adminView
     ? { href: clientId ? `/admin/clients/${clientId}` : "/admin/clients", label: "Fiche client" }
     : { href: "/dashboard/factures", label: "Vos factures" };
@@ -150,11 +177,20 @@ export default function FactureDetailsPage() {
           <StatusPill tone={invoice.status === "payee" ? "green" : invoice.status === "echec" ? "red" : invoice.status === "emise" ? "orange" : "blue"}>
             {invoice.status === "payee" ? "Réglée" : invoice.status === "echec" ? "Paiement échoué" : invoice.status === "emise" ? "À régler" : "En cours"}
           </StatusPill>
-          {unpaid && invoice.payUrl && (
-            <a href={invoice.payUrl} target="_blank" rel="noreferrer" className={BTN_ACCENT}>
-              <CreditCard size={16} strokeWidth={2.5} />
-              Payer la facture
-            </a>
+          {unpaid && (
+            <>
+              <button type="button" onClick={copyBankDetails} className={BTN_ACCENT}>
+                {bankCopied ? <Check size={16} strokeWidth={2.5} /> : <Copy size={16} strokeWidth={2.5} />}
+                {bankCopied ? "Coordonnées copiées" : "Règlement par virement"}
+              </button>
+              {invoice.payUrl && (
+                <a href={invoice.payUrl} target="_blank" rel="noreferrer" className={BTN_ACCENT}>
+                  <CreditCard size={16} strokeWidth={2.5} />
+                  Règlement par carte
+                </a>
+              )}
+              {bankError && <span role="alert" className="text-[13px] font-semibold text-red-700">{bankError}</span>}
+            </>
           )}
           {/* La facture est celle de Stripe : on ouvre et télécharge exactement ce document. */}
           {!unpaid && invoice.payUrl && (

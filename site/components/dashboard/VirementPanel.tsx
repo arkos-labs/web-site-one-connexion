@@ -51,7 +51,7 @@ export default function VirementPanel({ reference, amountTTC, dueDate }: { refer
   const montant = amountTTC.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
   return (
     <section className="rounded-[4px] border border-line bg-white p-4 text-ink">
-      <h2 className="text-sm font-extrabold">Payer par virement</h2>
+      <h2 className="text-sm font-extrabold">Règlement par virement</h2>
       <p className="mt-1 text-xs leading-relaxed text-muted">
         Faites un virement depuis votre banque, sans frais. Indiquez la référence de la course pour qu&apos;on la retrouve.
       </p>
