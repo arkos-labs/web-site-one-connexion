@@ -1,15 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Copy, Check } from "lucide-react";
 
 /**
  * Règlement par virement direct depuis la banque du client : pas de frais de paiement.
- * Coordonnées lues dans les variables d'environnement (NEXT_PUBLIC_BANK_*). Sans IBAN, rien n'est affiché.
+ * Coordonnées lues côté serveur (/api/bank-details, variables BANK_*). Sans IBAN, rien n'est affiché.
  */
-const HOLDER = process.env.NEXT_PUBLIC_BANK_HOLDER ?? "";
-const IBAN = process.env.NEXT_PUBLIC_BANK_IBAN ?? "";
-const BIC = process.env.NEXT_PUBLIC_BANK_BIC ?? "";
+type Bank = { holder: string; iban: string; bic: string };
 
 function CopyRow({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   const [copied, setCopied] = useState(false);
@@ -42,7 +40,14 @@ function CopyRow({ label, value, highlight }: { label: string; value: string; hi
 }
 
 export default function VirementPanel({ reference, amountTTC, dueDate }: { reference: string; amountTTC: number; dueDate?: string | null }) {
-  if (!IBAN) return null;
+  const [bank, setBank] = useState<Bank | null>(null);
+  useEffect(() => {
+    fetch("/api/bank-details")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && d.iban && setBank({ holder: d.holder, iban: d.iban, bic: d.bic }))
+      .catch(() => {});
+  }, []);
+  if (!bank) return null;
   const montant = amountTTC.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
   return (
     <section className="rounded-[4px] border border-line bg-white p-4 text-ink">
@@ -52,9 +57,9 @@ export default function VirementPanel({ reference, amountTTC, dueDate }: { refer
       </p>
       <div className="mt-3 flex flex-col gap-2">
         <CopyRow label="Référence à indiquer" value={reference} highlight />
-        <CopyRow label="Bénéficiaire" value={HOLDER} />
-        <CopyRow label="IBAN" value={IBAN} />
-        {BIC && <CopyRow label="BIC" value={BIC} />}
+        <CopyRow label="Bénéficiaire" value={bank.holder} />
+        <CopyRow label="IBAN" value={bank.iban} />
+        {bank.bic && <CopyRow label="BIC" value={bank.bic} />}
         <CopyRow label="Montant" value={montant} />
       </div>
       {dueDate && (
