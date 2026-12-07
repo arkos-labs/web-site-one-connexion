@@ -9,6 +9,8 @@ import { fetchSavedMethod, type SavedMethod } from "@/lib/saved-payment";
 import { PageShell, SearchInput, KpiStrip, StatusPill, EmptyState, LoadingState, TH, TD, BTN_PRIMARY, BTN_ACCENT } from "@/components/dashboard/ui";
 import { formatEur, htOf, normalizeOrderPriceTTC } from "@/lib/price-display";
 import { CLIENT_VISIBLE_ORDERS } from "@/lib/admin-order-filter";
+import VirementPanel from "@/components/dashboard/VirementPanel";
+import { X } from "lucide-react";
 
 const eur = (n: number) => `${formatEur(n)} €`;
 
@@ -165,36 +167,18 @@ export default function FacturesPage() {
       </StatusPill>
     );
 
-  // Règlement par virement : copie référence, bénéficiaire, IBAN, BIC et montant en un clic.
-  const [copiedRef, setCopiedRef] = useState<string | null>(null);
-  const copyBank = async (reference: string, amount: number) => {
-    try {
-      const r = await fetch("/api/bank-details");
-      const d = r.ok ? await r.json() : null;
-      if (!d?.iban) return;
-      const text = [
-        `Référence à indiquer : ${reference}`,
-        `Bénéficiaire : ${d.holder}`,
-        `IBAN : ${d.iban}`,
-        d.bic ? `BIC : ${d.bic}` : null,
-        `Montant : ${eur(amount)}`,
-      ].filter(Boolean).join("\n");
-      await navigator.clipboard.writeText(text);
-      setCopiedRef(reference);
-      setTimeout(() => setCopiedRef(null), 2000);
-    } catch {
-      /* copie impossible : rien d'affiché */
-    }
-  };
+  // Règlement par virement : panneau latéral avec les coordonnées à copier, sans changer de page.
+  const [virement, setVirement] = useState<{ reference: string; amount: number } | null>(null);
+
   const ReglementActions = ({ invoice }: { invoice: { number: string; amount: number; href: string; status: string; pdfUrl: string | null } }) =>
     !["payee", "rembourse", "en_cours", "emission", "envoi", "retenue"].includes(invoice.status) ? (
       <div className="mt-1.5 flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={(e) => { e.stopPropagation(); copyBank(invoice.number, invoice.amount); }}
+          onClick={(e) => { e.stopPropagation(); setVirement({ reference: invoice.number, amount: invoice.amount }); }}
           className="rounded-[4px] bg-ink px-2.5 py-1 text-[12px] font-bold text-white hover:bg-ink/80"
         >
-          {copiedRef === invoice.number ? "Coordonnées copiées" : "Règlement par virement"}
+          Règlement par virement
         </button>
         <Link
           href={invoice.href}
@@ -344,6 +328,27 @@ export default function FacturesPage() {
               </li>
             ))}
           </ul>
+        </div>
+      )}
+      {virement && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-ink/30" onClick={() => setVirement(null)}>
+          <aside
+            role="dialog"
+            aria-label="Règlement par virement"
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-full w-full max-w-md flex-col gap-4 overflow-y-auto bg-paper-card p-6 shadow-xl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Règlement</p>
+                <h2 className="text-lg font-extrabold text-ink">Règlement par virement</h2>
+              </div>
+              <button type="button" onClick={() => setVirement(null)} aria-label="Fermer" className="rounded-[4px] p-1.5 text-ink hover:bg-line">
+                <X size={18} />
+              </button>
+            </div>
+            <VirementPanel reference={virement.reference} amountTTC={virement.amount} />
+          </aside>
         </div>
       )}
     </PageShell>
