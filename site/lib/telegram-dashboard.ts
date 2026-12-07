@@ -62,6 +62,7 @@ export type Parcours = {
   blocages: { message: string; visiteurs: number }[];
   pages: { path: string; visiteurs: number }[];
   adresses: { enlevement: number; livraison: number };
+  cookies: { acceptes: number; refuses: number };
 };
 
 type FunnelRow = { event: string; step: number | null; detail: string | null; visiteurs: number };
@@ -93,6 +94,7 @@ async function fetchParcours(today: string): Promise<Parcours | null> {
   return {
     pages,
     adresses: { enlevement: visiteurs("order_address_pickup"), livraison: visiteurs("order_address_dropoff") },
+    cookies: { acceptes: visiteurs("cookies_accept"), refuses: visiteurs("cookies_refuse") },
     ouverts: visiteurs("order_open"),
     etape2: visiteurs("order_step", 2),
     etape3: visiteurs("order_step", 3),
@@ -192,10 +194,14 @@ export function renderDashboard(k: Kpis, now = new Date()) {
 }
 
 function renderParcours(p: Parcours | null): string[] {
-  if (!p || (p.ouverts === 0 && p.pages.length === 0)) return [];
+  const choix = p ? p.cookies.acceptes + p.cookies.refuses : 0;
+  if (!p || (p.ouverts === 0 && p.pages.length === 0 && choix === 0)) return [];
   const lignes = [""];
   if (p.pages.length) {
     lignes.push(`📄 Pages vues (visiteurs) : ${p.pages.map((g) => `${escapeHtml(g.path)} <b>${g.visiteurs}</b>`).join(" · ")}`);
+  }
+  if (choix > 0) {
+    lignes.push(`🍪 Cookies (visiteurs) : acceptés <b>${p.cookies.acceptes}</b> · refusés <b>${p.cookies.refuses}</b>`);
   }
   if (p.ouverts > 0) {
     lignes.push(

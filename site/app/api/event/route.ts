@@ -12,6 +12,8 @@ const EVENTS = new Set([
   "order_submit",      // envoi lancé (passé la validation)
   "order_checkout",    // redirection vers Stripe
   "order_submitted",   // commande enregistrée (virement, ou paiement à 1 clic)
+  "cookies_accept",    // bouton « Tout accepter » de la fenêtre cookies
+  "cookies_refuse",    // bouton « Refuser » de la fenêtre cookies
 ]);
 
 // Enregistre une étape du parcours, sans cookie et sans donnée personnelle (cf. migration site_events).
