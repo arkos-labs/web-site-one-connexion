@@ -1605,7 +1605,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Comparer les solutions un dimanche à Paris",
         paragraphs: [
-          "Toutes les solutions de transport ne fonctionnent pas le dimanche. Le tableau compare la disponibilité et l'usage de chacune.",
+          "Toutes les solutions de transport ne fonctionnent pas le dimanche. Le tableau compare la disponibilité et l'usage de chacune. Pour la navette aéroport, [Ozeroute](https://ozeroute.com/) assure la liaison vers Paris CDG les dimanches comme les autres jours, mais elle déplace des voyageurs sur un itinéraire fixe, pas un pli ou un colis vers une adresse choisie.",
         ],
         table: {
           head: ["Solution", "Disponibilité le dimanche", "Mode de prise en charge", "Adaptée à"],
