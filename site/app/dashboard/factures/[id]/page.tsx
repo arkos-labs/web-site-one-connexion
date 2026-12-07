@@ -181,12 +181,12 @@ export default function FactureDetailsPage() {
             <>
               <button type="button" onClick={copyBankDetails} className={BTN_ACCENT}>
                 {bankCopied ? <Check size={16} strokeWidth={2.5} /> : <Copy size={16} strokeWidth={2.5} />}
-                {bankCopied ? "Coordonnées copiées" : "Payer par virement"}
+                {bankCopied ? "Coordonnées copiées" : "Règlement par virement"}
               </button>
               {invoice.payUrl && (
                 <a href={invoice.payUrl} target="_blank" rel="noreferrer" className={BTN_ACCENT}>
                   <CreditCard size={16} strokeWidth={2.5} />
-                  Payer par carte
+                  Règlement par carte
                 </a>
               )}
               {bankError && <span role="alert" className="text-[13px] font-semibold text-red-700">{bankError}</span>}
