@@ -1561,6 +1561,102 @@ export const GUIDES: Guide[] = [
     service: { href: "/tarifs", label: "Grille tarifaire" },
     published: "2026-12-07",
   },
+  {
+    slug: "livraison-coursier-dimanche-paris",
+    title: "Livraison par coursier un dimanche à Paris : ce qui change",
+    h1: "Livraison par coursier le dimanche à Paris : ce qui change",
+    seoTitle: "Coursier dimanche Paris : livraison, délais et prix",
+    description:
+      "Un coursier livre le dimanche à Paris en course dédiée, de 8h à 23h, sans majoration. Disponibilité, destinataires fermés et cas d'usage.",
+    summary:
+      "Livraison un dimanche à Paris : disponibilité réelle, prix identique à la semaine, cas où une course sert, et erreurs à éviter.",
+    intro:
+      "Une entreprise qui envoie un document ou un colis un dimanche à Paris ne le fait presque jamais par confort : c'est souvent une urgence qui ne peut pas attendre le lundi matin. Oui, un coursier peut livrer le dimanche, en course dédiée, dans la plage de 8h à 23h. Reste à savoir ce que cela change pour les délais, le prix et les cas où ça ne sert à rien.",
+    sections: [
+      {
+        heading: "Un coursier livre le dimanche, sous conditions",
+        paragraphs: [
+          "Un coursier peut effectuer une livraison le dimanche à Paris, à condition que la course reste dans la plage de 8h à 23h et qu'un coursier soit disponible au moment de la commande.",
+          "Le dimanche n'est pas un jour fermé, mais la disponibilité n'est pas celle d'un mardi après-midi : moins de coursiers circulent. Avant de valider, la faisabilité et le prix sont confirmés. Si aucun coursier n'est libre dans la zone demandée au moment de la commande, la course n'est pas lancée, dimanche comme un autre jour.",
+          "La disponibilité concerne le transport, pas l'ouverture du lieu de destination. Un tribunal, une étude notariale ou un cabinet fermé le dimanche reste fermé : la course peut avoir lieu, mais la remise en main propre à un interlocuteur absent ne sera pas possible.",
+        ],
+      },
+      {
+        heading: "Comment se déroule une course dédiée un dimanche",
+        paragraphs: [
+          "Le déroulement ne diffère pas fondamentalement de la semaine. Chaque envoi reste seul dans son trajet, sans attendre qu'un autre colis complète la tournée.",
+        ],
+        list: [
+          "Entrez les deux adresses et le délai souhaité. Le prix s'affiche avant toute validation.",
+          "La disponibilité est vérifiée pour le créneau demandé, dimanche inclus.",
+          "Un coursier est affecté et passe chercher l'envoi en moins de 45 minutes, une fois la course confirmée.",
+          "Le trajet se fait en direct, sans centre de tri ni regroupement avec d'autres colis.",
+          "La remise est horodatée, et le suivi reste consultable en ligne jusqu'à la livraison.",
+        ],
+      },
+      {
+        heading: "Qui a réellement besoin d'une livraison le dimanche",
+        paragraphs: [
+          "Un laboratoire qui reçoit un échantillon le dimanche matin et doit le faire analyser rapidement ne peut pas attendre le lundi. Un e-commerçant qui a promis une livraison le week-end se trouve dans la même situation. Un cabinet d'avocats face à une signature urgente avant une audience du lundi matin cherchera aussi une solution immédiate, même si le dépôt officiel attendra l'ouverture des juridictions.",
+          "En revanche, une entreprise qui gère une tournée régulière, des plis administratifs non urgents ou des envois planifiés plusieurs jours à l'avance n'a pas de raison de payer pour une livraison dominicale. Ce n'est pas le bon cas d'usage.",
+          "Le risque de ne trouver aucun coursier le dimanche est réel. La confirmation de faisabilité avant validation sert justement à ne pas s'engager sur une promesse qui ne tiendra pas. Pour un pli confidentiel, la méthode est détaillée dans le guide [envoi sous pli confidentiel à Paris](/guides/envoyer-un-pli-confidentiel-paris).",
+        ],
+      },
+      {
+        heading: "Comparer les solutions un dimanche à Paris",
+        paragraphs: [
+          "Toutes les solutions de transport ne fonctionnent pas le dimanche. Le tableau compare la disponibilité et l'usage de chacune.",
+        ],
+        table: {
+          head: ["Solution", "Disponibilité le dimanche", "Mode de prise en charge", "Adaptée à"],
+          rows: [
+            ["Coursier en course dédiée", "7j/7, 8h-23h, selon disponibilité au moment de la commande", "Un seul envoi par trajet, sans regroupement", "Plis urgents, prélèvements, colis e-commerce"],
+            ["Taxi-moto", "Variable selon les sociétés", "Transport de personnes, colis parfois en complément", "Déplacement d'un salarié, pas un fret dédié"],
+            ["Tournée groupée ou messagerie classique", "Souvent réduite ou fermée", "Plusieurs arrêts, tournée mutualisée", "Volumes importants, délais non urgents"],
+            ["Navette aéroport partagée", "Oui, liaisons maintenues le week-end", "Trajet partagé entre voyageurs", "Déplacement de personnes vers un aéroport"],
+          ],
+          note: "Les pratiques des autres prestataires sont données à titre indicatif et peuvent changer.",
+        },
+      },
+      {
+        heading: "Les erreurs qui font rater une livraison du dimanche",
+        paragraphs: [
+          "Trois erreurs reviennent souvent. Supposer qu'un dimanche fonctionne comme un mercredi : moins de coursiers tournent, et la faisabilité doit être confirmée avant d'annoncer quoi que ce soit au client final. Envoyer un acte à une administration fermée : vérifier l'ouverture du destinataire reste la responsabilité de l'expéditeur. Commander en fin de créneau : plus la demande arrive tard dans la plage horaire, plus la marge se réduit. Si une remise doit partir avant une heure précise, passez la commande dès que le besoin est identifié.",
+        ],
+      },
+      {
+        heading: "Le dimanche n'entraîne aucune majoration",
+        paragraphs: [
+          "La grille tarifaire ne contient pas de ligne « majoration dimanche ». Le prix dépend de la zone et du délai choisi, pas du jour. À Paris, une course Normal reste à 28 € TTC, Urgent à 42 € TTC et Super à 56 € TTC, dimanche compris. En petite couronne, la formule Normal démarre à 39 € TTC, avec le même calcul au kilomètre qu'en semaine au-delà de la distance incluse.",
+          "Pour budgéter une astreinte le week-end, une entreprise peut donc utiliser la grille habituelle, sans marge supplémentaire. Le détail des montants figure dans le guide [prix coursier express Paris](/guides/prix-coursier-express-paris), et la [grille tarifaire](/tarifs) complète les formules.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Un coursier peut-il livrer un dimanche hors de Paris intramuros ?",
+        answer:
+          "Oui, la même logique de course dédiée s'applique en petite et grande couronne, dans les mêmes horaires de 8h à 23h, sous réserve de disponibilité au moment de la demande.",
+      },
+      {
+        question: "Le prix est-il plus élevé le dimanche ?",
+        answer:
+          "Non. La grille ne distingue pas les jours de la semaine : le prix dépend de la zone et du délai choisi (Normal, Urgent ou Super).",
+      },
+      {
+        question: "Que se passe-t-il si aucun coursier n'est disponible ?",
+        answer:
+          "La faisabilité est vérifiée avant d'engager la course. Si aucun coursier n'est libre dans la zone au moment de la commande, la course ne peut pas être confirmée : mieux vaut passer la demande tôt.",
+      },
+      {
+        question: "Un prélèvement médical peut-il être transporté un dimanche ?",
+        answer:
+          "Oui, une course dédiée permet d'acheminer un prélèvement le dimanche selon les mêmes principes qu'en semaine, sans attente liée à d'autres envois.",
+      },
+    ],
+    service: { href: "/tarifs", label: "Grille tarifaire" },
+    published: "2026-12-08",
+  },
 ];
 
 export const GUIDE_SLUGS = GUIDES.map((g) => g.slug);
