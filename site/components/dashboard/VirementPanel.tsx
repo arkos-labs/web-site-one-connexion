@@ -9,7 +9,7 @@ import { Copy, Check } from "lucide-react";
  */
 type Bank = { holder: string; iban: string; bic: string };
 
-function CopyRow({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
+function CopyRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -21,18 +21,18 @@ function CopyRow({ label, value, highlight }: { label: string; value: string; hi
     }
   };
   return (
-    <div className={`flex items-center justify-between gap-3 rounded-[4px] border px-3 py-2.5 ${highlight ? "border-accent bg-accent/5" : "border-line"}`}>
+    <div className="flex items-center justify-between gap-4 px-4 py-3">
       <div className="min-w-0">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</div>
-        <div className={`truncate font-mono text-[13px] font-bold ${highlight ? "text-accent-dark" : "text-ink"}`}>{value}</div>
+        <div className="text-[11px] font-medium text-muted">{label}</div>
+        <div className={`mt-0.5 break-all font-mono text-[13px] ${strong ? "font-bold text-ink" : "text-ink"}`}>{value}</div>
       </div>
       <button
         type="button"
         onClick={copy}
         aria-label={`Copier ${label}`}
-        className="flex h-8 shrink-0 items-center gap-1.5 rounded-[4px] bg-ink px-2.5 text-[12px] font-bold text-white hover:bg-ink/80"
+        className="flex h-8 shrink-0 items-center gap-1.5 rounded-[4px] border border-line bg-white px-2.5 text-[12px] font-semibold text-ink hover:border-ink"
       >
-        {copied ? <Check size={13} /> : <Copy size={13} />}
+        {copied ? <Check size={13} className="text-green-700" /> : <Copy size={13} />}
         {copied ? "Copié" : "Copier"}
       </button>
     </div>
@@ -50,23 +50,38 @@ export default function VirementPanel({ reference, amountTTC, dueDate }: { refer
   if (!bank) return null;
   const montant = amountTTC.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
   return (
-    <section className="rounded-[4px] border border-line bg-white p-4 text-ink">
-      <h2 className="text-sm font-extrabold">Règlement par virement</h2>
-      <p className="mt-1 text-xs leading-relaxed text-muted">
-        Faites un virement depuis votre banque, sans frais. Indiquez la référence de la course pour qu&apos;on la retrouve.
-      </p>
-      <div className="mt-3 flex flex-col gap-2">
-        <CopyRow label="Référence à indiquer" value={reference} highlight />
+    <section className="flex flex-col gap-5 text-ink">
+      <div>
+        <p className="text-[13px] leading-relaxed text-muted">
+          Faites un virement depuis votre banque, sans frais. Indiquez la référence ci-dessous pour que nous retrouvions votre règlement.
+        </p>
+      </div>
+
+      <div className="flex items-end justify-between gap-4 border-b border-line pb-4">
+        <div>
+          <div className="text-[11px] font-medium text-muted">Montant à régler</div>
+          <div className="mt-0.5 text-2xl font-extrabold tabular-nums">{montant}</div>
+        </div>
+        {dueDate && (
+          <div className="text-right">
+            <div className="text-[11px] font-medium text-muted">Échéance</div>
+            <div className="mt-0.5 text-[13px] font-semibold">
+              {new Date(`${dueDate}T00:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="divide-y divide-line overflow-hidden rounded-[4px] border border-line bg-white">
+        <CopyRow label="Référence à indiquer" value={reference} strong />
         <CopyRow label="Bénéficiaire" value={bank.holder} />
         <CopyRow label="IBAN" value={bank.iban} />
         {bank.bic && <CopyRow label="BIC" value={bank.bic} />}
-        <CopyRow label="Montant" value={montant} />
       </div>
-      {dueDate && (
-        <p className="mt-3 text-[11px] text-muted">
-          À régler avant le {new Date(`${dueDate}T00:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.
-        </p>
-      )}
+
+      <p className="text-[12px] leading-relaxed text-muted">
+        Le virement doit provenir du compte de votre société, au nom de votre société.
+      </p>
     </section>
   );
 }
