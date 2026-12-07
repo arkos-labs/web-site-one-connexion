@@ -1605,18 +1605,8 @@ export const GUIDES: Guide[] = [
       {
         heading: "Comparer les solutions un dimanche à Paris",
         paragraphs: [
-          "Toutes les solutions de transport ne fonctionnent pas le dimanche. Le tableau compare la disponibilité et l'usage de chacune. Pour la navette aéroport, [Ozeroute](https://ozeroute.com/) assure la liaison vers Paris CDG les dimanches comme les autres jours, mais elle déplace des voyageurs sur un itinéraire fixe, pas un pli ou un colis vers une adresse choisie.",
+          "Toutes les solutions de transport ne fonctionnent pas le dimanche. Pour la navette aéroport, [Ozeroute](https://ozeroute.com/) assure la liaison vers Paris CDG les dimanches comme les autres jours, mais elle déplace des voyageurs sur un itinéraire fixe, pas un pli ou un colis vers une adresse choisie.",
         ],
-        table: {
-          head: ["Solution", "Disponibilité le dimanche", "Mode de prise en charge", "Adaptée à"],
-          rows: [
-            ["Coursier en course dédiée", "7j/7, 8h-23h, selon disponibilité au moment de la commande", "Un seul envoi par trajet, sans regroupement", "Plis urgents, prélèvements, colis e-commerce"],
-            ["Taxi-moto", "Variable selon les sociétés", "Transport de personnes, colis parfois en complément", "Déplacement d'un salarié, pas un fret dédié"],
-            ["Tournée groupée ou messagerie classique", "Souvent réduite ou fermée", "Plusieurs arrêts, tournée mutualisée", "Volumes importants, délais non urgents"],
-            ["Navette aéroport partagée", "Oui, liaisons maintenues le week-end", "Trajet partagé entre voyageurs", "Déplacement de personnes vers un aéroport"],
-          ],
-          note: "Les pratiques des autres prestataires sont données à titre indicatif et peuvent changer.",
-        },
       },
       {
         heading: "Les erreurs qui font rater une livraison du dimanche",
