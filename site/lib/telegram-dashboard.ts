@@ -1,6 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { SITE_URL } from "@/lib/site-content";
 import { escapeHtml, tg, TelegramError, telegramConfig, type InlineKeyboard } from "@/lib/telegram";
+import { isRevenueOrder } from "@/lib/revenue";
+import { isScheduledAfterToday, orderScheduledAt } from "@/lib/order-schedule";
 
 // Message épinglé en haut du chat Telegram, édité à chaque nouvelle commande
 // ou appui sur « Actualiser ». Ce marqueur permet de le retrouver via getChat.
@@ -33,12 +35,20 @@ function adminClient() {
 const euros = (n: number) =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(n).replace(/ | /g, " ");
 
+/**
+ * Chiffres du tableau épinglé. Les règles sont celles de l'admin, pour que les deux disent la même chose :
+ * - courses et CA du jour : seulement les courses payées ou facturables (isRevenueOrder), pas les paiements ratés ;
+ * - « à accepter » : statut en_attente ET payée/facturable (page Courses) ;
+ * - « à dispatcher » : course acceptée, sans chauffeur, prévue aujourd'hui ou en retard (page Dispatch).
+ */
 export type Kpis = {
   caJour: number;
   coursesJour: number;
-  enAttente: number;
-  enCours: number;
   livreesJour: number;
+  aAccepter: number;
+  aDispatcher: number;
+  enRoute: number;
+  aVenir: number;
   navettesADispatcher: number;
   chauffeursDispo: number;
   chauffeursEnCourse: number;
@@ -105,6 +115,9 @@ async function fetchParcours(today: string): Promise<Parcours | null> {
   };
 }
 
+/** Statuts d'une course finie (livrée ou annulée) : elle ne demande plus rien. */
+const TERMINEES = ["livree", "delivered", "terminee", "annulee", "cancelled"];
+
 /** Montant d'une course : le montant réellement débité (amount_due) s'il existe, sinon le prix estimé. */
 const amountOf = (o: { amount_due?: number | string | null; price_estimate?: number | string | null }): number =>
   Number(o.amount_due) > 0 ? Number(o.amount_due) : Number(o.price_estimate ?? 0);
@@ -116,10 +129,17 @@ export async function fetchKpis(): Promise<Kpis> {
   const today = parisDate(now);
   const todayId = WEEKDAY_IDS[new Date(`${today}T12:00:00Z`).getUTCDay()];
 
-  const [ordersToday, enAttente, enCours, navettes, drivers, inscriptions, messages, derniere, visites] = await Promise.all([
-    supabase.from("orders").select("price_estimate, amount_due, status").gte("created_at", startOfDay).neq("status", "annulee"),
-    supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "en_attente"),
-    supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "en_cours"),
+  const [ordersToday, actives, navettes, drivers, inscriptions, messages, visites] = await Promise.all([
+    supabase
+      .from("orders")
+      .select("created_at, pickup_address, dropoff_address, price_estimate, amount_due, status, client_type, payment_mode, billing_status, source")
+      .gte("created_at", startOfDay)
+      .order("created_at", { ascending: false }),
+    // Toutes les courses pas encore terminées, quelle que soit leur date de création.
+    supabase
+      .from("orders")
+      .select("status, driver_id, scheduled_at, notes, client_type, payment_mode, billing_status, source")
+      .not("status", "in", `(${TERMINEES.join(",")})`),
     supabase
       .from("navettes")
       .select("id", { count: "exact", head: true })
@@ -133,31 +153,33 @@ export async function fetchKpis(): Promise<Kpis> {
       .eq("role", "client")
       .gte("created_at", startOfDay),
     supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("handled", false),
-    supabase
-      .from("orders")
-      .select("created_at, pickup_address, dropoff_address")
-      .gte("created_at", startOfDay)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
     supabase.rpc("site_visit_stats", { p_date: today }).single<{ visites: number; pages: number }>(),
   ]);
 
   const parcours = await fetchParcours(today);
 
   // Mieux vaut ne pas éditer le message que d'afficher des zéros trompeurs.
-  const failed = [ordersToday, enAttente, enCours, navettes, drivers, inscriptions, messages, derniere, visites].find((r) => r.error);
+  const failed = [ordersToday, actives, navettes, drivers, inscriptions, messages, visites].find((r) => r.error);
   if (failed?.error) throw new Error(`KPI Supabase: ${failed.error.message}`);
 
-  const rows = ordersToday.data ?? [];
+  // Les paiements ratés ou abandonnés ne sont pas des courses.
+  const rows = (ordersToday.data ?? []).filter(isRevenueOrder);
   const driverRows = drivers.data ?? [];
+  const derniere = rows[0];
+
+  const enCours = actives.data ?? [];
+  const aAccepterRow = (o: (typeof enCours)[number]) => (o.status === "en_attente" || o.status === "pending");
+  const aVenirRow = (o: (typeof enCours)[number]) => isScheduledAfterToday(orderScheduledAt(o));
+  const accepteeRow = (o: (typeof enCours)[number]) => !aAccepterRow(o) && !aVenirRow(o);
 
   return {
     caJour: rows.reduce((sum, o) => sum + amountOf(o), 0),
     coursesJour: rows.length,
-    enAttente: enAttente.count ?? 0,
-    enCours: enCours.count ?? 0,
-    livreesJour: rows.filter((o) => o.status === "livree" || o.status === "terminee").length,
+    livreesJour: rows.filter((o) => TERMINEES.includes(o.status) && o.status !== "annulee" && o.status !== "cancelled").length,
+    aAccepter: enCours.filter((o) => aAccepterRow(o) && isRevenueOrder(o)).length,
+    aDispatcher: enCours.filter((o) => accepteeRow(o) && !o.driver_id).length,
+    enRoute: enCours.filter((o) => accepteeRow(o) && o.driver_id).length,
+    aVenir: enCours.filter((o) => !aAccepterRow(o) && aVenirRow(o)).length,
     navettesADispatcher: navettes.count ?? 0,
     chauffeursDispo: driverRows.filter((d) => d.status === "disponible").length,
     chauffeursEnCourse: driverRows.filter((d) => d.status === "en_course").length,
@@ -167,52 +189,78 @@ export async function fetchKpis(): Promise<Kpis> {
     visitesJour: visites.data?.visites ?? 0,
     pagesVuesJour: visites.data?.pages ?? 0,
     parcours,
-    derniereCourse: derniere.data
-      ? { createdAt: derniere.data.created_at, pickup: derniere.data.pickup_address, dropoff: derniere.data.dropoff_address }
+    derniereCourse: derniere
+      ? { createdAt: derniere.created_at, pickup: derniere.pickup_address, dropoff: derniere.dropoff_address }
       : null,
   };
 }
 
+/** « 1 course », « 3 courses ». */
+const nb = (n: number, mot: string, pluriel = `${mot}s`) => `${n} ${n > 1 ? pluriel : mot}`;
+
+/**
+ * Lecture en 3 secondes : ce qui demande une action d'abord, puis les chiffres du jour.
+ * Une ligne à zéro n'est pas affichée, sauf les chiffres de base (CA, courses).
+ */
 export function renderDashboard(k: Kpis, now = new Date()) {
+  const aFaire: string[] = [];
+  if (k.aDispatcher) aFaire.push(`🚚 <b>${nb(k.aDispatcher, "course")} à dispatcher</b> : pas encore de chauffeur`);
+  if (k.navettesADispatcher) aFaire.push(`🔁 <b>${nb(k.navettesADispatcher, "navette")} à dispatcher</b> aujourd'hui`);
+  if (k.aAccepter) aFaire.push(`✋ <b>${nb(k.aAccepter, "course")} à accepter</b>`);
+  if (k.messagesNonTraites) aFaire.push(`✉️ <b>${nb(k.messagesNonTraites, "message")} sans réponse</b>`);
+
+  // 1re ligne = ce que Telegram affiche dans la barre épinglée en haut du chat.
+  const urgences = [
+    k.aDispatcher + k.navettesADispatcher && `${k.aDispatcher + k.navettesADispatcher} à dispatcher`,
+    k.aAccepter && `${k.aAccepter} à accepter`,
+  ].filter(Boolean);
+  const resume = `💶 ${euros(k.caJour)} · 📦 ${nb(k.coursesJour, "course")}`;
+  const entete = urgences.length ? `🚨 ${urgences.join(" · ")} · ${resume}` : `✅ ${resume}`;
+
+  const jour = [`Chiffre d'affaires : <b>${euros(k.caJour)}</b>`, `Courses : <b>${k.coursesJour}</b>${k.livreesJour ? ` (dont ${k.livreesJour} livrée${k.livreesJour > 1 ? "s" : ""})` : ""}`];
+  if (k.enRoute) jour.push(`En route en ce moment : <b>${k.enRoute}</b>`);
+  if (k.aVenir) jour.push(`Programmées pour les jours suivants : <b>${k.aVenir}</b>`);
+  if (k.inscriptionsJour) jour.push(`Nouveaux clients : <b>${k.inscriptionsJour}</b>`);
+
   const c = k.derniereCourse;
   return [
-    // 1re ligne = ce que Telegram affiche dans la barre épinglée en haut du chat.
-    `💶 <b>${euros(k.caJour)}</b> · 📦 <b>${k.coursesJour}</b> courses · 👥 <b>${k.visitesJour}</b> visites`,
+    entete,
     "",
-    `📊 <b>${DASHBOARD_MARKER.toUpperCase()}</b> · 🟢 ${parisTime(now)}`,
+    `📊 <b>${DASHBOARD_MARKER.toUpperCase()}</b> · mis à jour à ${parisTime(now)}`,
     "",
-    `💶 CA du jour : <b>${euros(k.caJour)}</b>`,
-    `📦 Courses : <b>${k.coursesJour}</b>${k.enAttente ? ` (⏳ ${k.enAttente} en attente)` : ""}`,
-    `🆕 Inscriptions : <b>${k.inscriptionsJour}</b>`,
-    `👥 Visites du site : <b>${k.visitesJour}</b> (${k.pagesVuesJour} pages vues)`,
-    ...renderParcours(k.parcours),
+    ...(aFaire.length ? ["🚨 <b>À FAIRE</b>", ...aFaire] : ["✅ <b>Rien à faire</b> : aucune course en attente"]),
     "",
-    c
-      ? `🚗 Dernière course · <b>${parisTime(new Date(c.createdAt))}</b>\n${escapeHtml(c.pickup ?? "?")} → ${escapeHtml(c.dropoff ?? "?")}`
-      : "🚗 Aucune course aujourd'hui",
-  ].join("\n");
+    "📦 <b>AUJOURD'HUI</b>",
+    ...jour,
+    c ? `Dernière : ${parisTime(new Date(c.createdAt))} · ${escapeHtml(c.pickup ?? "?")} → ${escapeHtml(c.dropoff ?? "?")}` : "",
+    "",
+    "🧑‍✈️ <b>CHAUFFEURS</b>",
+    k.chauffeursTotal
+      ? `${nb(k.chauffeursDispo, "libre")} · ${k.chauffeursEnCourse} en course · ${k.chauffeursTotal} au total`
+      : "Aucun chauffeur enregistré",
+    "",
+    ...renderSite(k),
+  ]
+    .filter((ligne, i, tout) => ligne !== "" || (i > 0 && tout[i - 1] !== ""))
+    .join("\n")
+    .trim();
 }
 
-function renderParcours(p: Parcours | null): string[] {
-  const choix = p ? p.cookies.acceptes + p.cookies.refuses : 0;
-  if (!p || (p.ouverts === 0 && p.pages.length === 0 && choix === 0)) return [];
-  const lignes = [""];
+function renderSite(k: Kpis): string[] {
+  const p = k.parcours;
+  const lignes = ["🌐 <b>SITE</b>", `Visiteurs : <b>${k.visitesJour}</b> · pages vues : ${k.pagesVuesJour}`];
+  if (!p) return lignes;
   if (p.pages.length) {
-    lignes.push(`📄 Pages vues (visiteurs) : ${p.pages.map((g) => `${escapeHtml(g.path)} <b>${g.visiteurs}</b>`).join(" · ")}`);
+    lignes.push(`Pages les plus vues : ${p.pages.slice(0, 3).map((g) => `${escapeHtml(g.path)} (${g.visiteurs})`).join(" · ")}`);
   }
-  if (choix > 0) {
-    lignes.push(`🍪 Cookies (visiteurs) : acceptés <b>${p.cookies.acceptes}</b> · refusés <b>${p.cookies.refuses}</b>`);
+  if (p.cookies.acceptes + p.cookies.refuses > 0) {
+    lignes.push(`Cookies : ${p.cookies.acceptes} accepté${p.cookies.acceptes > 1 ? "s" : ""} · ${p.cookies.refuses} refusé${p.cookies.refuses > 1 ? "s" : ""}`);
   }
   if (p.ouverts > 0) {
-    lignes.push(
-      "🧭 <b>Parcours commande</b> (aujourd'hui)",
-      `   Formulaire ouvert : <b>${p.ouverts}</b> → étape 2 : <b>${p.etape2}</b> → étape 3 : <b>${p.etape3}</b>`,
-      `   Adresses saisies : enlèvement <b>${p.adresses.enlevement}</b> · livraison <b>${p.adresses.livraison}</b>`,
-      `   Envoyé : <b>${p.envois}</b> · Stripe : <b>${p.stripe}</b> · Commandes : <b>${p.commandes}</b>`
-    );
+    lignes.push(`Formulaire de commande : ${p.ouverts} ouvert${p.ouverts > 1 ? "s" : ""} → ${p.etape3} à l'étape 3 → ${p.envois} envoyé${p.envois > 1 ? "s" : ""}`);
   }
   if (p.blocages.length) {
-    lignes.push(`   ⚠️ Blocages : ${p.blocages.map((b) => `${escapeHtml(b.message)} (${b.visiteurs})`).join(" · ")}`);
+    lignes.push(`⚠️ Bloqués par : ${p.blocages.map((b) => `${escapeHtml(b.message)} (${b.visiteurs})`).join(" · ")}`);
   }
   return lignes;
 }
