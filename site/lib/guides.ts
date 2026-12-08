@@ -963,7 +963,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Pourquoi une course dédiée",
         paragraphs: [
-          "Pour un échantillon sensible à la température, chaque arrêt compte. En course dédiée, le coursier part de votre adresse et va directement au laboratoire, sans passer chez un autre client. Le colis n'est ni regroupé avec d'autres envois, ni déposé en route.",
+          "Pour un échantillon sensible à la température, chaque arrêt compte. En course dédiée, le coursier part de votre adresse et va directement au laboratoire, sans passer chez un autre client. Le colis n'est ni regroupé avec d'autres envois, ni déposé en route. Voyez notre [transport médical par coursier dédié](/services/transport-medical).",
           "Une tournée groupée reste possible pour des envois sans heure limite. Son ordre d'arrêts rend cependant l'heure d'arrivée moins prévisible. Pour un prélèvement dont l'heure limite est fixée par le laboratoire, la course dédiée donne un délai que vous pouvez vérifier avant de commander. Le principe est détaillé dans notre guide sur la [course dédiée coursier](/guides/course-dediee-coursier).",
         ],
       },

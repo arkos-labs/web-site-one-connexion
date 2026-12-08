@@ -194,6 +194,11 @@ export default async function ServicePage({
           {service.photos?.steps && <ServicePhoto photo={service.photos.steps} />}
         </div>
         <ServiceSteps steps={service.steps} />
+        {service.stepsNote && (
+          <p className="mt-9 max-w-[68ch] text-[16.5px] leading-[1.65] text-muted">
+            <InlineLinks text={service.stepsNote} />
+          </p>
+        )}
       </section>
     ),
 
