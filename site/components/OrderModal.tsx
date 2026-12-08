@@ -557,7 +557,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
             </div>
           ) : (
             <>
-              <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+              <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
                 <div>
                   <h3 className="text-[22px] font-bold leading-tight tracking-[-0.02em] text-ink">
                     {step === 1 ? "Où et quand ?" : step === 2 ? "Qui commande ?" : "Que faut-il transporter ?"}
@@ -873,7 +873,6 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                             aria-pressed={nature === id}
                             className={`flex items-center gap-1 rounded-[4px] border px-3 py-1.5 text-sm transition-all ${nature === id ? "border-accent bg-accent/5 font-semibold text-accent" : "border-line bg-paper-card text-muted hover:border-line"}`}
                           >
-                            {nature === id && <Check size={14} />}
                             {label}
                           </button>
                         ))}
@@ -904,9 +903,11 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                             key={id}
                             type="button"
                             onClick={() => setFormat(id)}
-                            className={`relative flex flex-col items-start rounded-[4px] border-2 px-3 py-2 text-left transition-all ${format === id ? "border-accent bg-accent/5" : "border-line bg-paper-card hover:border-line"}`}
+                            className={`relative flex min-h-[72px] flex-col items-start justify-center rounded-[4px] border-2 px-3 py-2 text-left transition-all ${format === id ? "border-accent bg-accent/5" : "border-line bg-paper-card hover:border-line"}`}
                           >
-                            {format === id && <Check size={14} className="absolute right-2 top-2 text-accent" />}
+                            <span aria-hidden className={`absolute right-3 top-3 flex h-4 w-4 items-center justify-center rounded-full border-2 ${format === id ? "border-accent" : "border-line"}`}>
+                              {format === id && <span className="h-2 w-2 rounded-full bg-accent" />}
+                            </span>
                             <span className={`text-sm font-semibold ${format === id ? "text-accent" : "text-ink"}`}>{label}</span>
                             <span className={`text-[11px] ${format === id ? "text-accent/70" : "text-label"}`}>{sub}</span>
                           </button>
@@ -928,11 +929,13 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                               type="button"
                               onClick={() => setPaymentMode(id)}
                               aria-pressed={paymentMode === id}
-                              className={`flex flex-col items-center rounded-[4px] border-2 px-3 py-2.5 text-center transition-all ${paymentMode === id ? "border-accent bg-accent/5" : "border-line bg-paper-card hover:border-line"}`}
+                              className={`relative flex min-h-[72px] flex-col items-start justify-center rounded-[4px] border-2 px-3 py-2 text-left transition-all ${paymentMode === id ? "border-accent bg-accent/5" : "border-line bg-paper-card hover:border-line"}`}
                             >
-                              <span className={`flex items-center gap-1 text-sm font-semibold ${paymentMode === id ? "text-accent" : "text-muted"}`}>
+                              <span aria-hidden className={`absolute right-3 top-3 flex h-4 w-4 items-center justify-center rounded-full border-2 ${paymentMode === id ? "border-accent" : "border-line"}`}>
+                                {paymentMode === id && <span className="h-2 w-2 rounded-full bg-accent" />}
+                              </span>
+                              <span className={`text-sm font-semibold ${paymentMode === id ? "text-accent" : "text-ink"}`}>
                                 {label}
-                                {paymentMode === id && <Check size={14} />}
                               </span>
                               <span className={`text-[11px] ${paymentMode === id ? "text-accent/70" : "text-label"}`}>{sub}</span>
                             </button>
