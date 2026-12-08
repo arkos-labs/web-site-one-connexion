@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
+import QuickOrderBar from "@/components/QuickOrderBar";
 import { SITE_URL } from "@/lib/site-content";
 import DeptCards from "@/components/sections/DeptCards";
 import { hubServiceSchema } from "@/lib/service-schema";
@@ -160,6 +161,10 @@ export default function ZonesPage() {
             45 minutes ; en grande couronne, il est planifié selon la distance et confirmé à la commande. Le prix
             s&apos;affiche avant de commander, 7j/7 de 8h à 23h.
           </p>
+
+          <div className="mt-8">
+            <QuickOrderBar />
+          </div>
         </div>
       </section>
 

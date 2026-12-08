@@ -134,3 +134,14 @@
     scrollbar-width: none;
   }
 }
+
+/* Pages publiques : titres de section + paragraphe d'intro centrés (style blog).
+   Exclut dashboards/admin (main.flex-1), pages légales et articles (prose). */
+main:not(.flex-1):not(:has(.legal, article)) h2:not([class*="text-left"]) {
+  text-align: center;
+}
+main:not(.flex-1):not(:has(.legal, article)) h2:not([class*="text-left"]) + p {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}

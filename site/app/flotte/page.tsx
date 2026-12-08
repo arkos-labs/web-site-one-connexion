@@ -6,6 +6,7 @@
 import { ShieldCheck, MapPin, Gauge, Zap, Clock, Award, Route, CheckCircle2, Phone } from "lucide-react";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
+import QuickOrderBar from "@/components/QuickOrderBar";
 import BlocAssurance from "@/components/assurance/BlocAssurance";
 import { PHONE_TEL, PHONE_DISPLAY, SITE_URL } from "@/lib/site-content";
 
@@ -145,6 +146,10 @@ export default function FlottePage() {
             </Link>
             .
           </p>
+
+          <div className="mt-8">
+            <QuickOrderBar />
+          </div>
         </div>
 
         {/* Bandeau stats */}

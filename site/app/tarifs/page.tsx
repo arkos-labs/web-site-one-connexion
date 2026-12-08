@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import InlineLinks from "@/components/InlineLinks";
 import JsonLd from "@/components/JsonLd";
+import QuickOrderBar from "@/components/QuickOrderBar";
 import { SITE_URL, PHONE_DISPLAY, PHONE_TEL } from "@/lib/site-content";
 import { CheckCircle2, Clock, MapPin, Shield } from "lucide-react";
 import { gridPrice, pcKmPrice, PC_INCLUDED_KM, splitTTC, type ServiceLevel, type Zone } from "@/lib/pricing";
@@ -207,6 +208,10 @@ export default function TarifsPage() {
             {euro(gridPrice("standard", 1))} TTC, avec {PC_INCLUDED_KM} km de route compris, puis{" "}
             {euro(pcKmPrice("standard"))} TTC par km en plus. Voici la grille complète et des exemples de courses.
           </p>
+
+          <div className="mt-8">
+            <QuickOrderBar />
+          </div>
         </div>
       </section>
 

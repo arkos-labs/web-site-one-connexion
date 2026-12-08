@@ -6,6 +6,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
+import QuickOrderBar from "@/components/QuickOrderBar";
 import InlineLinks, { stripLinks } from "@/components/InlineLinks";
 import SectorBlockSection from "@/components/services/SectorBlockSection";
 import type { LandingService } from "@/lib/services/landing";
@@ -101,10 +102,11 @@ export default function LandingServicePage({ page }: { page: LandingService }) {
           <div className="flex flex-col">
           <p className="order-2 max-w-[58ch] text-pretty text-[17px] leading-[1.6] text-white/75 md:order-1 md:mb-9">{page.intro}</p>
 
+          <div className="order-1 mb-7 md:order-2 md:mb-0">
+            <QuickOrderBar className="mb-5" />
+          </div>
+
           <div className="order-1 mb-7 flex flex-wrap gap-3 md:order-2 md:mb-0">
-            <a href="/#commander" className="rounded-[2px] bg-accent px-[26px] py-[15px] text-[15px] font-semibold text-white hover:bg-accent-dark">
-              Commander une course
-            </a>
             <a
               href={`tel:${PHONE_TEL}`}
               className="rounded-[2px] border border-white/22 px-[26px] py-[15px] text-[15px] font-semibold text-white hover:border-white"

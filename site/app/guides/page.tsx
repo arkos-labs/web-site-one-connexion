@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import PageSchema from "@/components/PageSchema";
+import QuickOrderBar from "@/components/QuickOrderBar";
 import { GUIDES } from "@/lib/guides";
 
 export const metadata: Metadata = {
@@ -23,15 +24,23 @@ export default function GuidesPage() {
   return (
     <PageSchema path="/guides" name="Guides">
       <main>
-        <section className="bg-ink text-white">
-          <div className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] pt-20 pb-16">
-            <h1 className="mb-6 text-[clamp(36px,5vw,60px)] font-bold leading-[1.1] tracking-[-0.03em]">
+        <section className="relative overflow-hidden border-b border-white/10 bg-ink text-white">
+          {/* Même fond que le héros de l'accueil : photo fixe sur mobile, image sur ordinateur. */}
+          <img src="/hero-phone.jpg" alt="" aria-hidden="true" className="absolute inset-0 z-0 h-full w-full object-cover object-[42%_center] md:hidden" />
+          <img src="/hero-203401-poster.jpg" alt="" aria-hidden="true" className="absolute inset-0 z-0 hidden h-full w-full object-cover md:block" />
+          <div className="absolute inset-0 z-0 bg-ink/70" />
+          <div className="relative z-10 mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] pt-14 pb-12">
+            <h1 className="mb-5 text-[clamp(32px,4.2vw,50px)] font-bold leading-[1.1] tracking-[-0.03em]">
               Guides pratiques du coursier B2B
             </h1>
             <p className="max-w-[60ch] text-[17px] leading-[1.6] text-white/70">
               Ce qu'il faut savoir avant de confier un envoi urgent à un coursier : préparer un pli,
               anticiper le transport d'un prélèvement, comprendre ce qui fait le prix d'une course.
             </p>
+            <div className="mt-8">
+              <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-white/50 uppercase">Estimez le prix de votre course</p>
+              <QuickOrderBar />
+            </div>
           </div>
         </section>
 

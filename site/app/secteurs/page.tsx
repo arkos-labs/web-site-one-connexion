@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import InlineLinks from "@/components/InlineLinks";
 import JsonLd from "@/components/JsonLd";
+import QuickOrderBar from "@/components/QuickOrderBar";
 import { SITE_URL } from "@/lib/site-content";
 import { Scale, Activity, ShoppingBag, Briefcase, Stethoscope, Building2 } from "lucide-react";
 
@@ -236,6 +237,10 @@ export default function SecteursPage() {
             <li><strong className="text-white">Laboratoire :</strong> le contenant isotherme est convenu à la commande, et la remise est horodatée.</li>
             <li><strong className="text-white">E-commerçant :</strong> l&apos;enlèvement se fait à l&apos;heure convenue, et la commande part seule vers votre client.</li>
           </ul>
+
+          <div className="mt-8">
+            <QuickOrderBar />
+          </div>
         </div>
       </section>
 
