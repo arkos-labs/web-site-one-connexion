@@ -4,6 +4,7 @@
  * aucun lien interne dans le corps sauf [ancre](/chemin) dans une page au plan étendu.
  */
 import type { Metadata } from "next";
+import FaqAccordion from "@/components/FaqAccordion";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import QuickOrderBar from "@/components/QuickOrderBar";
@@ -157,14 +158,7 @@ export default function LandingServicePage({ page }: { page: LandingService }) {
         {page.faq && (
           <section className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 py-[56px] md:py-[72px]">
             <h2 className={`max-w-[22ch] ${H2_CLASS}`}>Questions fréquentes</h2>
-            <div className="grid max-w-[68ch] content-start gap-6">
-              {page.faq.map((item) => (
-                <div key={item.question}>
-                  <h3 className="mb-2 font-bold tracking-[-0.01em]">{item.question}</h3>
-                  <p className="text-[15.5px] leading-[1.65] text-muted">{item.answer}</p>
-                </div>
-              ))}
-            </div>
+            <FaqAccordion items={page.faq.map((i) => ({ q: i.question, a: i.answer }))} />
           </section>
         )}
       </div>

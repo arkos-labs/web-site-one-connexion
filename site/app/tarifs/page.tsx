@@ -4,6 +4,7 @@
  * « prix coursier Paris » appartient au guide /guides/prix-coursier-express-paris.
  */
 import HeroBackdrop from "@/components/HeroBackdrop";
+import FaqAccordion from "@/components/FaqAccordion";
 import { HERO_IMAGES } from "@/lib/hero-images";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -584,14 +585,7 @@ export default function TarifsPage() {
         <h2 className="mb-10 max-w-[24ch] text-[clamp(26px,3vw,38px)] font-bold leading-[1.1] tracking-[-0.03em]">
           Vos questions sur nos tarifs.
         </h2>
-        <div className="grid max-w-[780px] gap-8">
-          {FAQ.map(({ q, a }) => (
-            <div key={q}>
-              <h3 className="mb-2 font-bold tracking-[-0.01em]">{q}</h3>
-              <p className="text-[15px] leading-[1.65] text-muted">{a}</p>
-            </div>
-          ))}
-        </div>
+        <FaqAccordion items={FAQ} />
       </section>
 
       {/* ── 4. Devis ── */}
