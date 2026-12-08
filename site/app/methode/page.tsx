@@ -7,6 +7,7 @@ import Link from "next/link";
 import { STEPS } from "@/components/sections/Methode";
 import Contact from "@/components/sections/Contact";
 import JsonLd from "@/components/JsonLd";
+import QuickOrderBar from "@/components/QuickOrderBar";
 import BlocAssurance from "@/components/assurance/BlocAssurance";
 import { ShieldCheck, Zap, PhoneCall, Smartphone } from "lucide-react";
 import { SITE_URL } from "@/lib/site-content";
@@ -102,6 +103,10 @@ export default function MethodePage() {
             Chez One Connexion, nous croyons que la transparence et la fiabilité sont les clés d&apos;une livraison réussie.
             C&apos;est pourquoi nous avons mis en place un processus clair, de la prise de commande à la remise en main propre.
           </p>
+
+          <div className="mt-8">
+            <QuickOrderBar />
+          </div>
         </div>
       </section>
 

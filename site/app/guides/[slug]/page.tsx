@@ -7,6 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
+import QuickOrderBar from "@/components/QuickOrderBar";
 import InlineLinks, { stripLinks } from "@/components/InlineLinks";
 import { GUIDE_SLUGS, getGuide } from "@/lib/guides";
 import { SITE_URL } from "@/lib/site-content";
@@ -81,15 +82,23 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
         }}
       />
 
-        <section className="bg-ink text-white">
-          <div className="mx-auto max-w-[860px] px-[clamp(20px,4vw,28px)] pt-16 pb-14">
-            <Link href="/guides" className="mb-6 inline-block text-[13px] text-white/60 hover:text-white">
+        <section className="relative overflow-hidden border-b border-white/10 bg-ink text-white">
+          {/* Même fond que le héros de l'accueil : photo fixe sur mobile, image sur ordinateur. */}
+          <img src="/hero-phone.jpg" alt="" aria-hidden="true" className="absolute inset-0 z-0 h-full w-full object-cover object-[42%_center] md:hidden" />
+          <img src="/hero-203401-poster.jpg" alt="" aria-hidden="true" className="absolute inset-0 z-0 hidden h-full w-full object-cover md:block" />
+          <div className="absolute inset-0 z-0 bg-ink/70" />
+          <div className="relative z-10 mx-auto max-w-[860px] px-[clamp(20px,4vw,28px)] pt-12 pb-10">
+            <Link href="/guides" className="mb-5 inline-block text-[13px] text-white/60 hover:text-white">
               ← Tous les guides
             </Link>
-            <h1 className="mb-6 text-[clamp(30px,4.5vw,48px)] font-bold leading-[1.1] tracking-[-0.03em]">
+            <h1 className="mb-5 text-[clamp(30px,3.8vw,44px)] font-bold leading-[1.1] tracking-[-0.03em]">
               {guide.h1}
             </h1>
             <p className="text-[17px] leading-[1.6] text-white/70">{guide.intro}</p>
+            <div className="mt-8">
+              <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-white/50 uppercase">Estimez le prix de votre course</p>
+              <QuickOrderBar />
+            </div>
           </div>
         </section>
 

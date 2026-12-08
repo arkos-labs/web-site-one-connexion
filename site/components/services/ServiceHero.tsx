@@ -7,6 +7,7 @@ import Link from "next/link";
 import type { Service } from "@/lib/services";
 import { EMAIL, PHONE_DISPLAY, PHONE_TEL } from "@/lib/site-content";
 import HeroBackdrop from "@/components/HeroBackdrop";
+import QuickOrderBar from "@/components/QuickOrderBar";
 import { HERO_IMAGES } from "@/lib/hero-images";
 
 export default function ServiceHero({ service }: { service: Service }) {
@@ -46,13 +47,11 @@ export default function ServiceHero({ service }: { service: Service }) {
           {service.intro}
         </p>
 
+        <div className="order-1 mb-7 md:order-2 md:mb-14">
+          <QuickOrderBar className="mb-5" />
+        </div>
+
         <div className="order-1 mb-7 flex flex-wrap gap-3 md:order-2 md:mb-14">
-          <a
-            href="/#commander"
-            className="rounded-[2px] bg-accent px-[26px] py-[15px] text-[15px] font-semibold text-white hover:bg-accent-dark"
-          >
-            Commander une course
-          </a>
           <a
             href={`tel:${PHONE_TEL}`}
             className="rounded-[2px] border border-white/22 px-[26px] py-[15px] text-[15px] font-semibold text-white hover:border-white"

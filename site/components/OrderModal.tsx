@@ -971,6 +971,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                     <div>
                       <label className="mb-1.5 block text-[13px] font-semibold text-ink">Consignes au coursier <span className="font-normal text-label">(optionnel)</span></label>
                       <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex : code 4821B, bâtiment C, 3e étage" className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25" />
+                      <p className="mt-1.5 text-[12px] text-muted">Code d&apos;accès ou interphone, bâtiment et étage, et qui prévenir à l&apos;arrivée (nom ou téléphone sur place).</p>
                     </div>
 
                   </div>

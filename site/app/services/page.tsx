@@ -6,6 +6,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
+import QuickOrderBar from "@/components/QuickOrderBar";
 import ServiceCta from "@/components/services/ServiceCta";
 import { SERVICES } from "@/lib/services";
 import { SITE_URL } from "@/lib/site-content";
@@ -122,6 +123,10 @@ export default function ServicesIndexPage() {
             course. Le tarif, lui, ne change pas : il dépend seulement de la zone
             et du délai.
           </p>
+
+          <div className="mt-8">
+            <QuickOrderBar />
+          </div>
         </div>
       </section>
 
@@ -156,37 +161,37 @@ export default function ServicesIndexPage() {
         </div>
       </div>
 
-      <section className="bg-paper">
-        <div className="mx-auto grid max-w-[1240px] gap-12 px-[clamp(20px,4vw,28px)] py-[72px] md:grid-cols-3">
-          <div>
-            <h2 className={H2_CLASS}>Coursier express et coursier moto</h2>
-            <p className="text-[15.5px] leading-[1.7] text-muted">
+      <section className="bg-ink text-white">
+        <div className="mx-auto grid max-w-[1240px] gap-10 px-[clamp(20px,4vw,28px)] py-[64px] md:grid-cols-3 md:gap-0">
+          <div className="md:border-l md:border-white/15 md:px-9 first:md:border-l-0 first:md:pl-0 last:md:pr-0">
+            <h2 className="mb-4 text-left text-[18px] font-bold leading-[1.25] tracking-[-0.02em] text-white">Coursier express et coursier moto</h2>
+            <p className="text-[15px] leading-[1.7] text-white/70">
               Pour un envoi urgent, le{" "}
-              <Link href="/services/coursier-express-paris" className={LINK_CLASS}>coursier express Paris</Link>{" "}
+              <Link href="/services/coursier-express-paris" className="font-medium text-white underline decoration-accent underline-offset-4 hover:text-accent">coursier express Paris</Link>{" "}
               part dès la confirmation. Pour comprendre comment travaillent nos
               deux-roues, voyez notre{" "}
-              <Link href="/services/coursier-moto-paris" className={LINK_CLASS}>coursier moto Paris</Link>. Les
+              <Link href="/services/coursier-moto-paris" className="font-medium text-white underline decoration-accent underline-offset-4 hover:text-accent">coursier moto Paris</Link>. Les
               20 arrondissements sont détaillés sur notre page{" "}
-              <Link href="/zones/paris" className={LINK_CLASS}>coursier Paris</Link>.
+              <Link href="/zones/paris" className="font-medium text-white underline decoration-accent underline-offset-4 hover:text-accent">coursier Paris</Link>.
             </p>
           </div>
-          <div>
-            <h2 className={H2_CLASS}>Plis confidentiels et transport médical</h2>
-            <p className="text-[15.5px] leading-[1.7] text-muted">
+          <div className="md:border-l md:border-white/15 md:px-9 first:md:border-l-0 first:md:pl-0 last:md:pr-0">
+            <h2 className="mb-4 text-left text-[18px] font-bold leading-[1.25] tracking-[-0.02em] text-white">Plis confidentiels et transport médical</h2>
+            <p className="text-[15px] leading-[1.7] text-white/70">
               Un acte ou un contrat part en{" "}
-              <Link href="/services/plis-confidentiels" className={LINK_CLASS}>pli confidentiel</Link>,
+              <Link href="/services/plis-confidentiels" className="font-medium text-white underline decoration-accent underline-offset-4 hover:text-accent">pli confidentiel</Link>,
               remis en main propre. Un prélèvement ou du matériel de laboratoire
               est confié à notre{" "}
-              <Link href="/services/transport-medical" className={LINK_CLASS}>coursier médical moto</Link>.
+              <Link href="/services/transport-medical" className="font-medium text-white underline decoration-accent underline-offset-4 hover:text-accent">coursier médical moto</Link>.
             </p>
           </div>
-          <div>
-            <h2 className={H2_CLASS}>Livraison e-commerce et tournées régulières</h2>
-            <p className="text-[15.5px] leading-[1.7] text-muted">
+          <div className="md:border-l md:border-white/15 md:px-9 first:md:border-l-0 first:md:pl-0 last:md:pr-0">
+            <h2 className="mb-4 text-left text-[18px] font-bold leading-[1.25] tracking-[-0.02em] text-white">Livraison e-commerce et tournées régulières</h2>
+            <p className="text-[15px] leading-[1.7] text-white/70">
               Pour les commandes de vos clients, voyez la{" "}
-              <Link href="/services/livraison-e-commerce" className={LINK_CLASS}>livraison e-commerce</Link>.
+              <Link href="/services/livraison-e-commerce" className="font-medium text-white underline decoration-accent underline-offset-4 hover:text-accent">livraison e-commerce</Link>.
               Pour des passages fixes entre vos sites, les{" "}
-              <Link href="/services/tournees-regulieres" className={LINK_CLASS}>tournées régulières</Link>.
+              <Link href="/services/tournees-regulieres" className="font-medium text-white underline decoration-accent underline-offset-4 hover:text-accent">tournées régulières</Link>.
             </p>
           </div>
         </div>

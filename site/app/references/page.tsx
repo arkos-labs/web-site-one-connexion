@@ -3,6 +3,7 @@ import { Scale, Activity, Briefcase, ShoppingBag, ArrowRight } from "lucide-reac
 import Link from "next/link";
 import BlocAssurance from "@/components/assurance/BlocAssurance";
 import JsonLd from "@/components/JsonLd";
+import QuickOrderBar from "@/components/QuickOrderBar";
 import { ASSURANCE } from "@/lib/assurance";
 import { LEGAL, SITE_URL } from "@/lib/site-content";
 
@@ -107,6 +108,10 @@ export default function ReferencesPage() {
           <p className="max-w-[55ch] text-[17px] leading-[1.65] text-white/65">
             Cabinets d'avocats, laboratoires, agences et e-commerçants font confiance à One Connexion pour leurs livraisons les plus critiques en Île-de-France.
           </p>
+
+          <div className="mt-8">
+            <QuickOrderBar />
+          </div>
         </div>
 
       </section>
