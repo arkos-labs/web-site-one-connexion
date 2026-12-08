@@ -4,6 +4,7 @@
  * Le hub renvoie vers les pages service, il ne raconte pas leur contenu.
  */
 import type { Metadata } from "next";
+import FaqAccordion from "@/components/FaqAccordion";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import QuickOrderBar from "@/components/QuickOrderBar";
@@ -200,14 +201,7 @@ export default function ServicesIndexPage() {
       <section className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] py-[72px]">
         <JsonLd data={faqSchema} />
         <h2 className={H2_CLASS}>Questions fréquentes</h2>
-        <div className="grid gap-6 md:grid-cols-2">
-          {FAQ.map((item) => (
-            <div key={item.question}>
-              <h3 className="mb-2 text-[17px] font-bold tracking-[-0.01em]">{item.question}</h3>
-              <p className="text-[15.5px] leading-[1.7] text-muted">{item.answer}</p>
-            </div>
-          ))}
-        </div>
+        <FaqAccordion items={FAQ.map((i) => ({ q: i.question, a: i.answer }))} />
       </section>
 
       <ServiceCta serviceTitle="toutes prestations" titleAs="p" />

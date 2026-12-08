@@ -33,18 +33,18 @@ export function AssuranceContenu() {
         de {sansPoint(A.activiteGarantie)}, sur la zone {sansPoint(A.zoneGarantie)}.
       </p>
 
-      <table className="w-full border-collapse text-left text-[14.5px]">
+      <table className="my-8 w-full border-collapse overflow-hidden border border-line bg-paper-card text-left text-[15px]">
         <thead>
-          <tr className="border-b border-line">
-            <th scope="col" className="py-2 pr-4 font-mono text-[11px] uppercase tracking-[0.14em] text-label">Élément</th>
-            <th scope="col" className="py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-label">Valeur</th>
+          <tr className="border-b border-line bg-ink text-white">
+            <th scope="col" className="px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-white">Élément</th>
+            <th scope="col" className="px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-white">Valeur</th>
           </tr>
         </thead>
         <tbody>
           {LIGNES.map(([k, v]) => (
-            <tr key={k} className="border-b border-line align-top">
-              <th scope="row" className="py-2 pr-4 font-normal text-muted">{k}</th>
-              <td className="py-2 text-ink">{v}</td>
+            <tr key={k} className="border-b border-line align-top odd:bg-paper-card even:bg-paper">
+              <th scope="row" className="w-[38%] border-r border-line px-5 py-3 font-semibold text-ink">{k}</th>
+              <td className="px-5 py-3 text-ink">{v}</td>
             </tr>
           ))}
         </tbody>
@@ -78,7 +78,7 @@ export function AssuranceContenu() {
 
 export default function BlocAssurance() {
   return (
-    <div className="max-w-[72ch] text-[15.5px] leading-[1.7] text-muted">
+    <div className="mx-auto max-w-[100ch] text-center text-[17px] leading-[1.7] text-muted">
       <h2 id="assurance" className="mb-6 scroll-mt-24 text-[clamp(24px,2.5vw,32px)] font-bold leading-[1.2] tracking-[-0.02em] text-ink">
         Assurance des envois
       </h2>

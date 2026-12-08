@@ -4,6 +4,7 @@
  * appartient à /services/coursier-moto-paris.
  */
 import { ShieldCheck, MapPin, Gauge, Zap, Clock, Award, Route, CheckCircle2, Phone } from "lucide-react";
+import FaqAccordion from "@/components/FaqAccordion";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import QuickOrderBar from "@/components/QuickOrderBar";
@@ -170,8 +171,8 @@ export default function FlottePage() {
         <div className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
           Nos véhicules
         </div>
-        <h2 className={`mb-6 max-w-[26ch] ${H2}`}>Coursier moto Paris : notre flotte de deux-roues</h2>
-        <p className="mb-14 max-w-[68ch] text-[15.5px] leading-[1.7] text-muted">
+        <h2 className={`mb-6 ${H2} !text-[clamp(28px,3.6vw,46px)]`}>Coursier moto Paris : notre flotte de deux-roues</h2>
+        <p className="mb-14 max-w-[100ch] text-[15.5px] leading-[1.7] text-muted">
           Notre flotte associe deux familles de deux-roues, choisies selon la course : des scooters agiles pour
           l&apos;hyper-centre de Paris et des motos routières pour les trajets plus longs. Chaque véhicule est
           affecté à un seul envoi à la fois, de l&apos;enlèvement à la remise, par un coursier que notre dispatcheur
@@ -203,8 +204,8 @@ export default function FlottePage() {
 
       {/* ── Motos 300–600cc ── */}
       <section className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] py-10">
-        <h2 className={`mb-6 max-w-[26ch] ${H2}`}>Motos 300–600cc : pourquoi ce choix</h2>
-        <div className="grid max-w-[68ch] gap-5 text-[15.5px] leading-[1.7] text-muted">
+        <h2 className={`mb-6 ${H2}`}>Motos 300–600cc : pourquoi ce choix</h2>
+        <div className="mx-auto grid max-w-[100ch] gap-5 text-center text-[17px] leading-[1.7] text-muted">
           <p>
             Pour les trajets au-delà de Paris, nous utilisons des motos routières de 300 à 600cc. Ce choix tient
             à trois critères. L&apos;agilité d&apos;abord : une moto traverse la circulation dense là où une
@@ -293,14 +294,7 @@ export default function FlottePage() {
       {/* ── FAQ ── */}
       <section className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] pb-10">
         <h2 className={`mb-8 ${H2}`}>Questions fréquentes</h2>
-        <div className="grid max-w-[780px] gap-6">
-          {FAQ.map((item) => (
-            <div key={item.q}>
-              <h3 className="mb-2 font-bold tracking-[-0.01em] text-ink">{item.q}</h3>
-              <p className="text-[15px] leading-[1.65] text-muted">{item.a}</p>
-            </div>
-          ))}
-        </div>
+        <FaqAccordion items={FAQ} />
       </section>
 
       {/* ── CTA ── */}
