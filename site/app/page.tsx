@@ -156,7 +156,7 @@ export default function Home() {
         <div className="flex flex-wrap gap-x-6 gap-y-3 text-[15px] font-semibold">
           <Link href="/zones/petite-couronne" className="text-ink underline underline-offset-2">Petite couronne : 92, 93, 94</Link>
           <Link href="/zones/grande-couronne" className="text-ink underline underline-offset-2">Grande couronne : 77, 78, 91, 95</Link>
-          <Link href="/zones" className="text-ink underline underline-offset-2">Voir toutes nos villes</Link>
+          <Link href="/zones" className="text-ink underline underline-offset-2">Coursier dans toutes nos villes desservies</Link>
         </div>
         <div className="mt-6 rounded-[4px] bg-ink px-6 py-6 text-white sm:px-8">
           <div>

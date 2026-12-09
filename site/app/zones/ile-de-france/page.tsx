@@ -168,7 +168,7 @@ export default function ZoneIleDeFrance() {
               Tous les 20 arrondissements. Idéal pour les plis d&apos;avocats, actes de notaires, laboratoires et urgences B2B. Enlèvement immédiat.
             </p>
             <div className="font-semibold text-accent-dark mb-4 text-[14px]">Dès 28 € TTC</div>
-            <Link href="/zones/paris" className={LINK}>Voir les détails Paris →</Link>
+            <Link href="/zones/paris" className={LINK}>Coursier Paris : détails de la zone →</Link>
           </div>
 
           <div className="rounded-[4px] border border-line bg-paper-card p-6 shadow-sm">
