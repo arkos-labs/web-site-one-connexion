@@ -1647,6 +1647,80 @@ export const GUIDES: Guide[] = [
     service: { href: "/tarifs", label: "Grille tarifaire" },
     published: "2026-12-08",
   },
+  {
+    slug: "archiver-preuves-de-livraison-bons-de-remise",
+    title: "Archiver ses preuves de livraison : numériser et classer les bons de remise",
+    breadcrumb: "Preuves de livraison",
+    h1: "Preuves de livraison : comment les numériser et les archiver",
+    seoTitle: "Preuve de livraison : numériser et archiver les bons de remise",
+    description:
+      "Preuve de livraison : ce qu'elle contient, comment numériser et classer vos bons de remise, et combien de temps les garder pour une entreprise.",
+    summary:
+      "Que contient une preuve de livraison, comment la numériser, la nommer et la classer pour la retrouver au moment de facturer ou en cas de litige.",
+    intro:
+      "Une course est terminée quand le destinataire a reçu l'envoi, mais la preuve de cette remise reste utile bien après : au moment de facturer, de répondre à une réclamation ou de justifier une date. Voici ce qu'elle doit contenir, et comment la ranger pour la retrouver en quelques secondes.",
+    sections: [
+      {
+        heading: "Ce que contient une preuve de livraison",
+        paragraphs: [
+          "Une preuve de remise utile tient en quatre informations : l'heure de prise en charge, l'heure de remise, le nom de la personne qui a reçu l'envoi et le numéro de la course. Ce sont ces éléments, et non une simple signature illisible, qui permettent d'établir qui a eu l'envoi, où et quand.",
+          "Chez One Connexion, ces informations sont consignées pendant la course et restent consultables dans le suivi en ligne une fois l'envoi remis. Voyez la [méthode d'une course dédiée](/methode) pour le déroulé complet, de la commande à la remise.",
+        ],
+      },
+      {
+        heading: "Numériser : les réglages qui suffisent",
+        paragraphs: [
+          "Pour un bon de remise, un justificatif ou une facture, une numérisation nette suffit : le texte doit rester lisible à l'écran comme à l'impression, sans zone coupée ni reflet. Inutile de produire des fichiers lourds pour un document d'une page.",
+          "Si vous voulez des repères précis sur les formats de fichier, la résolution ou le tri des documents administratifs, le site [Wiziscan](https://www.wiziscan.com/) publie des guides pratiques sur la numérisation et la conservation des papiers, utiles pour construire une méthode simple et la tenir dans la durée.",
+        ],
+      },
+      {
+        heading: "Nommer et classer pour retrouver vite",
+        paragraphs: [
+          "Un fichier se retrouve par son nom, pas par sa date de création. Une convention simple évite de chercher : la date au format année-mois-jour, le client ou le destinataire, puis le numéro de course.",
+        ],
+        list: [
+          "Un dossier par année, puis un sous-dossier par client ou par mois.",
+          "La date en début de nom de fichier, pour que le tri alphabétique suive l'ordre chronologique.",
+          "Le numéro de course dans le nom, pour relier la preuve à la facture correspondante.",
+          "Une sauvegarde dans un second emplacement, distinct de l'ordinateur de travail.",
+        ],
+      },
+      {
+        heading: "Combien de temps garder ces documents",
+        paragraphs: [
+          "Pour une entreprise, les pièces comptables et leurs justificatifs se conservent en règle générale dix ans, conformément au Code de commerce. Une preuve de livraison rattachée à une facture suit le sort de cette facture.",
+          "Les durées dépendent de votre situation et du type de document : en cas de doute, vérifiez la règle applicable auprès de votre expert-comptable avant de supprimer quoi que ce soit.",
+        ],
+      },
+      {
+        heading: "Retrouver une preuve au moment de facturer",
+        paragraphs: [
+          "Avec un [compte entreprise](/services/compte-entreprise), les courses de vos collaborateurs sont regroupées dans un suivi centralisé, et une facture est émise pour chaque course. Rapprocher la preuve de remise de la facture prend alors quelques secondes, au lieu d'une recherche dans les boîtes mail de chacun.",
+        ],
+      },
+    ],
+    faqHeading: true,
+    faq: [
+      {
+        question: "Une signature est-elle obligatoire pour prouver une livraison ?",
+        answer:
+          "Ce qui compte, c'est de pouvoir établir qui a reçu l'envoi, quand et où. Le nom du destinataire et l'heure de remise, consignés pendant la course, remplissent ce rôle.",
+      },
+      {
+        question: "Où retrouver la preuve de remise d'une course passée ?",
+        answer:
+          "Dans le suivi en ligne de la course, avec le numéro de course. Un compte entreprise regroupe les courses de toute l'équipe au même endroit.",
+      },
+      {
+        question: "Faut-il garder les preuves de livraison papier après les avoir numérisées ?",
+        answer:
+          "Cela dépend de la nature du document et de vos obligations. Pour une pièce comptable, demandez conseil à votre expert-comptable avant de détruire l'original.",
+      },
+    ],
+    service: { href: "/services/compte-entreprise", label: "Compte entreprise" },
+    published: "2026-12-09",
+  },
 ];
 
 export const GUIDE_SLUGS = GUIDES.map((g) => g.slug);
