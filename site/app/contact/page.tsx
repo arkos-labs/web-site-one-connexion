@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Mail, Phone, MapPin, Clock, ArrowRight, Send } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, ArrowRight, Send, ShieldCheck, FileText, Timer } from "lucide-react";
 import Link from "next/link";
 import { PHONE_DISPLAY, PHONE_TEL, EMAIL, LEGAL, MAPS_URL } from "@/lib/site-content";
 import { HOURS } from "@/lib/hours";
@@ -73,7 +73,7 @@ export default function ContactPage() {
               <strong>Une course dédiée dès 28 € TTC à Paris</strong>, enlèvement en moins de 45 minutes. Devis sur demande pour les courses régulières.
             </p>
             <h2 className="mb-2 text-2xl font-bold text-ink">Envoyez-nous un message</h2>
-            <p className="mb-8 text-sm text-muted">Nous vous répondrons dans les plus brefs délais.</p>
+            <p className="mb-8 text-sm text-muted">Réponse sous 2 h ouvrées. 2 minutes, 4 champs obligatoires.</p>
             
             {isSubmitted ? (
               <div className="flex flex-col items-center justify-center rounded-[4px] bg-green-50 px-6 py-12 text-center text-green-700">
@@ -81,7 +81,7 @@ export default function ContactPage() {
                   <Send size={24} className="text-green-600" />
                 </div>
                 <h3 className="mb-2 text-lg font-bold">Message Envoyé !</h3>
-                <p className="text-sm">Nous avons bien enregistré votre demande et vous répondrons dans les plus brefs délais.</p>
+                <p className="text-sm">Nous avons bien enregistré votre demande et vous répondons sous 2 h ouvrées.</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col gap-5">
@@ -108,7 +108,7 @@ export default function ContactPage() {
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold uppercase tracking-wider text-ink">Société</label>
+                    <label className="text-xs font-bold uppercase tracking-wider text-ink">Société <span className="font-normal normal-case tracking-normal text-muted">(facultatif)</span></label>
                     <input
                       type="text"
                       value={formData.company}
@@ -147,7 +147,7 @@ export default function ContactPage() {
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="contact-city" className="text-xs font-bold uppercase tracking-wider text-ink">Ville d&apos;enlèvement</label>
+                    <label htmlFor="contact-city" className="text-xs font-bold uppercase tracking-wider text-ink">Ville d&apos;enlèvement <span className="font-normal normal-case tracking-normal text-muted">(facultatif)</span></label>
                     <input
                       id="contact-city"
                       type="text"
@@ -160,7 +160,7 @@ export default function ContactPage() {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="contact-shipment" className="text-xs font-bold uppercase tracking-wider text-ink">Nature et volume de l&apos;envoi</label>
+                  <label htmlFor="contact-shipment" className="text-xs font-bold uppercase tracking-wider text-ink">Nature et volume de l&apos;envoi <span className="font-normal normal-case tracking-normal text-muted">(facultatif)</span></label>
                   <input
                     id="contact-shipment"
                     type="text"
@@ -201,6 +201,34 @@ export default function ContactPage() {
 
           {/* Informations de contact */}
           <div className="flex flex-col justify-start gap-8">
+            <div className="rounded-[4px] border border-line bg-paper-card p-6 shadow-sm">
+              <h3 className="mb-4 text-[17px] font-bold text-ink">Ce que vous avez avec chaque course</h3>
+              <ul className="flex flex-col gap-3 text-[14.5px] leading-[1.5] text-ink">
+                <li className="flex items-start gap-3">
+                  <ShieldCheck size={18} strokeWidth={2.2} className="mt-0.5 shrink-0 text-accent" />
+                  <span>Couverture Helvetia 33 000 € par sinistre (police 31.209.565)</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <FileText size={18} strokeWidth={2.2} className="mt-0.5 shrink-0 text-accent" />
+                  <span>Preuve de remise horodatée, archivée 12 mois</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Timer size={18} strokeWidth={2.2} className="mt-0.5 shrink-0 text-accent" />
+                  <span>Enlèvement sous 45 minutes</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Clock size={18} strokeWidth={2.2} className="mt-0.5 shrink-0 text-accent" />
+                  <span>7j/7 de 8h à 23h</span>
+                </li>
+              </ul>
+              <a
+                href={`tel:${PHONE_TEL}`}
+                className="mt-5 flex items-center justify-center gap-2 rounded-[6px] border border-accent py-3 text-[14px] font-bold text-accent transition-colors hover:bg-accent hover:text-white"
+              >
+                <Phone size={16} strokeWidth={2.5} />
+                Appeler le {PHONE_DISPLAY}
+              </a>
+            </div>
             <div className="flex flex-col rounded-[4px] bg-ink p-8 text-white shadow-xl">
               <h3 className="mb-6 text-xl font-bold">Informations directes</h3>
               

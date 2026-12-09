@@ -204,6 +204,8 @@ export default function ZoneParis() {
           laboratoires, commandes pour les boutiques : chaque envoi part seul,
           avec son coursier. Pour les documents sensibles, voyez notre{" "}
           <Link href="/services/plis-confidentiels" className={LINK}>transport de plis confidentiels</Link>.
+          {" "}Pour la santé, voyez notre{" "}
+          <Link href="/services/transport-medical" className={LINK}>transport médical et prélèvements</Link>.
           {" "}Pour un <Link href="/services/coursier-urgent-paris" className={LINK}>envoi urgent à Paris</Link> ou une{" "}
           <Link href="/services/coursier-express-paris" className={LINK}>course pour un particulier</Link>, la course reste dédiée.
         </p>

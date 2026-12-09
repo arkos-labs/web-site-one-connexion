@@ -921,7 +921,7 @@ export const GUIDES: Guide[] = [
         heading: "Transport de sang réfrigéré : de quoi parle-t-on",
         paragraphs: [
           "Le sang réfrigéré désigne ici les prélèvements et échantillons biologiques qui doivent rester au frais pendant le trajet : tubes de prélèvement, petits flacons, échantillons destinés à un laboratoire d'analyses. Ce n'est pas un colis ordinaire. Deux paramètres commandent tout le reste : le délai de stabilité de l'échantillon et la température de conservation demandée.",
-          "Ces deux paramètres sont fixés par le laboratoire destinataire, pas par le transporteur. Le rôle de la course est de les respecter, en limitant le temps de trajet et les manipulations. Pour des produits sanguins labiles destinés à un établissement de transfusion, appelez-nous avant de commander : nous vous confirmerons si l'envoi entre dans notre périmètre.",
+          "Ces deux paramètres sont fixés par le laboratoire destinataire, pas par le transporteur. Le rôle de la course est de les respecter, en limitant le temps de trajet et les manipulations. Pour des produits sanguins labiles destinés à un établissement de transfusion, appelez-nous avant de commander : nous vous confirmerons si l'envoi entre dans notre périmètre. Pour les autres envois de santé, voyez notre [transport médical par coursier dédié](/services/transport-medical).",
         ],
       },
       {

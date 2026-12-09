@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PageSchema from "@/components/PageSchema";
 
 export const metadata: Metadata = {
-  title: { absolute: "Contact coursier Paris : devis et enlèvement sous 45 min" },
+  title: { absolute: "Devis coursier moto Paris : réponse sous 2 h ouvrées" },
   description:
     "Une course à organiser à Paris ou en Île-de-France ? Décrivez votre envoi : devis sur demande, enlèvement sous 45 min.",
   alternates: { canonical: "/contact" },

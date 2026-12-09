@@ -315,7 +315,7 @@ export const LANDING_SERVICES: LandingService[] = [
         title: "Coursier urgent Paris : quand nous appeler",
         paragraphs: [
           "Un acte à remettre avant une audience : le coursier part du cabinet avec le dossier et le remet au greffe ou à l’avocat qui plaide, avant l’heure que vous avez fixée.",
-          "Un prélèvement qui quitte un laboratoire : il part fermé, dans le contenant convenu à la commande, et va directement au plateau technique, sans arrêt intermédiaire.",
+          "Un prélèvement qui quitte un laboratoire : il part fermé, dans le contenant convenu à la commande, et va directement au plateau technique, sans arrêt intermédiaire. Pour ce type d’envoi, voyez notre [coursier médical moto](/services/transport-medical).",
           "Une pièce qui bloque une ligne de production : le coursier la récupère chez le fournisseur et la livre à l’atelier, sans attendre la tournée d’un transporteur.",
           "Un contrat à faire signer avant la fin de la journée, une pièce manquante qui bloque un dossier ou un chantier, un colis à récupérer chez un fournisseur et à livrer dans la journée, un document oublié avant un rendez-vous : l’urgence vient du besoin, pas du type de colis.",
           "Pour gagner du temps, donnez des adresses complètes, avec le code d’accès, l’étage et le nom de l’entreprise, et un destinataire joignable. Préparez l’envoi fermé avant l’arrivée du coursier : il n’attend pas qu’un document soit imprimé ou signé. Si votre envoi est urgent mais que l’heure limite est plus souple, notre [coursier express Paris](/services/coursier-express-paris) répond au même besoin.",
@@ -340,7 +340,7 @@ export const LANDING_SERVICES: LandingService[] = [
         title: "Tarifs d’une course urgente",
         paragraphs: [
           `Le prix dépend de la zone la plus éloignée du trajet et du délai choisi. À Paris, une course Urgente (livrée sous 1 h 30) coûte ${gridPrice("urgent", 0)} € TTC et une course Super (sous 1 h) ${gridPrice("flash", 0)} € TTC, contre ${gridPrice("standard", 0)} € TTC pour une course Normale (sous 3 h). Pour une urgence, choisissez Urgent ou Super.`,
-          `En petite couronne (92, 93, 94), une course démarre à ${eur(gridPrice("urgent", 1))} € TTC en Urgent et ${eur(gridPrice("flash", 1))} € TTC en Super, jusqu’à 8 km de route. Le prix exact s’affiche avant de valider la commande. Retrouvez toute la grille, par zone et par délai, sur la page [tarif coursier Paris](/tarifs).`,
+          `En petite couronne (92, 93, 94), une course démarre à ${eur(gridPrice("urgent", 1))} € TTC en Urgent et ${eur(gridPrice("flash", 1))} € TTC en Super, jusqu’à 8 km de route. Le prix exact s’affiche avant de valider la commande. Retrouvez toute la grille, par zone et par délai, sur la page [tarif d’une course urgente à Paris](/tarifs).`,
         ],
         table: {
           head: ["Formule", "Délai de livraison", "Prix à Paris"],

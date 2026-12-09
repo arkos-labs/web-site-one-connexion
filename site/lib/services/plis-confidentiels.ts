@@ -18,9 +18,9 @@ export const plisConfidentiels: Service = {
   serviceType: "Transport de plis confidentiels",
 
   seo: {
-    title: "Pli confidentiel à Paris : coursier dédié, enlèvement sous 45 min",
+    title: "Pli confidentiel : coursier dédié, 1 pli par course, dès 28 €",
     description:
-      "Un coursier, un pli, un seul trajet : aucun regroupement. Prise en charge en moins de 45 min, 7j/7, suivi en direct. Dès 28 € TTC à Paris.",
+      "Un coursier, un pli, un seul trajet : aucun regroupement. Preuve de remise horodatée archivée 12 mois. Dès 28 € TTC, 7j/7.",
     keywords: [
       "pli confidentiel",
       "envoi pli confidentiel Paris",
@@ -62,6 +62,13 @@ export const plisConfidentiels: Service = {
     {
       title: "Enlèvement",
       body: "Le coursier vient chercher le pli au cabinet et le garde avec lui jusqu’à la remise : il ne passe par aucun dépôt ni aucune autre main.",
+    },
+    // À CONFIRMER PAR L'EXPLOITANT avant d'enrichir ce paragraphe : (1) la procédure
+    // exacte si le scellé est rompu à l'arrivée ; (2) la formulation de la limite de la
+    // preuve horodatée (ici reprise de la FAQ). Rien d'inventé n'est publié sur ces deux points.
+    {
+      title: "Scellé",
+      body: "L’expéditeur scelle lui-même l’enveloppe avant l’enlèvement. La référence du scellé est notée au départ, puis vérifiée à la remise. La preuve horodatée établit qui a reçu le pli, quand et où ; elle ne se substitue pas à une signification par huissier, qui est un acte de procédure distinct.",
     },
     {
       title: "Transport dédié",
@@ -114,7 +121,7 @@ export const plisConfidentiels: Service = {
   ],
 
   coverage:
-    "Prise en charge en moins de 45 minutes, 7j/7 de 8h à 23h. Intramuros et petite couronne (92, 93, 94) au tarif standard ; Roissy, Orly et le reste de l’Île-de-France au tarif de leur zone. Les palais de justice, greffes et études sont desservis aux mêmes conditions. Les prix par zone sont détaillés sur la [grille de tarifs](/tarifs).",
+    "Prise en charge en moins de 45 minutes, 7j/7 de 8h à 23h. Intramuros et petite couronne (92, 93, 94) au tarif standard ; Roissy, Orly et le reste de l’Île-de-France au tarif de leur zone. Les palais de justice, greffes et études sont desservis aux mêmes conditions. Le [tarif d’un envoi de pli confidentiel](/tarifs), zone par zone, figure sur la grille.",
 
   pricing: {
     title: "Tarifs d’un envoi de pli confidentiel",
