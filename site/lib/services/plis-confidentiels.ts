@@ -18,9 +18,9 @@ export const plisConfidentiels: Service = {
   serviceType: "Transport de plis confidentiels",
 
   seo: {
-    title: "Pli confidentiel : coursier dédié, 1 pli par course, dès 28 €",
+    title: "Sous pli confidentiel : remis en main propre, dès 28 € à Paris",
     description:
-      "Un coursier, un pli, un seul trajet : aucun regroupement. Preuve de remise horodatée archivée 12 mois. Dès 28 € TTC, 7j/7.",
+      "Pli confidentiel : course dédiée, aucun regroupement, remis en main propre au destinataire. Preuve horodatée 12 mois. Dès 28 € TTC à Paris.",
     keywords: [
       "pli confidentiel",
       "envoi pli confidentiel Paris",
