@@ -39,7 +39,7 @@ export default function QuickOrderBar({ className = "" }: { className?: string }
 
   return (
     <div className={className}>
-      <div className="relative z-10 flex flex-col gap-2 rounded-[4px] border border-white/15 bg-ink/90 p-2 backdrop-blur-md md:flex-row">
+      <div data-address-group className="relative z-10 flex scroll-mt-20 flex-col gap-2 rounded-[4px] border border-white/15 bg-ink/90 p-2 backdrop-blur-md md:flex-row">
         <div className="relative z-20 flex-1">
           <div className="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center pl-3">
             <MapPin className="h-5 w-5 text-accent" />

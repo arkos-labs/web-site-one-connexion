@@ -61,7 +61,8 @@ export function AddressAutocomplete({
     if (window.matchMedia("(max-width: 767px), (pointer: coarse)").matches) {
       setInline(true);
       // Le champ en haut de l'écran : la liste a la place de s'afficher dessous, au-dessus du clavier.
-      inputRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      // Si le champ fait partie d'un groupe d'adresses, on remonte tout le groupe : l'adresse déjà saisie reste visible.
+      (inputRef.current?.closest("[data-address-group]") ?? inputRef.current)?.scrollIntoView({ block: "start", behavior: "smooth" });
       return;
     }
     setInline(false);
