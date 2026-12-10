@@ -1175,7 +1175,7 @@ export const GUIDES: Guide[] = [
           "Il existe un cas où la tournée groupée coûte plus qu'elle ne rapporte, même sur des flux récurrents : quand le nombre de points de livraison dépasse ce qu'un seul parcours peut absorber dans la fenêtre utile. Une tournée qui enchaîne douze arrêts dans Paris intra-muros sur une matinée finit par livrer les derniers destinataires à une heure où ils ne sont plus là pour réceptionner. Le gain de coût se transforme en échecs de remise, en repassages, et en temps perdu pour tout le monde.",
           "La tournée suppose aussi une régularité réelle. Un flux qui varie fortement d'un jour à l'autre, avec des pics imprévisibles, se prête mal à un parcours figé. Dans ce cas, la course dédiée commandée à la demande reste plus souple, même si elle coûte plus cher à l'unité.",
           "Enfin, la tournée groupée n'est pas une solution d'urgence. Elle s'organise. Si votre besoin est de faire partir un pli dans l'heure, la question ne se pose même pas : c'est une course dédiée, avec un enlèvement en moins de 45 minutes et une livraison directe.",
-          "Pour creuser les tarifs selon les configurations, la page sur le [prix d'un coursier express à Paris](/guides/prix-coursier-express-paris) détaille ce qui fait varier la facture. Et si votre problème est de savoir combien de temps prend réellement une livraison urgente en Île-de-France, la réponse se trouve dans le guide sur les [délais d'un coursier express en Île-de-France](/guides/combien-coute-un-coursier-a-paris).",
+          "Pour creuser les tarifs selon les configurations, la page sur le [prix d'un coursier express à Paris](/guides/prix-coursier-express-paris) détaille ce qui fait varier la facture. Et si votre problème est de savoir combien de temps prend réellement une livraison urgente en Île-de-France, la réponse se trouve dans le guide sur les [délais d'un coursier express en Île-de-France](/guides/delai-formules-coursier-express).",
         ],
       },
     ],
@@ -1719,6 +1719,188 @@ export const GUIDES: Guide[] = [
       },
     ],
     service: { href: "/services/compte-entreprise", label: "Compte entreprise" },
+    published: "2026-12-09",
+  },
+  {
+    slug: "coursier-moto-ou-camionnette-paris",
+    title: "Coursier moto ou camionnette à Paris : quel véhicule pour quel envoi",
+    breadcrumb: "Moto ou camionnette",
+    h1: "Coursier moto ou camionnette à Paris : pourquoi la moto convient en ville",
+    seoTitle: "Coursier moto ou camionnette à Paris : pourquoi choisir la moto",
+    description:
+      "Coursier moto ou camionnette à Paris : comparatif par délai, stationnement, poids et prix, et les envois pour lesquels la moto est le bon choix.",
+    summary:
+      "Moto ou camionnette pour un envoi professionnel à Paris : ce que change le deux-roues sur le délai, le stationnement et le prix.",
+    intro:
+      "Pour un pli, un dossier ou un petit colis à livrer vite à Paris, le coursier moto est le plus adapté : il évite les embouteillages et le casse-tête du stationnement. La camionnette garde son intérêt pour les volumes importants, que nous ne transportons pas. Voici le comparatif, critère par critère.",
+    sections: [
+      {
+        heading: "Moto ou camionnette : la réponse en deux lignes",
+        paragraphs: [
+          "La moto est le bon choix quand l'envoi tient dans un top-case et que le délai compte : plis, dossiers, échantillons, pièces légères. La camionnette est le bon choix quand l'envoi ne rentre pas dans un top-case, qu'il est lourd ou qu'il demande un chargement à plat.",
+          "Chez One Connexion, la flotte est composée de deux-roues : scooters pour l'hyper-centre, [motos routières](/flotte) pour les trajets plus longs. Le top-case verrouillé et étanche accepte jusqu'à 18 kg par course. Au-delà, ou pour un gabarit particulier, il faut nous écrire avant de commander : nous vous dirons si la course peut être prise en charge.",
+        ],
+      },
+      {
+        heading: "Comparatif : coursier moto contre camionnette",
+        paragraphs: [
+          "Le tableau compare les critères qui comptent pour une entreprise à Paris et en Île-de-France. Les colonnes décrivent chaque type de véhicule en général, pas l'offre d'un prestataire en particulier.",
+        ],
+        table: {
+          prose: true,
+          head: ["Critère", "Coursier moto", "Camionnette"],
+          rows: [
+            ["Charge utile", "Quelques kilos : un top-case, jusqu'à 18 kg chez One Connexion", "Plusieurs dizaines à centaines de kilos selon le modèle"],
+            ["Volume", "Plis, dossiers, petits colis, matériel léger", "Cartons multiples, mobilier léger, matériel encombrant"],
+            ["Circulation en heure de pointe", "Se faufile dans le trafic dense", "Subit les embouteillages comme tout véhicule à quatre roues"],
+            ["Stationnement à l'arrivée", "Rarement un sujet", "Souvent une contrainte à Paris : arrêt, livraison en double file, créneaux"],
+            ["Délai d'enlèvement", "Moins de 45 minutes en intramuros, sous réserve de disponibilité", "Dépend du véhicule disponible et de sa taille"],
+            ["Fragilité", "Calage dans le top-case ; adapté aux objets compacts", "Adaptée aux objets longs ou volumineux, avec arrimage"],
+            ["Un seul envoi par trajet", "Oui en course dédiée", "Selon le prestataire ; un véhicule tourne parfois à vide ou groupé"],
+            ["Prix à Paris", "28 € TTC en Normal, 42 € en Urgent, 56 € en Super", "Variable, en général plus élevé à la course"],
+          ],
+        },
+      },
+      {
+        heading: "Quand choisir un coursier moto",
+        paragraphs: [
+          "Le coursier moto s'impose quand le délai est la contrainte principale. Un pli à déposer avant la fermeture d'un greffe, un dossier d'appel d'offres, un prélèvement avec délai de stabilité court : dans ces cas, ce qui compte est l'heure d'arrivée, pas le volume.",
+        ],
+        list: [
+          "L'envoi tient dans un top-case de 18 kg maximum.",
+          "Le destinataire attend avant une heure précise.",
+          "L'adresse est en hyper-centre, là où stationner un véhicule à quatre roues est difficile.",
+          "L'envoi voyage seul, sans autre arrêt en route.",
+        ],
+      },
+      {
+        heading: "La limite de la moto : le volume",
+        paragraphs: [
+          "Dès que l'envoi dépasse le top-case, la moto ne convient plus, quel que soit le délai. One Connexion ne dispose pas de camionnette : pour un déménagement de bureau, des cartons ou du mobilier, il faut un transporteur utilitaire.",
+          "Si votre envoi est à la limite, mesurez-le et pesez-le avant de commander. En cas de doute, [écrivez-nous](/contact) : nous vous dirons franchement si la course est possible en deux-roues.",
+        ],
+      },
+      {
+        heading: "Le cas du matériel fragile ou médical",
+        paragraphs: [
+          "Un objet fragile n'est pas forcément mieux protégé dans une camionnette : tout dépend du calage et du nombre de manipulations. Dans un top-case verrouillé, un envoi compact bien calé voyage fermé du début à la fin, sans être déplacé entre des colis.",
+          "Pour les envois de santé, la logique est la même : le délai et les conditions de transport priment. Voir le [transport de prélèvements médicaux](/guides/transport-de-prelevements-medicaux) pour ce qu'il faut préparer.",
+        ],
+      },
+      {
+        heading: "Combien coûte chaque option",
+        paragraphs: [
+          "À Paris, une course moto affiche son prix avant validation : 28 € TTC en Normal (livraison sous 3 h), 42 € TTC en Urgent (1 h 30) et 56 € TTC en Super (1 h). Le détail par zone figure dans le guide [tarif coursier express en Île-de-France](/guides/tarif-coursier-express-ile-de-france).",
+          "Une camionnette avec chauffeur se facture en général plus cher à la course, car le véhicule, le temps de stationnement et la durée pèsent dans le prix.",
+        ],
+      },
+    ],
+    faqHeading: true,
+    faq: [
+      {
+        question: "Un coursier moto peut-il transporter un colis de 20 kg ?",
+        answer:
+          "Chez One Connexion, le top-case accepte jusqu'à 18 kg par course. Au-delà, écrivez-nous avant de commander pour savoir si la course peut être prise en charge.",
+      },
+      {
+        question: "La moto est-elle plus rapide qu'une camionnette à Paris ?",
+        answer:
+          "En circulation dense, un deux-roues passe là où un véhicule à quatre roues reste bloqué, et n'a pas de problème de stationnement à l'arrivée. Le délai reste soumis à la disponibilité au moment de la commande.",
+      },
+      {
+        question: "Le prix d'une course moto dépend-il du contenu de l'envoi ?",
+        answer:
+          "Non. Il dépend de la zone et du délai choisis, dans la limite de 18 kg. Il s'affiche avant la commande.",
+      },
+      {
+        question: "Que faire si mon envoi ne rentre pas dans le top-case ?",
+        answer:
+          "Mesurez-le, pesez-le et contactez-nous avant de commander. Si la course n'est pas possible en deux-roues, mieux vaut le savoir avant l'enlèvement que sur place.",
+      },
+    ],
+    service: { href: "/services/coursier-moto-paris", label: "Coursier moto Paris" },
+    published: "2026-12-09",
+  },
+  {
+    slug: "coursier-express-ou-transporteur-postal-entreprise",
+    title: "Coursier express ou transporteur postal : lequel pour un envoi d'entreprise",
+    breadcrumb: "Coursier ou transporteur postal",
+    h1: "Coursier express ou transporteur postal : comment choisir",
+    seoTitle: "Coursier express ou transporteur postal : comparatif entreprise",
+    description:
+      "Coursier express ou transporteur postal pour un envoi d'entreprise : comparatif du délai, du suivi, de la remise et du coût pour bien choisir.",
+    summary:
+      "Coursier express ou envoi postal : ce qui change pour une entreprise sur le délai, la remise en main propre, la preuve et le coût.",
+    intro:
+      "Un envoi postal classique convient à ce qui peut attendre un ou plusieurs jours. Un coursier express convient à ce qui doit arriver aujourd'hui, de main à main. Les deux ne répondent pas à la même question : ce comparatif aide à placer chaque envoi dans le bon circuit.",
+    sections: [
+      {
+        heading: "Deux logiques différentes",
+        paragraphs: [
+          "Un transporteur postal ou de messagerie fonctionne en réseau : collecte, tri, acheminement, tournée de distribution. Cette organisation permet des prix bas pour de gros volumes, mais le délai se compte en jours ou en créneaux de journée.",
+          "Un coursier express fonctionne en point à point. Un coursier part chercher votre envoi à l'adresse d'enlèvement et le remet directement au destinataire. L'envoi ne passe par aucun centre de tri. Chez One Connexion, l'enlèvement se fait en moins de 45 minutes en intramuros, sous réserve de disponibilité, et chaque course est suivie en ligne.",
+        ],
+      },
+      {
+        heading: "Comparatif : coursier express contre transporteur postal",
+        paragraphs: [
+          "Le tableau décrit les deux modèles en général. Les conditions exactes d'un transporteur précis sont à lire dans ses propres conditions de vente.",
+        ],
+        table: {
+          prose: true,
+          head: ["Critère", "Coursier express", "Transporteur postal ou messagerie"],
+          rows: [
+            ["Délai", "De 1 h à 3 h à Paris selon la formule", "En général en jours, ou en créneau de journée"],
+            ["Trajet", "Direct, de l'enlèvement à la remise", "Passage par des centres de tri et une tournée"],
+            ["Remise", "En main propre au destinataire, avec nom et heure", "Selon l'offre ; dépôt en point relais ou boîte possible"],
+            ["Preuve", "Heure et nom du destinataire consignés pendant la course", "Preuve de distribution selon l'offre souscrite"],
+            ["Zone", "Paris et Île-de-France", "National et international"],
+            ["Prix à l'unité", "Plus élevé : 28 € TTC à Paris en Normal", "Plus bas pour un colis standard"],
+            ["Convient à", "Urgent, confidentiel, sensible, à remettre aujourd'hui", "Courant, non urgent, volumineux, hors Île-de-France"],
+          ],
+        },
+      },
+      {
+        heading: "Quand le coursier express est le bon choix",
+        paragraphs: [
+          "Dès qu'un envoi a une échéance horaire ou doit être remis à une personne précise, le circuit postal n'offre pas la même garantie de remise directe. Un acte à déposer avant une heure limite, un contrat à signer le jour même, un échantillon à faire analyser : ces envois relèvent du point à point.",
+          "Pour les envois confidentiels, voyez la méthode d'[envoi sous pli confidentiel](/guides/envoyer-un-pli-confidentiel-paris). Pour une remise le jour même, le guide sur la [livraison le jour même entre entreprises](/guides/livraison-le-jour-meme-entreprise) détaille le fonctionnement.",
+        ],
+      },
+      {
+        heading: "Quand l'envoi postal suffit",
+        paragraphs: [
+          "Un document sans échéance, un colis standard vers la province ou l'étranger, un envoi volumineux : le réseau postal est conçu pour cela et coûte moins cher à l'unité. Un coursier express n'a pas vocation à remplacer ce circuit.",
+          "Beaucoup d'entreprises utilisent les deux : le courrier courant par la poste, le sensible ou l'urgent par coursier. Le tri se fait envoi par envoi, avec une question simple : si cet envoi arrive demain au lieu d'aujourd'hui, que se passe-t-il ?",
+        ],
+      },
+      {
+        heading: "Mettre les coûts en perspective",
+        paragraphs: [
+          "Le prix à l'unité d'un coursier est plus élevé, mais il se compare au coût d'un retard : un dossier refusé, un prélèvement à refaire, une journée de production perdue. Pour les envois qui ne supportent pas l'attente, le tarif affiché avant commande est la donnée utile ; la [grille complète](/tarifs) est publique.",
+          "Pour une entreprise qui commande régulièrement, un [compte entreprise](/services/compte-entreprise) regroupe les courses, avec une facture par course et un paiement à 30 jours.",
+        ],
+      },
+    ],
+    faqHeading: true,
+    faq: [
+      {
+        question: "Un coursier est-il plus cher qu'un envoi postal ?",
+        answer:
+          "À l'unité, oui : à Paris, une course Normal coûte 28 € TTC. Mais les deux ne rendent pas le même service : le coursier livre en quelques heures, de main à main, là où le circuit postal se compte en jours.",
+      },
+      {
+        question: "Peut-on remplacer tous ses envois par un coursier ?",
+        answer:
+          "Ce n'est pas l'objectif. Un coursier convient à l'urgent, au confidentiel et au sensible en Île-de-France. Le courrier courant ou les envois hors région restent mieux servis par le réseau postal.",
+      },
+      {
+        question: "Le coursier fournit-il une preuve de remise ?",
+        answer:
+          "Oui. L'heure de remise et le nom du destinataire sont consignés pendant la course et consultables dans le suivi en ligne. Voir le guide sur l'[archivage des preuves de livraison](/guides/archiver-preuves-de-livraison-bons-de-remise).",
+      },
+    ],
+    service: { href: "/services/coursier-express-paris", label: "Coursier express Paris" },
     published: "2026-12-09",
   },
 ];
