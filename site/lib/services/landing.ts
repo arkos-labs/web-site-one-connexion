@@ -318,7 +318,14 @@ export const LANDING_SERVICES: LandingService[] = [
           "Un prélèvement qui quitte un laboratoire : il part fermé, dans le contenant convenu à la commande, et va directement au plateau technique, sans arrêt intermédiaire. Notre [coursier médical moto](/services/transport-medical) assure ce trajet.",
           "Une pièce qui bloque une ligne de production : le coursier la récupère chez le fournisseur et la livre à l’atelier, sans attendre la tournée d’un transporteur.",
           "Un contrat à faire signer avant la fin de la journée, une pièce manquante qui bloque un dossier ou un chantier, un colis à récupérer chez un fournisseur et à livrer dans la journée, un document oublié avant un rendez-vous : l’urgence vient du besoin, pas du type de colis.",
-          "Pour gagner du temps, donnez des adresses complètes, avec le code d’accès, l’étage et le nom de l’entreprise, et un destinataire joignable. Préparez l’envoi fermé avant l’arrivée du coursier : il n’attend pas qu’un document soit imprimé ou signé. Si votre envoi est urgent mais que l’heure limite est plus souple, notre [coursier express Paris](/services/coursier-express-paris) répond au même besoin.",
+          "Pour gagner du temps, donnez des adresses complètes, avec le code d’accès, l’étage et le nom de l’entreprise, et un destinataire joignable. Préparez l’envoi fermé avant l’arrivée du coursier : il n’attend pas qu’un document soit imprimé ou signé.",
+        ],
+      },
+      {
+        title: "Coursier urgent ou coursier express à Paris : lequel choisir",
+        paragraphs: [
+          "Les deux partent de la même façon : un coursier dédié, qui prend l’envoi en charge en moins de 45 minutes. Ce qui les sépare ici, c’est l’heure limite de remise. Choisissez Urgent si l’envoi doit arriver sous 1 h 30, Super s’il doit arriver sous 1 h.",
+          "Si vous disposez de trois heures, la formule Normal suffit : voyez notre page [coursier express Paris](/services/coursier-express-paris).",
         ],
       },
       {
@@ -340,7 +347,7 @@ export const LANDING_SERVICES: LandingService[] = [
         title: "Tarifs d’une course urgente",
         paragraphs: [
           `Le prix dépend de la zone la plus éloignée du trajet et du délai choisi. À Paris, une course Urgente (livrée sous 1 h 30) coûte ${gridPrice("urgent", 0)} € TTC et une course Super (sous 1 h) ${gridPrice("flash", 0)} € TTC, contre ${gridPrice("standard", 0)} € TTC pour une course Normale (sous 3 h). Pour une urgence, choisissez Urgent ou Super.`,
-          `En petite couronne (92, 93, 94), une course démarre à ${eur(gridPrice("urgent", 1))} € TTC en Urgent et ${eur(gridPrice("flash", 1))} € TTC en Super, jusqu’à 8 km de route. Le prix exact s’affiche avant de valider la commande. Retrouvez toute la grille, par zone et par délai, sur la page [tarif coursier Paris](/tarifs) ou sur le [tarif d’une course urgente à Paris](/tarifs).`,
+          `Pour un [coursier banlieue Paris](/zones/petite-couronne) (92, 93, 94), une course démarre à ${eur(gridPrice("urgent", 1))} € TTC en Urgent et ${eur(gridPrice("flash", 1))} € TTC en Super, jusqu’à 8 km de route. Le prix exact s’affiche avant de valider la commande. Retrouvez toute la grille, par zone et par délai, sur la page [tarif coursier Paris](/tarifs).`,
         ],
         table: {
           head: ["Formule", "Délai de livraison", "Prix à Paris"],
