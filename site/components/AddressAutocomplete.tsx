@@ -212,7 +212,7 @@ export function AddressAutocomplete({
         <ul
           ref={listRef}
           style={inline ? undefined : pos ?? undefined}
-          className={`z-[9999] overflow-auto rounded-[4px] border border-line bg-paper-card py-1 text-left shadow-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${inline ? "absolute left-0 right-0 top-full mt-1 max-h-[40vh]" : ""}`}
+          className={`z-[9999] overflow-auto rounded-[4px] border border-line bg-paper-card py-1 text-left shadow-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${inline ? "absolute left-0 right-0 top-full mt-1 max-h-[10.5rem]" : ""}`}
         >
           {suggestions.map((feature) => (
             <li
