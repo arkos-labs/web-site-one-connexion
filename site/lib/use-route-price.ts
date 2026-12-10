@@ -30,19 +30,33 @@ export function useRoutePrice(
       return;
     }
     let live = true;
-    const timer = setTimeout(() => {
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    // Le formulaire demande plusieurs prix à la fois : si le service de distance en refuse un, on réessaie
+    // deux fois plutôt que d'afficher « — ».
+    const load = (attempt: number) => {
       fetch("/api/pricing/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pickupAddress: pickup, deliveries, service: level, returnTrip }),
       })
         .then((r) => (r.ok ? r.json() : null))
-        .then((d) => live && setPrice(typeof d?.total === "number" ? d.total : null))
-        .catch(() => live && setPrice(null));
-    }, DEBOUNCE_MS);
+        .then((d) => {
+          if (!live) return;
+          if (typeof d?.total === "number") return setPrice(d.total);
+          if (attempt < 2) retry = setTimeout(() => load(attempt + 1), 800 * (attempt + 1));
+          else setPrice(null);
+        })
+        .catch(() => {
+          if (!live) return;
+          if (attempt < 2) retry = setTimeout(() => load(attempt + 1), 800 * (attempt + 1));
+          else setPrice(null);
+        });
+    };
+    const timer = setTimeout(() => load(0), DEBOUNCE_MS);
     return () => {
       live = false;
       clearTimeout(timer);
+      clearTimeout(retry);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [served, pickup, key, level, returnTrip]);
