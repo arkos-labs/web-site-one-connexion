@@ -6,18 +6,13 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { MapPin, Flag } from "lucide-react";
-import dynamic from "next/dynamic";
+import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { useRoutePrice } from "@/lib/use-route-price";
 import { trackEvent } from "@/lib/track-event";
 import { formatEur } from "@/lib/price-display";
 
 const ADDRESS_INPUT =
   "w-full rounded-[2px] bg-paper-card py-3 pl-10 pr-4 text-[14px] font-medium text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent";
-
-const AddressAutocomplete = dynamic(
-  () => import("@/components/AddressAutocomplete").then((mod) => ({ default: mod.AddressAutocomplete })),
-  { ssr: false, loading: () => <input placeholder="Adresse..." className={ADDRESS_INPUT} /> }
-);
 
 export default function QuickOrderBar({ className = "" }: { className?: string }) {
   const [pickup, setPickup] = useState("");
