@@ -554,7 +554,7 @@ export default function OrderForm() {
                       </div>
                     </div>
 
-                    <div className="relative pl-10 space-y-8">
+                    <div data-address-group className="relative pl-10 space-y-8 scroll-mt-20">
                       <div className="absolute left-[15px] top-8 bottom-10 border-l-2 border-dashed border-line"></div>
 
                       <div className="relative">

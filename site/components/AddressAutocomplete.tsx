@@ -61,7 +61,12 @@ export function AddressAutocomplete({
     if (window.matchMedia("(max-width: 767px), (pointer: coarse)").matches) {
       setInline(true);
       // Le champ en haut de l'écran : la liste a la place de s'afficher dessous, au-dessus du clavier.
-      inputRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      // Si le champ fait partie d'un groupe d'adresses, on remonte tout le groupe : l'adresse déjà saisie reste visible.
+      // Seulement si le groupe et la liste tiennent dans la zone visible (clavier ouvert) ; sinon on remonte le champ seul.
+      const group = inputRef.current?.closest("[data-address-group]");
+      const visibleHeight = window.visualViewport?.height ?? window.innerHeight;
+      const fits = !!group && group.getBoundingClientRect().height + 180 <= visibleHeight;
+      (fits ? group : inputRef.current)?.scrollIntoView({ block: "start", behavior: "smooth" });
       return;
     }
     setInline(false);
@@ -212,7 +217,7 @@ export function AddressAutocomplete({
         <ul
           ref={listRef}
           style={inline ? undefined : pos ?? undefined}
-          className={`z-[9999] overflow-auto rounded-[4px] border border-line bg-paper-card py-1 text-left shadow-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${inline ? "absolute left-0 right-0 top-full mt-1 max-h-[40vh]" : ""}`}
+          className={`z-[9999] overflow-auto rounded-[4px] border border-line bg-paper-card py-1 text-left shadow-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${inline ? "absolute left-0 right-0 top-full mt-1 max-h-[10.5rem]" : ""}`}
         >
           {suggestions.map((feature) => (
             <li

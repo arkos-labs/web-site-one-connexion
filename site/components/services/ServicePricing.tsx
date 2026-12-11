@@ -4,6 +4,7 @@
  * avec ses formules conseillées et son conseil propre.
  */
 import Link from "next/link";
+import InlineLinks from "@/components/InlineLinks";
 import { gridPrice, pcKmPrice, PC_INCLUDED_KM, splitTTC, type Zone } from "@/lib/pricing";
 import type { ServicePricing as Pricing } from "@/lib/services/types";
 
@@ -30,7 +31,7 @@ export default function ServicePricing({ pricing }: { pricing: Pricing }) {
   if (navette) {
     return (
       <div>
-        <p className="mb-8 max-w-[68ch] text-[16.5px] leading-[1.65] text-muted">{pricing.intro}</p>
+        <p className="mb-8 max-w-[68ch] text-[16.5px] leading-[1.65] text-muted"><InlineLinks text={pricing.intro} /></p>
         <div className="max-w-[68ch] rounded-[4px] border border-line bg-paper-card p-6">
           <div className="font-mono text-[11px] tracking-[0.14em] text-label uppercase">Navette · par passage</div>
           <div className="mt-2 text-[28px] font-bold tracking-[-0.02em] text-ink">Sur devis</div>
@@ -42,7 +43,7 @@ export default function ServicePricing({ pricing }: { pricing: Pricing }) {
 
   return (
     <div>
-      <p className="mb-8 max-w-[68ch] text-[16.5px] leading-[1.65] text-muted">{pricing.intro}</p>
+      <p className="mb-8 max-w-[68ch] text-[16.5px] leading-[1.65] text-muted"><InlineLinks text={pricing.intro} /></p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[520px] border-collapse text-[14.5px]">
           <thead>

@@ -48,6 +48,8 @@ export type Service = {
   stats: ServiceStat[];
   context: { title: string; paragraphs: string[] };
   steps: ServiceStep[];
+  /** Paragraphe sans titre, affiché sous la liste des étapes. */
+  stepsNote?: string;
   /** Photos facultatives : sous le titre du contexte et sous celui de la procédure. */
   photos?: { context?: ServicePhoto; steps?: ServicePhoto };
   included: string[];

@@ -233,7 +233,7 @@ export default function ZoneParis() {
               {
                 sector: "Santé & Médical",
                 zones: "5e, 11e, 14e",
-                desc: "Transport de prélèvements biologiques, en colis fermé préparé par l'expéditeur. Matériel médical."
+                desc: <>Colis fermé préparé par l&apos;expéditeur : <Link href="/services/transport-medical" className={LINK}>transport médical et prélèvements</Link> biologiques, matériel médical.</>
               },
               {
                 sector: "E-Commerce Premium",

@@ -136,30 +136,30 @@
 }
 
 /* Pages publiques : titres de section + paragraphe d'intro centrés (style blog).
-   Exclut dashboards/admin (main.flex-1), pages légales et articles (prose). */
-main:not(.flex-1):not(:has(.legal, article)) h2:not([class*="text-left"]) {
+   Exclut dashboards/admin (main.flex-1, et le main global qui les entoure), pages légales et articles (prose). */
+main:not(.flex-1):not(:has(.legal, article, main.flex-1)) h2:not([class*="text-left"]) {
   text-align: center;
   margin-left: auto;
   margin-right: auto;
 }
-main:not(.flex-1):not(:has(.legal, article)) div:has(+ h2:not([class*="text-left"])) {
+main:not(.flex-1):not(:has(.legal, article, main.flex-1)) div:has(+ h2:not([class*="text-left"])) {
   text-align: center;
 }
-main:not(.flex-1):not(:has(.legal, article)) h2:not([class*="text-left"]) + p {
+main:not(.flex-1):not(:has(.legal, article, main.flex-1)) h2:not([class*="text-left"]) + p {
   text-align: center;
   margin-left: auto;
   margin-right: auto;
   font-size: 17px;
 }
 /* Même modèle partout : grand titre pleine largeur + texte centré plus gros. */
-main:not(.flex-1):not(:has(.legal, article)) h2:not([class*="text-left"]) {
+main:not(.flex-1):not(:has(.legal, article, main.flex-1)) h2:not([class*="text-left"]) {
   max-width: none;
   font-size: clamp(28px, 3.6vw, 46px);
   line-height: 1.15;
 }
-main:not(.flex-1):not(:has(.legal, article)) h2:not([class*="text-left"]) + p,
-main:not(.flex-1):not(:has(.legal, article)) h2:not([class*="text-left"]) + p + p,
-main:not(.flex-1):not(:has(.legal, article)) h2:not([class*="text-left"]) + div[class*="text-muted"] {
+main:not(.flex-1):not(:has(.legal, article, main.flex-1)) h2:not([class*="text-left"]) + p,
+main:not(.flex-1):not(:has(.legal, article, main.flex-1)) h2:not([class*="text-left"]) + p + p,
+main:not(.flex-1):not(:has(.legal, article, main.flex-1)) h2:not([class*="text-left"]) + div[class*="text-muted"] {
   max-width: 100ch;
   text-align: center;
   margin-left: auto;

@@ -60,6 +60,19 @@ function routeKm(a: Point, b: Point): Promise<number | null> {
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => (typeof d?.distance === "number" ? d.distance : null))
         .catch(() => null)
+        // Un seul nouvel essai : l'IGN refuse parfois un appel quand plusieurs arrivent en même temps.
+        .then(async (km) => {
+          if (km != null) return km;
+          await new Promise((res) => setTimeout(res, 600));
+          return fetch(
+            "https://data.geopf.fr/navigation/itineraire?resource=bdtopo-osrm&profile=car&optimization=shortest" +
+              `&start=${a.lon},${a.lat}&end=${b.lon},${b.lat}&distanceUnit=kilometer&getSteps=false&getBbox=false`,
+            { signal: AbortSignal.timeout(8000) }
+          )
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => (typeof d?.distance === "number" ? d.distance : null))
+            .catch(() => null);
+        })
         .then((km) => {
           if (km == null) routeCache.delete(key);
           return km;

@@ -18,9 +18,9 @@ export const plisConfidentiels: Service = {
   serviceType: "Transport de plis confidentiels",
 
   seo: {
-    title: "Pli confidentiel : coursier dédié, 1 pli par course, dès 28 €",
+    title: "Sous pli confidentiel : remis en main propre, dès 28 € à Paris",
     description:
-      "Un coursier, un pli, un seul trajet : aucun regroupement. Preuve de remise horodatée archivée 12 mois. Dès 28 € TTC, 7j/7.",
+      "Pli confidentiel : course dédiée, aucun regroupement, remis en main propre au destinataire. Preuve horodatée 12 mois. Dès 28 € TTC à Paris.",
     keywords: [
       "pli confidentiel",
       "envoi pli confidentiel Paris",
@@ -84,6 +84,9 @@ export const plisConfidentiels: Service = {
     },
   ],
 
+  stepsNote:
+    "Le scellé se ferme avant que le pli nous soit confié, pas pendant la course. L'expéditeur scelle l'enveloppe, nous notons la référence du scellé sur le bon de course au moment de l'enlèvement, et le coursier vérifie à la remise que le scellé est intact et que la référence correspond. Un scellé rompu, et la course s'arrête : nous vous appelons avant toute remise. Ce n'est pas un détail de procédure. C'est la preuve que le pli n'a pas été ouvert entre vos mains et celles de votre destinataire.",
+
   // Photo interne, anonymisée. Écartées : la photo de remise (trop basse
   // définition) et la photo de banque d'images (ni casque ni top-case, logo tiers).
   photos: {
@@ -126,7 +129,7 @@ export const plisConfidentiels: Service = {
   pricing: {
     title: "Tarifs d’un envoi de pli confidentiel",
     intro:
-      "Un pli confidentiel se facture comme toute course : selon la zone et le délai, jamais selon la nature du document. La course dédiée et la remise en main propre au destinataire sont comprises, sans supplément.",
+      "Le [tarif d’un envoi de pli confidentiel](/tarifs) suit celui de toute course : selon la zone et le délai, jamais selon la nature du document. La course dédiée et la remise en main propre au destinataire sont comprises, sans supplément.",
     recommended: ["standard", "urgent"],
     note:
       "Une audience, un dépôt au greffe ou un rendez-vous chez le notaire à heure fixe ? Choisissez Urgent ou Super : le coursier part dès la confirmation, sans attendre d’autres plis.",

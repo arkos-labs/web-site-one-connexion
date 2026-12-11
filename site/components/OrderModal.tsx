@@ -710,6 +710,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                       <p className="mt-1 text-[11px] text-muted">Laissez vide pour un enlèvement aujourd’hui. Pour demain ou plus tard, choisissez la date.</p>
                     </div>
 
+                    <div data-address-group className="flex scroll-mt-4 flex-col gap-3">
                     {/* Adresse enlèvement */}
                     <div className="relative pl-8" onFocus={() => setAddressFocused(true)} onBlur={() => setAddressFocused(false)}>
                       <div className="absolute left-0 top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-[3px] border-ink bg-paper-card">
@@ -769,6 +770,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                         required
                         className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
                       />
+                    </div>
                     </div>
                     {/* Pas d'alerte pendant la saisie : seule la liste d'adresses bouge. */}
                     {showZoneAlert && !addressFocused && <UnservedAddressAlert />}

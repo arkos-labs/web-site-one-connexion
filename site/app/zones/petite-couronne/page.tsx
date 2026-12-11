@@ -155,7 +155,7 @@ export default function ZonePetiteCouronne() {
           <p className="max-w-[58ch] text-pretty text-[17px] leading-[1.6] text-white/66">
             One Connexion dessert les trois départements de petite couronne -
             Hauts-de-Seine (92), Seine-Saint-Denis (93) et Val-de-Marne (94) -
-            avec le même coordination et une course dédiée pour chaque envoi.
+            avec la même coordination et une course dédiée pour chaque envoi.
           </p>
           <QuickOrderBar className="mt-10 max-w-[1000px]" />
         </div>
@@ -267,7 +267,7 @@ export default function ZonePetiteCouronne() {
               De nombreuses entreprises parisiennes ont des clients, des partenaires ou des sites
               en petite couronne. Confier ces livraisons à un prestataire différent crée une
               rupture dans la traçabilité et les conditions contractuelles. One Connexion couvre
-              l'intégralité de ce territoire avec le même coordination, le même niveau de service et
+              l'intégralité de ce territoire avec la même coordination, le même niveau de service et
               une facturation centralisée.
             </p>
             <p>
