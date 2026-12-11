@@ -11,7 +11,8 @@ import { createAnonClient } from "@/lib/supabase/anon";
 import { payWithSavedMethod } from "@/lib/saved-payment";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { checkIdfAddress } from "@/lib/address-idf";
-import { splitTTC, isServedAddress, ServiceLevel } from "@/lib/pricing";
+import { splitTTC, isServedAddress, ServiceLevel, isEveningSlot, EVENING_SURCHARGE_TTC } from "@/lib/pricing";
+import { formulaHoursError } from "@/lib/service-hours";
 import { useRoutePrice } from "@/lib/use-route-price";
 import UnservedAddressAlert, { useUnservedAddresses } from "@/components/UnservedAddressAlert";
 import LargeParcelAlert from "@/components/LargeParcelAlert";
@@ -140,17 +141,23 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
   const [addressFocused, setAddressFocused] = useState(false);
   // Arrêts intermédiaires, livrés avant l'adresse de livraison finale.
   const [stops, setStops] = useState<string[]>([]);
-  const estimatedPrice = useRoutePrice(pickupAddress, dropoffAddress, delai as ServiceLevel, returnTrip, stops);
+  // Enlèvement programmé : son heure décide du supplément de soirée (dès 20h) ; sinon l'heure de la commande.
+  // Date choisie sans heure : minuit pile, que le supplément et le contrôle des horaires ignorent.
+  // « Enlèvement à partir de » sans autre jour : c'est aujourd'hui, à cette heure.
+  const effDate = scheduledDate || (scheduledTime ? parisDateStr() : "");
+  const whenISO = effDate ? parisLocalToISO(effDate, scheduledTime) : null;
+  const evening = isEveningSlot(whenISO);
+  const estimatedPrice = useRoutePrice(pickupAddress, dropoffAddress, delai as ServiceLevel, returnTrip, stops, whenISO);
   // Prix de chaque délai affiché sur les boutons, dès que les adresses sont saisies.
-  const priceNormal = useRoutePrice(pickupAddress, dropoffAddress, "standard", returnTrip, stops);
-  const priceUrgent = useRoutePrice(pickupAddress, dropoffAddress, "urgent", returnTrip, stops);
-  const priceFlash = useRoutePrice(pickupAddress, dropoffAddress, "flash", returnTrip, stops);
+  const priceNormal = useRoutePrice(pickupAddress, dropoffAddress, "standard", returnTrip, stops, whenISO);
+  const priceUrgent = useRoutePrice(pickupAddress, dropoffAddress, "urgent", returnTrip, stops, whenISO);
+  const priceFlash = useRoutePrice(pickupAddress, dropoffAddress, "flash", returnTrip, stops, whenISO);
 
   // Heure de livraison saisie : on sélectionne la formule qui correspond au délai (le client peut ensuite en changer).
   useEffect(() => {
-    const s = suggestFormula(deliveryBefore, scheduledDate, scheduledTime);
+    const s = suggestFormula(deliveryBefore, effDate, scheduledTime);
     if (s) setDelai(s.id);
-  }, [deliveryBefore, scheduledDate, scheduledTime]);
+  }, [deliveryBefore, effDate, scheduledTime]);
 
   // Reset quand la modal ouvre
   useEffect(() => {
@@ -255,9 +262,22 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
     // en refusant aussi les valeurs faites uniquement d'espaces.
     if (outOfZone) return; // adresse hors zone : alerte affichée, pas de commande
     // Heure de livraison et formule doivent rester cohérentes (recalculé avec l'heure actuelle).
-    const deadlineProblem = deadlineError(deliveryBefore, scheduledDate, scheduledTime, delai);
+    // Une formule dont la livraison dépasse la fermeture (23 h) n'est pas vendue.
+    const hoursProblem = formulaHoursError(delai, whenISO);
+    if (hoursProblem) {
+      setFormError(hoursProblem);
+      if (step !== 1) setStep(1);
+      return;
+    }
+    // Enlèvement du jour à une heure déjà passée.
+    if (!scheduledDate && scheduledTime && whenISO && new Date(whenISO).getTime() < Date.now() - 60000) {
+      setFormError("L'heure d'enlèvement est déjà passée : choisissez une heure plus tardive, ou laissez le champ vide pour un enlèvement dès que possible.");
+      if (step !== 1) setStep(1);
+      return;
+    }
+    const deadlineProblem = deadlineError(deliveryBefore, effDate, scheduledTime, delai);
     if (deadlineProblem) {
-      const s = suggestFormula(deliveryBefore, scheduledDate, scheduledTime);
+      const s = suggestFormula(deliveryBefore, effDate, scheduledTime);
       if (s && s.elapsed > 0 && isFormulaTooSlow(delai, s)) setDelai(s.id);
       setFormError(deadlineProblem);
       if (step !== 1) setStep(1);
@@ -356,17 +376,17 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
         nature,
         nature_detail: nature === "autre" ? natureDetail.trim() : null,
         delai,
-        notes: scheduledDate || deliveryBefore
+        notes: effDate || deliveryBefore
           ? [
-              scheduledDate ? `Enlèvement souhaité le ${scheduledDate.split("-").reverse().join("/")}${scheduledTime ? ` à ${scheduledTime}` : ""}` : "",
+              effDate ? `Enlèvement souhaité le ${effDate.split("-").reverse().join("/")}${scheduledTime ? ` à ${scheduledTime}` : ""}` : "",
               deliveryBefore ? `Livraison souhaitée avant ${deliveryBefore.replace(":", "h")}` : "",
               // Même la formule la plus rapide ne tient pas dans le délai demandé : le client en a été prévenu à l'écran.
-              (() => { const s = suggestFormula(deliveryBefore, scheduledDate, scheduledTime); return s && s.over > TOLERANCE_MIN ? `⚠ Délai demandé plus court que la formule choisie (${FORMULE_LABEL[delai]}) : livraison avant ${deliveryBefore.replace(":", "h")} non garantie.` : ""; })(),
+              (() => { const s = suggestFormula(deliveryBefore, effDate, scheduledTime); return s && s.over > TOLERANCE_MIN ? `⚠ Délai demandé plus court que la formule choisie (${FORMULE_LABEL[delai]}) : livraison avant ${deliveryBefore.replace(":", "h")} non garantie.` : ""; })(),
               notes.trim(),
             ].filter(Boolean).join("\n")
           : notes,
         // Date d'enlèvement programmée : lue par le dashboard admin (onglet « À venir ») et le suivi client.
-        scheduled_at: scheduledDate ? parisLocalToISO(scheduledDate, scheduledTime) : null,
+        scheduled_at: effDate ? parisLocalToISO(effDate, scheduledTime) : null,
         contact_name: `${firstName.trim()} ${lastName.trim()}`.trim(),
         contact_email: contactEmail.trim(),
         contact_phone: contactPhone.trim(),
@@ -452,7 +472,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
   };
 
   const prices = estimatedPrice === null ? null : splitTTC(estimatedPrice);
-  const deliverySuggestion = suggestFormula(deliveryBefore, scheduledDate, scheduledTime);
+  const deliverySuggestion = suggestFormula(deliveryBefore, effDate, scheduledTime);
 
   return (
     <div data-lenis-prevent className="relative z-[100]" aria-labelledby="modal-title" role="dialog" aria-modal="true">
@@ -578,7 +598,8 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                         ].map(({ id, label, price, fallback }) => {
                           const [formule, duree] = label.split(' : ');
                           const selected = delai === id;
-                          const tooSlow = isFormulaTooSlow(id, deliverySuggestion);
+                          const closedMsg = formulaHoursError(id, whenISO);
+                          const tooSlow = isFormulaTooSlow(id, deliverySuggestion) || !!closedMsg;
                           return (
                             <button
                               key={id}
@@ -586,7 +607,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                               onClick={() => { if (!tooSlow) setDelai(id); }}
                               disabled={tooSlow}
                               aria-pressed={selected}
-                              title={tooSlow ? `Trop lent pour une livraison avant ${deliveryBefore.replace(':', ' h ')}` : undefined}
+                              title={closedMsg ?? (tooSlow ? `Trop lent pour une livraison avant ${deliveryBefore.replace(':', ' h ')}` : undefined)}
                               className={`relative flex flex-col items-start gap-0.5 rounded-[4px] border px-3.5 py-3 text-left transition-all ${tooSlow ? 'cursor-not-allowed border-line bg-paper text-label opacity-45' : selected ? 'border-accent bg-accent/5 text-ink ring-1 ring-accent' : 'border-line bg-paper-card text-ink hover:border-label'}`}
                             >
                               {id === 'standard' && (
@@ -625,6 +646,20 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                     </div>
 
                     <div>
+                      <label htmlFor="order-scheduled-time" className="mb-2 block text-[13px] font-semibold text-ink">Enlèvement à partir de <span className="font-normal text-label">(optionnel)</span></label>
+                      <input
+                        id="order-scheduled-time"
+                        type="time"
+                        min="08:00"
+                        max="23:00"
+                        value={scheduledTime}
+                        onChange={(e) => setScheduledTime(e.target.value)}
+                        className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
+                      />
+                      <p className="mt-1 text-[11px] text-muted">Vide : enlèvement dès que possible (en moins de 45 min). Sinon, le coursier est là à cette heure, aujourd’hui ou à la date choisie plus bas.</p>
+                    </div>
+
+                    <div>
                       <label htmlFor="order-delivery-before" className="mb-2 block text-[13px] font-semibold text-ink">Livraison souhaitée avant <span className="font-normal text-label">(optionnel)</span></label>
                       <input
                         id="order-delivery-before"
@@ -635,7 +670,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                         onChange={(e) => setDeliveryBefore(e.target.value)}
                         className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
                       />
-                      {deliveryBefore && scheduledDate && !scheduledTime && (
+                      {deliveryBefore && effDate && !scheduledTime && (
                         <p className="mt-1.5 text-[12px] text-muted">Indiquez aussi l’heure d’enlèvement ci-dessous pour que nous puissions proposer la formule adaptée.</p>
                       )}
                       {deliverySuggestion && (
@@ -644,7 +679,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                             ? "Cette heure est déjà passée : choisissez une heure plus tardive."
                             : deliverySuggestion.over > TOLERANCE_MIN
                               ? `Notre délai le plus court est de 1 h : formule ${FORMULE_LABEL.flash} sélectionnée, mais une livraison avant ${deliveryBefore.replace(":", " h ")} ne peut pas être garantie.`
-                              : <>Pour une livraison avant {deliveryBefore.replace(":", " h ")}{scheduledDate ? "" : " (enlèvement compris)"}, formule adaptée : <strong className="font-semibold text-ink">{FORMULE_LABEL[deliverySuggestion.id]}</strong>{deliverySuggestion.over > 0 ? ` (jusqu’à ${deliverySuggestion.over} min après votre heure)` : ""}.</>}
+                              : <>Pour une livraison avant {deliveryBefore.replace(":", " h ")}{effDate ? "" : " (enlèvement compris)"}, formule adaptée : <strong className="font-semibold text-ink">{FORMULE_LABEL[deliverySuggestion.id]}</strong>{deliverySuggestion.over > 0 ? ` (jusqu’à ${deliverySuggestion.over} min après votre heure)` : ""}.</>}
                         </p>
                       )}
                       <p className="mt-1 text-[11px] text-muted">Notre amplitude va de 8 h à 23 h, 7j/7.</p>
@@ -660,19 +695,10 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                         onChange={(e) => setScheduledDate(e.target.value)}
                         className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
                       />
-                      {scheduledDate && (
-                        <div className="mt-3">
-                          <label htmlFor="order-scheduled-time" className="mb-2 block text-[13px] font-semibold text-ink">Heure souhaitée</label>
-                          <input
-                            id="order-scheduled-time"
-                            type="time"
-                            value={scheduledTime}
-                            onChange={(e) => setScheduledTime(e.target.value)}
-                            className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
-                          />
-                        </div>
+                      {scheduledDate && !scheduledTime && (
+                        <p className="mt-1.5 text-[12px] text-muted">Indiquez l’heure dans « Enlèvement à partir de » ci-dessus.</p>
                       )}
-                      <p className="mt-1 text-[11px] text-muted">Laissez vide pour un enlèvement aujourd’hui. Pour demain ou plus tard, choisissez la date et l’heure.</p>
+                      <p className="mt-1 text-[11px] text-muted">Laissez vide pour un enlèvement aujourd’hui. Pour demain ou plus tard, choisissez la date.</p>
                     </div>
 
                     {/* Adresse enlèvement */}
@@ -1033,7 +1059,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                         <span className="block text-[12px] font-medium text-label">Tarif estimé</span>
                         <span className="block truncate text-[12px] text-muted">
                           {delai === 'standard' ? 'Normal (3 h)' : delai === 'urgent' ? 'Urgent (1 h 30)' : 'Super (1 h)'}
-                          {returnTrip ? " · avec retour" : ""} · {clientType === "entreprise" && paymentMode === "fin_de_mois" ? "facture 30 jours" : "paiement par carte"}
+                          {returnTrip ? " · avec retour" : ""}{evening ? ` · dont supplément soirée ${eur(EVENING_SURCHARGE_TTC)}` : ""} · {clientType === "entreprise" && paymentMode === "fin_de_mois" ? "facture 30 jours" : "paiement par carte"}
                         </span>
                       </span>
                       <span className="flex shrink-0 items-center gap-2">
@@ -1129,6 +1155,12 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                     <>
                       <dt className="text-label">Envoi</dt>
                       <dd className="text-right font-semibold">{natureLabel(nature, natureDetail)}</dd>
+                    </>
+                  )}
+                  {evening && (
+                    <>
+                      <dt className="text-label">Supplément soirée (dès 20h)</dt>
+                      <dd className="text-right font-semibold">+ {eur(EVENING_SURCHARGE_TTC)}</dd>
                     </>
                   )}
                 </dl>

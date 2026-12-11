@@ -3,6 +3,8 @@ import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { isServedAddress, MAX_FLASH_DELIVERIES, ServiceLevel } from '@/lib/pricing';
 import { priceRoute, deliveriesOf } from '@/lib/route-distance';
+import { orderScheduledAt } from '@/lib/order-schedule';
+import { formulaHoursError } from '@/lib/service-hours';
 import { sessionUser, customerIdFor, savedMethodOf } from '@/lib/payment-method';
 import { notifyPaidOrder } from '@/lib/telegram-dashboard';
 import { sendOrderConfirmation } from '@/lib/order-confirmation';
@@ -32,7 +34,7 @@ export async function POST(req: Request) {
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
     const { data: order } = await admin
       .from('orders')
-      .select('id, user_id, created_at, status, payment_mode, billing_status, pickup_address, dropoff_address, stops, delai, client_type, siret, return_trip, price_estimate')
+      .select('id, user_id, created_at, status, payment_mode, billing_status, pickup_address, dropoff_address, stops, delai, client_type, siret, return_trip, price_estimate, scheduled_at, notes')
       .eq('tracking_code', trackingCode)
       .maybeSingle();
     if (!order || order.user_id !== user.id || order.payment_mode || order.billing_status === 'paye'
@@ -57,7 +59,9 @@ export async function POST(req: Request) {
     if (!pro && (deferred || saved.method.type !== 'card')) return NextResponse.json({ fallback: true });
 
     // Course A → B, plus chaque adresse de livraison en plus (lib/pricing.ts).
-    const { total: price, degraded } = await priceRoute(order.pickup_address, deliveries, (order.delai || 'standard') as ServiceLevel, !!order.return_trip);
+    const hoursProblem = formulaHoursError(order.delai || 'standard', orderScheduledAt(order), order.created_at);
+    if (hoursProblem) return NextResponse.json({ error: hoursProblem }, { status: 400 });
+    const { total: price, degraded } = await priceRoute(order.pickup_address, deliveries, (order.delai || 'standard') as ServiceLevel, !!order.return_trip, orderScheduledAt(order) ?? order.created_at);
     if (degraded) return NextResponse.json({ error: 'Calcul de distance indisponible, réessayez dans un instant.' }, { status: 503 });
     if (order.price_estimate != null && Math.abs(Number(order.price_estimate) - price) > 0.01) {
       return NextResponse.json({ error: 'Le prix a changé depuis la commande : paiement annulé.' }, { status: 409 });

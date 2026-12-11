@@ -233,7 +233,8 @@ export function calculateRoutePrice(
   legKm: number[],
   firstKm?: number,
   returnTrip = false,
-  returnKm?: number
+  returnKm?: number,
+  when: Date | string | null = null
 ) {
   const base = calculatePrice(pickup, deliveries[0], service, firstKm);
   const extras: ExtraStop[] = deliveries.slice(1).map((to, i) => {
@@ -246,8 +247,31 @@ export function calculateRoutePrice(
   const returnFee = returnTrip
     ? returnPrice(calculatePrice(lastStop, pickup, service, deliveries.length > 1 ? returnKm : firstKm))
     : 0;
-  const total = Math.round((base + extras.reduce((s, e) => s + e.price, 0) + returnFee) * 100) / 100;
-  return { base, extras, returnFee, total };
+  const eveningFee = isEveningSlot(when) ? EVENING_SURCHARGE_TTC : 0;
+  const total = Math.round((base + extras.reduce((s, e) => s + e.price, 0) + returnFee + eveningFee) * 100) / 100;
+  return { base, extras, returnFee, eveningFee, total };
+}
+
+/* ── Supplément soirée ───────────────────────────────────────────────────────────────────────────
+ * Service ouvert de 8h à 23h (lib/hours.ts) : toute course dont l'enlèvement tombe à partir de 20h
+ * (heure de Paris) porte un supplément fixe, une seule fois par course, quel que soit le délai.
+ * L'heure retenue est celle de l'enlèvement programmé, sinon l'heure de la commande.
+ */
+export const EVENING_SURCHARGE_TTC = 12;
+export const EVENING_START_HOUR = 20;
+
+/** Vrai si `when` (défaut : maintenant) tombe à partir de 20h, heure de Paris (ou avant l'ouverture de 8h). */
+export function isEveningSlot(when: Date | string | null = null): boolean {
+  const d = when ? new Date(when) : new Date();
+  if (Number.isNaN(d.getTime())) return false;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(d);
+  const hour = Number(parts.find((p) => p.type === "hour")?.value);
+  const minute = Number(parts.find((p) => p.type === "minute")?.value);
+  // Minuit pile = date programmée sans heure saisie (voir lib/order-schedule.ts) : pas de supplément.
+  if (when && hour === 0 && minute === 0) return false;
+  return hour >= EVENING_START_HOUR || hour < 8;
 }
 
 /* ── Retour à l'expéditeur ──────────────────────────────────────────────────────────────────────

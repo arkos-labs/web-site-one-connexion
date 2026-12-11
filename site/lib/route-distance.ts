@@ -96,7 +96,7 @@ export async function legDistancesKm(deliveries: string[]): Promise<number[]> {
  * Petite couronne : la distance de l'enlèvement à la première livraison fixe le prix de base.
  * `degraded` : vrai si une distance n'a pas pu être mesurée par la route (le prix serait alors une estimation).
  */
-export async function priceRoute(pickup: string, deliveries: string[], service: ServiceLevel, returnTrip = false) {
+export async function priceRoute(pickup: string, deliveries: string[], service: ServiceLevel, returnTrip = false, when: Date | string | null = null) {
   const perKm = isPerKmRoute(pickup, deliveries[0]);
   const lastStop = deliveries[deliveries.length - 1];
   const [legs, first, ret] = await Promise.all([
@@ -108,7 +108,7 @@ export async function priceRoute(pickup: string, deliveries: string[], service: 
   const firstKm = first?.km[0];
   const returnKm = ret?.km[0];
   const degraded = legs.degraded || !!first?.degraded || !!ret?.degraded;
-  return { ...calculateRoutePrice(pickup, deliveries, service, legKm, firstKm, returnTrip, returnKm), firstKm, degraded };
+  return { ...calculateRoutePrice(pickup, deliveries, service, legKm, firstKm, returnTrip, returnKm, when), firstKm, degraded };
 }
 
 /** Livraisons dans l'ordre d'une commande : étapes (orders.stops) puis adresse finale. */

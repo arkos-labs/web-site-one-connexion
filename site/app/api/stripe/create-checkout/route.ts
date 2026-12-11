@@ -3,6 +3,8 @@ import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { isServedAddress, MAX_FLASH_DELIVERIES, ServiceLevel } from '@/lib/pricing';
 import { priceRoute, deliveriesOf } from '@/lib/route-distance';
+import { orderScheduledAt } from '@/lib/order-schedule';
+import { formulaHoursError } from '@/lib/service-hours';
 import { orderRouteLabel } from '@/lib/order-route';
 import { vatRateId } from '@/lib/stripe-vat';
 import { flagPriceRefusal } from '@/lib/price-refusal';
@@ -138,7 +140,7 @@ export async function POST(req: Request) {
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
     const { data: ord } = await admin
       .from('orders')
-      .select('id, client_type, contact_name, contact_email, raison_sociale, adresse_facturation, siret, tva_number, stops, return_trip, price_estimate')
+      .select('id, client_type, contact_name, contact_email, raison_sociale, adresse_facturation, siret, tva_number, stops, return_trip, price_estimate, scheduled_at, notes, created_at')
       .eq('tracking_code', orderId)
       .maybeSingle();
 
@@ -150,7 +152,10 @@ export async function POST(req: Request) {
     if (service === 'flash' && deliveries.length > MAX_FLASH_DELIVERIES) {
       return NextResponse.json({ error: `En Super 1 h, ${MAX_FLASH_DELIVERIES} adresses de livraison au maximum.` }, { status: 400 });
     }
-    const { total: price, degraded } = await priceRoute(pickupAddress, deliveries, service as ServiceLevel, !!ord?.return_trip);
+    // Formule dont la livraison dépasserait la fermeture (23 h) : jamais encaissée.
+    const hoursProblem = formulaHoursError(service, ord ? orderScheduledAt(ord) : null, ord?.created_at ?? new Date());
+    if (hoursProblem) return NextResponse.json({ error: hoursProblem }, { status: 400 });
+    const { total: price, degraded } = await priceRoute(pickupAddress, deliveries, service as ServiceLevel, !!ord?.return_trip, ord ? (orderScheduledAt(ord) ?? ord.created_at) : null);
     if (degraded) {
       await flagPriceRefusal(admin, orderId, 'calcul de distance indisponible, prix non vérifiable');
       return NextResponse.json({ error: 'Calcul de distance indisponible, réessayez dans un instant.' }, { status: 503 });

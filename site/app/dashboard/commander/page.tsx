@@ -24,7 +24,8 @@ import {
 } from "lucide-react";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { createClient } from "@/lib/supabase/client";
-import { isServedAddress, MAX_FLASH_DELIVERIES, ServiceLevel, type ExtraStop } from "@/lib/pricing";
+import { formulaHoursError } from "@/lib/service-hours";
+import { isServedAddress, MAX_FLASH_DELIVERIES, ServiceLevel, isEveningSlot, EVENING_SURCHARGE_TTC, type ExtraStop } from "@/lib/pricing";
 import UnservedAddressAlert, { useUnservedAddresses } from "@/components/UnservedAddressAlert";
 import LargeParcelAlert from "@/components/LargeParcelAlert";
 import { notifyNewOrder } from "@/lib/notify-new-order";
@@ -338,6 +339,9 @@ export default function CommanderPage() {
     e.preventDefault();
     if (outOfZone) return;
     setSubmitError(null);
+    // Une formule dont la livraison dépasserait la fermeture (23 h) n'est pas vendue.
+    const hoursProblem = formulaHoursError(delai || "standard", null);
+    if (hoursProblem) { setSubmitError(hoursProblem); return; }
     // Pas de commande sans prix : le prix affiché est celui qui sera débité (voir /api/pricing/quote).
     if (estimatedPrice === null) { setSubmitError("Le prix n'est pas encore disponible (calcul en cours ou service de distance indisponible). Patientez quelques secondes puis réessayez."); return; }
     setSubmitting(true);
@@ -1000,6 +1004,9 @@ export default function CommanderPage() {
                   <span className="text-[30px] font-extrabold leading-none tracking-tight">-- €</span>
                 )}
               </div>
+              {estimatedPrice !== null && isEveningSlot() && (
+                <p className="mt-2 text-xs font-semibold text-accent">dont supplément soirée (dès 20h) : {formatEur(EVENING_SURCHARGE_TTC)} €</p>
+              )}
               {quote && quote.extras.length > 0 && (
                 <ul className="mt-3 flex flex-col gap-1 border-t border-white/10 pt-3 text-xs text-white/70">
                   <li className="flex justify-between gap-3">

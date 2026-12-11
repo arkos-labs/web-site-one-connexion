@@ -66,8 +66,8 @@ const FAQ = [
     a: "En petite couronne, une course démarre à 39 € TTC en Normal, avec 8 km de route compris, puis 2 € TTC par km en plus. En grande couronne, le prix dépend de la distance depuis Paris et s’affiche avant la commande.",
   },
   {
-    q: "Existe-t-il un tarif de nuit ou du dimanche ?",
-    a: "Il n’existe pas de grille distincte : les tarifs ci-dessus s’appliquent tous les jours. Pour une demande en dehors de nos horaires habituels, contactez-nous avant de commander.",
+    q: "Existe-t-il un tarif de soirée ou du dimanche ?",
+    a: "Le service est ouvert 7j/7 de 8h à 23h, sans grille distincte le dimanche. Pour un enlèvement à partir de 20h, un supplément de soirée de 12 € TTC s’ajoute une seule fois à la course ; il s’affiche dans le prix avant de valider la commande. Pour une demande en dehors de nos horaires, contactez-nous avant de commander.",
   },
   {
     q: "Comment fonctionne la facturation mensuelle pour une entreprise ?",

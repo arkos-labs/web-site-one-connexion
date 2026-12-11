@@ -22,8 +22,10 @@ import { createAnonClient } from "@/lib/supabase/anon";
 import { payWithSavedMethod } from "@/lib/saved-payment";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { checkIdfAddress } from "@/lib/address-idf";
-import { splitTTC, isServedAddress, ServiceLevel } from "@/lib/pricing";
+import { splitTTC, isServedAddress, ServiceLevel, isEveningSlot, EVENING_SURCHARGE_TTC } from "@/lib/pricing";
 import { useRoutePrice } from "@/lib/use-route-price";
+import { parisLocalToISO } from "@/lib/order-schedule";
+import { formulaHoursError } from "@/lib/service-hours";
 import UnservedAddressAlert, { useUnservedAddresses } from "@/components/UnservedAddressAlert";
 import LargeParcelAlert from "@/components/LargeParcelAlert";
 import { ORDER_NATURES, NATURE_DETAIL_MAX, natureLabel } from "@/lib/order-nature";
@@ -195,11 +197,16 @@ export default function OrderForm() {
   }, [hasAccount, delai]);
 
   // Pas de tarif hors Paris / Île-de-France ; petite couronne : prix au km (distance par la route).
-  const estimatedPrice = useRoutePrice(pickupAddress, dropoffAddress, delai as ServiceLevel, returnTrip);
+  // Enlèvement programmé : son heure décide du supplément de soirée (dès 20h) ; sinon l'heure de la commande.
+  const whenISO = delai === 'navette' && scheduledDate ? parisLocalToISO(scheduledDate, scheduledTime) : null;
+  const evening = isEveningSlot(whenISO);
+  // Formule dont la livraison dépasserait la fermeture (23 h) : grisée, et refusée à l'envoi.
+  const hoursErr = (id: string) => formulaHoursError(id, whenISO);
+  const estimatedPrice = useRoutePrice(pickupAddress, dropoffAddress, delai as ServiceLevel, returnTrip, [], whenISO);
   // Prix de chaque délai affiché sur les boutons, dès que les adresses sont saisies.
-  const priceNormal = useRoutePrice(pickupAddress, dropoffAddress, 'standard', returnTrip);
-  const priceUrgent = useRoutePrice(pickupAddress, dropoffAddress, 'urgent', returnTrip);
-  const priceFlash = useRoutePrice(pickupAddress, dropoffAddress, 'flash', returnTrip);
+  const priceNormal = useRoutePrice(pickupAddress, dropoffAddress, 'standard', returnTrip, [], whenISO);
+  const priceUrgent = useRoutePrice(pickupAddress, dropoffAddress, 'urgent', returnTrip, [], whenISO);
+  const priceFlash = useRoutePrice(pickupAddress, dropoffAddress, 'flash', returnTrip, [], whenISO);
 
   useEffect(() => {
     const search = window.location.search;
@@ -230,6 +237,9 @@ export default function OrderForm() {
 
     // `required` accepte une valeur faite uniquement d'espaces : on vérifie à la main.
     if (outOfZone) return; // adresse hors zone : alerte affichée, pas de commande
+    // Programmée : contrôle sur l'heure choisie (rien tant que la date n'est pas saisie).
+    const hoursProblem = delai === 'navette' && !whenISO ? null : hoursErr(delai);
+    if (hoursProblem) { setFormError(hoursProblem); return; }
     if (step === 1 && (!pickupAddress.trim() || !dropoffAddress.trim())) {
       setFormError("Renseignez une adresse d'enlèvement et une adresse de livraison (des caractères, pas seulement des espaces).");
       return;
@@ -616,6 +626,7 @@ export default function OrderForm() {
                         <div className="text-right">
                           <div className="text-2xl font-extrabold text-[#ed5518]">{prices && `${eur(prices.ttc)} TTC`}</div>
                           <div className="text-xs font-semibold text-muted">{prices && `dont TVA ${eur(prices.tva)} (${eur(prices.ht)} HT)`}</div>
+                          {prices && evening && <div className="text-xs font-semibold text-[#ed5518]">dont supplément soirée (dès 20h) : {eur(EVENING_SURCHARGE_TTC)}</div>}
                         </div>
                       </div>
                     )}
@@ -818,21 +829,21 @@ export default function OrderForm() {
                       <div>
                         <label className="block text-sm font-bold text-ink mb-3">Délai de prise en charge</label>
                         <div className="flex flex-wrap gap-3">
-                          <button type="button" onClick={() => setDelai('standard')} className={`flex items-center gap-2 px-5 py-3 rounded-[4px] transition-all ${delai === 'standard' ? 'bg-[#ed5518] text-white shadow-sm shadow-accent/20' : 'bg-paper text-muted hover:bg-line'}`}>
+                          <button type="button" onClick={() => setDelai('standard')} disabled={!!hoursErr('standard')} title={hoursErr('standard') ?? undefined} className={`flex items-center gap-2 px-5 py-3 rounded-[4px] transition-all disabled:cursor-not-allowed disabled:opacity-45 ${delai === 'standard' ? 'bg-[#ed5518] text-white shadow-sm shadow-accent/20' : 'bg-paper text-muted hover:bg-line'}`}>
                             <Clock className="w-5 h-5" />
                             <div className="flex flex-col text-left">
                               <span className="font-semibold leading-tight">NORMAL : 3h</span>
                               <span className="text-xs opacity-80">{priceNormal !== null ? `${eur(priceNormal)} TTC` : 'Saisissez les adresses'}</span>
                             </div>
                           </button>
-                          <button type="button" onClick={() => setDelai('urgent')} className={`flex items-center gap-2 px-5 py-3 rounded-[4px] transition-all ${delai === 'urgent' ? 'bg-[#ed5518] text-white shadow-sm shadow-accent/20' : 'bg-paper text-muted hover:bg-line'}`}>
+                          <button type="button" onClick={() => setDelai('urgent')} disabled={!!hoursErr('urgent')} title={hoursErr('urgent') ?? undefined} className={`flex items-center gap-2 px-5 py-3 rounded-[4px] transition-all disabled:cursor-not-allowed disabled:opacity-45 ${delai === 'urgent' ? 'bg-[#ed5518] text-white shadow-sm shadow-accent/20' : 'bg-paper text-muted hover:bg-line'}`}>
                             <Zap className="w-5 h-5" />
                             <div className="flex flex-col text-left">
                               <span className="font-semibold leading-tight">URGENT : 1h30</span>
                               <span className="text-xs opacity-80">{priceUrgent !== null ? `${eur(priceUrgent)} TTC` : '+50% du tarif'}</span>
                             </div>
                           </button>
-                          <button type="button" onClick={() => setDelai('flash')} className={`flex items-center gap-2 px-5 py-3 rounded-[4px] transition-all ${delai === 'flash' ? 'bg-[#ed5518] text-white shadow-sm shadow-accent/20' : 'bg-paper text-muted hover:bg-line'}`}>
+                          <button type="button" onClick={() => setDelai('flash')} disabled={!!hoursErr('flash')} title={hoursErr('flash') ?? undefined} className={`flex items-center gap-2 px-5 py-3 rounded-[4px] transition-all disabled:cursor-not-allowed disabled:opacity-45 ${delai === 'flash' ? 'bg-[#ed5518] text-white shadow-sm shadow-accent/20' : 'bg-paper text-muted hover:bg-line'}`}>
                             <Zap className="w-5 h-5 text-red-500" />
                             <div className="flex flex-col text-left">
                               <span className="font-semibold leading-tight">SUPER : 1h</span>
@@ -959,6 +970,9 @@ export default function OrderForm() {
                               <div className="text-xs font-semibold text-muted">
                                 dont TVA {eur(prices.tva)} ({eur(prices.ht)} HT)
                               </div>
+                            )}
+                            {prices && evening && (
+                              <div className="text-xs font-semibold text-[#ed5518]">dont supplément soirée (dès 20h) : {eur(EVENING_SURCHARGE_TTC)}</div>
                             )}
                           </div>
                         </div>
