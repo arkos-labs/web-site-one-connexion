@@ -6,6 +6,7 @@ import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import GuestAccountBox from "@/components/GuestAccountBox";
 import { clearOrderDraft } from "@/lib/order-draft";
+import { trackEvent as trackGa } from "@/components/GoogleAnalytics";
 
 function OrderSuccessContent() {
   const searchParams = useSearchParams();
@@ -14,6 +15,26 @@ function OrderSuccessContent() {
 
   // Commande payée : plus besoin du brouillon gardé pour un éventuel retour arrière.
   useEffect(() => { clearOrderDraft(); }, []);
+
+  // Événement GA4 « purchase », une seule fois par commande (transaction_id = code de suivi). gtag n'existe qu'après
+  // consentement et peut se charger après l'affichage de la page : on réessaie quelques secondes.
+  useEffect(() => {
+    if (!orderId) return;
+    const key = `oc_purchase_${orderId}`;
+    try { if (sessionStorage.getItem(key)) return; } catch {}
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      if ((window as unknown as { gtag?: unknown }).gtag) {
+        trackGa("purchase", { transaction_id: orderId, currency: "EUR" });
+        try { sessionStorage.setItem(key, "1"); } catch {}
+        window.clearInterval(timer);
+      } else if (tries >= 10) {
+        window.clearInterval(timer);
+      }
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [orderId]);
 
   return (
     <div className="min-h-screen bg-paper flex flex-col items-center justify-center p-4">

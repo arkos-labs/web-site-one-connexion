@@ -22,6 +22,7 @@ import DeferredPaymentNote from "@/components/DeferredPaymentNote";
 import { saveOrderDraft, loadOrderDraft, clearOrderDraft, checkoutSessionIdFromUrl } from "@/lib/order-draft";
 import { ORDER_NATURES, NATURE_DETAIL_MAX, natureLabel } from "@/lib/order-nature";
 import { parisLocalToISO, parisDateStr } from "@/lib/order-schedule";
+import { trackEvent } from "@/lib/track-event";
 
 interface OrderModalProps {
   open: boolean;
@@ -158,6 +159,12 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
     const s = suggestFormula(deliveryBefore, effDate, scheduledTime);
     if (s) setDelai(s.id);
   }, [deliveryBefore, effDate, scheduledTime]);
+
+  // Mesure du tunnel : ouverture, étape atteinte, erreur de validation, commande enregistrée.
+  useEffect(() => { if (open) trackEvent("order_open"); }, [open]);
+  useEffect(() => { if (open) trackEvent("order_step", { step }); }, [open, step]);
+  useEffect(() => { if (open && formError) trackEvent("order_error", { step, detail: formError }); }, [open, formError, step]);
+  useEffect(() => { if (submitted) trackEvent("order_submitted"); }, [submitted]);
 
   // Reset quand la modal ouvre
   useEffect(() => {
@@ -423,6 +430,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
         return;
       }
     }
+    trackEvent("order_submit");
     try {
       const res = await fetch('/api/stripe/create-checkout', {
         method: 'POST',
@@ -450,6 +458,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
         clearOrderDraft();
         setSubmitting(false);
       } else if (data.url) {
+        trackEvent("order_checkout");
         // Brouillon : si le client revient de Stripe pour corriger, tout est encore rempli.
         saveOrderDraft({
           source: "modal",

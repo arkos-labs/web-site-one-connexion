@@ -126,29 +126,11 @@ export async function issueInternalInvoice(
       metadata: { invoice_id: claimed.id, invoice_number: claimed.invoice_number, invoice_ids: claimed.id },
     };
 
-    // Carte + virement (IBAN dédié au client, rapprochement automatique par Stripe). Si le virement
-    // n'est pas activé dans le dashboard Stripe, on émet quand même la facture, payable par carte.
-    let draft: Stripe.Invoice;
-    try {
-      draft = await stripe.invoices.create(
-        {
-          ...base,
-          payment_settings: {
-            payment_method_types: ['card', 'customer_balance'],
-            payment_method_options: {
-              customer_balance: {
-                funding_type: 'bank_transfer',
-                bank_transfer: { type: 'eu_bank_transfer', eu_bank_transfer: { country: 'FR' } },
-              },
-            },
-          },
-        },
-        { idempotencyKey: `invoice-${claimed.id}${attempt}-bt` }
-      );
-    } catch (err: any) {
-      if (!String(err?.message).includes('customer_balance')) throw err;
-      draft = await stripe.invoices.create(base, { idempotencyKey: `invoice-${claimed.id}${attempt}-card` });
-    }
+    // Carte uniquement : le virement se fait depuis la banque du client, hors Stripe.
+    const draft: Stripe.Invoice = await stripe.invoices.create(
+      { ...base, payment_settings: { payment_method_types: ['card'] } },
+      { idempotencyKey: `invoice-${claimed.id}${attempt}-card` }
+    );
 
     for (const item of items) {
       await stripe.invoiceItems.create(

@@ -9,6 +9,7 @@ import { ClientAnomalies, useMissionAnomalies } from "@/components/admin/mission
 import { PageShell, DetailBody, Panel, InfoRow, Fact, NoteBox, StatusPill, ErrorState, LoadingState } from "@/components/dashboard/ui";
 import { orderAmountTTC } from "@/lib/price-display";
 import { CLIENT_VISIBLE_ORDERS } from "@/lib/admin-order-filter";
+import VirementPanel from "@/components/dashboard/VirementPanel";
 
 const STATUS_LABELS: Record<string, string> = {
   en_attente: "En attente",
@@ -495,6 +496,11 @@ export default function DeliveryDetailsPage() {
                 )}
               </div>
             </section>
+
+            {/* Course livrée, facture pas encore réglée : virement direct depuis la banque du client (sans frais). */}
+            {isDelivered && totalTTC !== null && (invoice?.url || monthlyInvoice) && (invoice?.url ? invoice.status !== "paid" : monthlyInvoice?.status !== "payee") && (
+              <VirementPanel reference={order.tracking_code} amountTTC={totalTTC} />
+            )}
 
             <Panel title="Détails">
               <div className="flex flex-col gap-2.5 px-5 py-4">

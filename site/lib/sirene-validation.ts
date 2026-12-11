@@ -10,6 +10,8 @@ export interface SireneValidationResult {
   siren?: string;
   raison_sociale?: string;
   adresse?: string;
+  code_postal?: string;
+  ville?: string;
   tva_number?: string;
   assujetti_tva?: boolean;
   error?: string;
@@ -76,6 +78,8 @@ export async function validateSiretViaINSEE(
       siren: sirenNumber,
       raison_sociale: entreprise.nom_raison_sociale || entreprise.nom_complet || companyName || "",
       adresse: etablissement.adresse || "",
+      code_postal: etablissement.code_postal || "",
+      ville: etablissement.libelle_commune || "",
       tva_number: tvaNumber,
     };
   } catch (err) {
