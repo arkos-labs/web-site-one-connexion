@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import PageSchema from "@/components/PageSchema";
 
 export const metadata: Metadata = {
-  title: { absolute: "Devis coursier moto Paris : réponse sous 2 h ouvrées" },
+  title: { absolute: "Contact One Connexion : devis coursier Paris sous 2 h ouvrées" },
   description:
-    "Une course à organiser à Paris ou en Île-de-France ? Décrivez votre envoi : devis sur demande, enlèvement sous 45 min.",
+    "Contacter One Connexion pour une course à Paris ou en Île-de-France : décrivez votre envoi, devis sur demande, enlèvement sous 45 min.",
   alternates: { canonical: "/contact" },
   openGraph: {
     images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "ONE CONNEXION - Coursier B2B Paris & Île-de-France" }],

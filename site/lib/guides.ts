@@ -711,7 +711,7 @@ export const GUIDES: Guide[] = [
     title: "Combien de temps met un coursier express pour livrer en Île-de-France ?",
     h1: "Combien de temps met un coursier express pour livrer en Île-de-France ?",
     summary: "Délai d'un coursier express en Île-de-France : enlèvement en moins de 45 min, puis livraison sous 3 h, 1 h 30 ou 1 h selon la formule.",
-    seoTitle: "Délai coursier express Île-de-France : par formule",
+    seoTitle: "Livraison express Île-de-France : délai d'un coursier",
     description:
       "Combien de temps met un coursier express pour livrer en Île-de-France ? Enlèvement en moins de 45 min, livraison sous 3 h (Normal), 1 h 30 (Urgent) ou 1 h (Super).",
     intro:
@@ -1405,9 +1405,9 @@ export const GUIDES: Guide[] = [
     title: "Messagerie B2B et livraison sur rendez-vous : le guide",
     breadcrumb: "Messagerie B2B",
     h1: "Messagerie B2B et livraison sur rendez-vous en Île-de-France",
-    seoTitle: "Messagerie B2B à Paris : livraison sur rendez-vous",
+    seoTitle: "Messagerie B2B : livraison de colis sur rendez-vous en IDF",
     description:
-      "Messagerie B2B et livraison sur rendez-vous : quand choisir un coursier, comment fixer le créneau et ce qu'il coûte en Île-de-France.",
+      "Messagerie B2B ou coursier pour livrer vos colis sur rendez-vous en Île-de-France : quand choisir quoi, comment fixer le créneau et ce que ça coûte.",
     summary:
       "Messagerie, course dédiée ou tournée régulière : comment choisir selon l'heure exigée, le volume et la récurrence de vos envois en Île-de-France.",
     intro:
