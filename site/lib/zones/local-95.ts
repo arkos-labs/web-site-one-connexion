@@ -135,7 +135,6 @@ export const LOCAL_95: Record<string, LocalZoneContent> = {
     },
     faq: [
       { q: "Livrez-vous des deux côtés de la gare d'Ermont ?", a: "Oui. Précisez le côté de la voie et la rue." },
-      { q: "Faites-vous du transport express à Ermont et à Eaubonne ?", a: "Oui. Un coursier deux-roues prend votre envoi à Ermont ou à Eaubonne et le remet directement au destinataire, sans arrêt intermédiaire. Pour une échéance serrée, choisissez la formule Urgent (1 h 30) ou Super (1 h). Le prix s'affiche avant la commande." },
       { q: "Pouvez-vous livrer à Enghien-les-Bains depuis Ermont ?", a: "Oui, les deux communes sont voisines. Le tarif est de {normal} € TTC en normal (3 h), {urgent} € TTC en urgent et {super} € TTC en formule Super." },
       { q: "Quel tarif pour Ermont ?", a: "Dès {normal} € TTC en normal (3 h), {urgent} € TTC en urgent et {super} € TTC en formule Super." },
     ],

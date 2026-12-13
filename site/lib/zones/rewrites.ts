@@ -62,6 +62,7 @@ export const LOCAL_REWRITES: Record<string, LocalZoneContent> = {
       { q: "Livrez-vous des deux côtés de la gare d'Ermont ?", a: "Oui. Précisez le côté de la voie et la rue." },
       { q: "Livrez-vous à Enghien-les-Bains ou Eaubonne depuis Ermont ?", a: "Oui, les trois communes se touchent : les courses sont très courtes." },
       { q: "Transportez-vous des prélèvements depuis un cabinet d'Ermont ?", a: "Oui, en course dédiée. Indiquez la température de conservation et l'heure limite d'arrivée au laboratoire." },
+      { q: "Faites-vous du transport express à Ermont et à Eaubonne ?", a: "Oui. Un coursier deux-roues prend votre envoi à Ermont ou à Eaubonne et le remet directement au destinataire, sans arrêt intermédiaire. Pour une échéance serrée, choisissez la formule Urgent (1 h 30) ou Super (1 h)." },
     ],
   },
 

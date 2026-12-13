@@ -219,7 +219,7 @@ export const EXTRA_94: Record<string, ExtraZoneContent> = {
     faq: [
       { q: "Livrez-vous à Paris 13e depuis Villejuif ?", a: "Oui, et c'est rapide : une dizaine de minutes en scooter." },
       { q: "Quelle preuve de livraison recevons-nous ?", a: "Vous recevez le nom de la personne qui a réceptionné, la date, l'heure et le lieu de remise." },
-      { q: "Quels services de livraison proposez-vous à Villejuif ?", a: "Des courses dédiées en deux-roues, sans passage par un centre de tri : plis, documents, échantillons et colis légers, pour les hôpitaux, les labos, les cabinets et les commerces de Villejuif. La remise se fait en main propre, avec le nom de la personne et l'heure consignés. Trois délais au choix : Normal (3 h), Urgent (1 h 30) et Super (1 h). Le prix s'affiche avant de commander." },
+      { q: "Quels services de livraison proposez-vous à Villejuif ?", a: "Des courses dédiées en deux-roues, sans passage par un centre de tri : plis, documents, échantillons et colis légers, pour les hôpitaux, les labos, les cabinets et les commerces de Villejuif. La remise se fait en main propre, avec le nom de la personne et l'heure consignés. Trois délais au choix : Normal (3 h), Urgent (1 h 30) et Super (1 h)." },
     ],
   },
 
