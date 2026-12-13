@@ -601,6 +601,11 @@ export const GUIDES: Guide[] = [
         answer:
           "Pas forcément. Il devient utile dès que les envois se répètent : commandes, suivi et factures sont centralisés, et les factures se règlent sous 30 jours.",
       },
+      {
+        question: "Comment fonctionne la livraison le jour même depuis un magasin local ?",
+        answer:
+          "Le commerçant commande la course en ligne avec l'adresse du magasin, celle du client et l'heure limite de remise. Un coursier vient chercher le colis au magasin et le remet directement au client, sans passer par un centre de tri. La remise est horodatée et nominative, et le suivi est consultable en ligne. Le service fonctionne 7j/7, de 8h à 23h, à Paris et en Île-de-France.",
+      },
     ],
     service: { href: "/services/coursier-express-paris", label: "Coursier express Paris" },
     published: "2026-11-06",
