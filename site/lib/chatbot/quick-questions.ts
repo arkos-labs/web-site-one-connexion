@@ -108,5 +108,7 @@ export function matchStep(text: string): StepId | null {
   if (/\b(zone|livrez|desservez|banlieue|province|ile-de-france|idf)\b/.test(t)) return "zones";
   if (/combien de temps|delai|rapide|vite|attendre/.test(t)) return "delai";
   if (/prix|tarif|cout|combien/.test(t)) return "prix";
+  // Besoin exprimé sans mot-clé précis (« une course à envoyer », « j'ai un colis ») : on oriente vers la commande.
+  if (/envoy|expedi|livrer|livraison|colis|\bpli\b|coursier|\bcourse\b|besoin/.test(t)) return "type";
   return null;
 }
