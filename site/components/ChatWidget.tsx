@@ -112,7 +112,7 @@ export default function ChatWidget() {
       });
       const data = (await res.json().catch(() => ({}))) as { reply?: string; fallback?: boolean };
       if (data.fallback || typeof data.reply !== "string" || !data.reply) reply = guided(text);
-      else reply = { role: "assistant", content: data.reply };
+      else reply = { role: "assistant", content: data.reply, choices: [{ label: "Commander maintenant", action: "order" }, { label: "Être rappelé", action: "callback" }, { label: `Appeler le ${PHONE_DISPLAY}`, action: "call" }] };
     } catch {
       reply = guided(text);
     }
