@@ -23,7 +23,7 @@ const HIDDEN = /^\/(admin|telegram|commande)(\/|$)/;
 const MAX_LEN = 1000;
 const WELCOME: Msg = {
   role: "assistant",
-  content: "Bonjour, je suis l'assistant ONE CONNEXION. Posez votre question ou choisissez une option ci-dessous.",
+  content: "Bonjour ! Une course à organiser, un prix à connaître ? Dites-moi ce qu'il vous faut.",
   choices: STEPS.menu.choices,
 };
 
@@ -112,7 +112,7 @@ export default function ChatWidget() {
       });
       const data = (await res.json().catch(() => ({}))) as { reply?: string; fallback?: boolean };
       if (data.fallback || typeof data.reply !== "string" || !data.reply) reply = guided(text);
-      else reply = { role: "assistant", content: data.reply, choices: [{ label: "Commander maintenant", action: "order" }, { label: "Être rappelé", action: "callback" }, { label: "Autre question", step: "menu" }] };
+      else reply = { role: "assistant", content: data.reply, choices: [{ label: "Commander maintenant", action: "order" }, { label: "Être rappelé", action: "callback" }, { label: `Appeler le ${PHONE_DISPLAY}`, action: "call" }] };
     } catch {
       reply = guided(text);
     }
@@ -154,11 +154,11 @@ export default function ChatWidget() {
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5 text-[15px] font-bold">
-                    Assistant ONE CONNEXION
+                    ONE CONNEXION
                     <BadgeCheck size={16} className="text-accent" />
                   </div>
                   <div className="text-[12px] text-emerald-400">
-                    Réponse immédiate <span className="text-white/40">· &lt; 2 min</span>
+                    En ligne <span className="text-white/40">· répond en quelques secondes</span>
                   </div>
                 </div>
               </div>
@@ -185,7 +185,7 @@ export default function ChatWidget() {
             ))}
             {loading && <TypingBubble />}
 
-            {!loading && !callback && lastBot?.choices && <p className="pt-2 text-[12px] font-semibold uppercase tracking-wide text-slate-500">Suggestions rapides</p>}
+            {!loading && !callback && lastBot?.choices && <p className="pt-2 text-[12px] text-slate-500">Ou choisissez :</p>}
 
             {callback ? (
               <CallbackForm
@@ -371,9 +371,9 @@ function guided(text: string): Msg {
   };
 }
 
-/** Durée minimale d'affichage de « il écrit… » : 1 s, plus un peu selon la longueur de la réponse (3 s au plus). */
+/** Durée minimale d'affichage de « il écrit… » : 0,5 s, plus un peu selon la longueur (1,8 s au plus). */
 function typingMs(text: string): number {
-  return Math.min(3000, 1000 + text.length * 8);
+  return Math.min(1800, 500 + text.length * 5);
 }
 
 /** Bulle « l'assistant écrit… » : trois points qui rebondissent. */
