@@ -25,7 +25,7 @@ export type LandingService = {
   cta?: { title: string; text: string };
 };
 
-import { gridPrice } from "../pricing";
+import { gridPrice, EVENING_SURCHARGE_TTC } from "../pricing";
 
 // 58,5 → « 58,50 », 42 → « 42 »
 const eur = (n: number) =>
@@ -300,63 +300,59 @@ export const LANDING_SERVICES: LandingService[] = [
   {
     slug: "coursier-urgent-paris",
     name: "Coursier urgent Paris",
-    title: "Coursier urgent Paris : enlèvement sous 45 min, dès 42 € TTC",
+    title: `Coursier Paris : enlèvement sous 45 min, urgent dès ${gridPrice("urgent", 0)} € TTC`,
     description:
-      "Envoi pressé à Paris : un coursier dédié part en moins de 45 min, sans regroupement. Urgent 1 h 30 dès 42 € TTC, Super 1 h dès 56 € TTC.",
-    h1: "Coursier urgent Paris : une course dédiée en moins de 45 minutes",
+      `Coursier à Paris : enlèvement en moins de 45 min, course dédiée 7j/7 de 8h à 23h. Normal dès ${gridPrice("standard", 0)} € TTC, Urgent dès ${gridPrice("urgent", 0)} € TTC.`,
+    h1: "Coursier Paris : une course dédiée en moins de 45 minutes",
     intro:
-      "Un envoi devient urgent quand quelqu’un l’attend et qu’il ne peut pas attendre une tournée. Le coursier part pour votre seul envoi et va directement au destinataire.",
+      `Un envoi devient urgent quand quelqu’un l’attend et qu’il ne peut pas attendre une tournée. À Paris, un coursier à moto prend votre envoi en charge en moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande. Une course dédiée : un coursier, un envoi, un trajet direct, sans regroupement ni autre arrêt. Prix fermes dès le départ : Normal dès ${gridPrice("standard", 0)} € TTC, Urgent dès ${gridPrice("urgent", 0)} € TTC. Entrez vos deux adresses : le prix exact s’affiche avant de valider, sans inscription. Ou appelez le 06 66 02 67 07.`,
     offers: [
       { name: "Course Urgente 1 h 30 à Paris", price: gridPrice("urgent", 0) },
       { name: "Course Super 1 h à Paris", price: gridPrice("flash", 0) },
     ],
     sections: [
       {
-        title: "Coursier urgent Paris : quand nous appeler",
+        title: `Pourquoi une course dédiée plutôt qu’un transporteur classique à Paris`,
         paragraphs: [
-          "Un acte à remettre avant une audience : le coursier part du cabinet avec le dossier et le remet au greffe ou à l’avocat qui plaide, avant l’heure que vous avez fixée.",
-          "Un prélèvement qui quitte un laboratoire : il part fermé, dans le contenant convenu à la commande, et va directement au plateau technique, sans arrêt intermédiaire. Notre [coursier médical moto](/services/transport-medical) assure ce trajet.",
-          "Une pièce qui bloque une ligne de production : le coursier la récupère chez le fournisseur et la livre à l’atelier, sans attendre la tournée d’un transporteur.",
-          "Un contrat à faire signer avant la fin de la journée, une pièce manquante qui bloque un dossier ou un chantier, un colis à récupérer chez un fournisseur et à livrer dans la journée, un document oublié avant un rendez-vous : l’urgence vient du besoin, pas du type de colis.",
-          "Pour gagner du temps, donnez des adresses complètes, avec le code d’accès, l’étage et le nom de l’entreprise, et un destinataire joignable. Préparez l’envoi fermé avant l’arrivée du coursier : il n’attend pas qu’un document soit imprimé ou signé.",
+          `Un transporteur classique regroupe des envois et les fait passer par une tournée : votre envoi attend et peut changer de mains.`,
+          `Ici, un coursier dédié prend un seul envoi, sans regroupement ni autre arrêt, jusqu’à la remise en main propre. Vous suivez la course en direct jusqu’à la remise horodatée. Sans consigne explicite, le coursier ne laisse pas l’envoi à un tiers.`,
+          `Cette course dédiée convient aux envois sans détour : [transport médical](/services/transport-medical), [plis confidentiels](/services/plis-confidentiels), contrat ou pièce à remettre avant une heure précise.`,
         ],
       },
       {
-        title: "Coursier urgent ou coursier express à Paris : lequel choisir",
+        title: `Coursier urgent ou coursier express à Paris : lequel choisir`,
         paragraphs: [
-          "Les deux partent de la même façon : un coursier dédié, qui prend l’envoi en charge en moins de 45 minutes. Ce qui les sépare ici, c’est l’heure limite de remise. Choisissez Urgent si l’envoi doit arriver sous 1 h 30, Super s’il doit arriver sous 1 h.",
-          "Si vous disposez de trois heures, la formule Normal suffit : voyez notre page [coursier express Paris](/services/coursier-express-paris).",
+          `Urgent et [express](/services/coursier-express-paris) partent de la même façon : un coursier dédié prend l’envoi en charge en moins de 45 minutes. Choisissez selon l’heure limite de remise.`,
+          `Formule Normal : remise sous 3 h, dès ${gridPrice("standard", 0)} € TTC à Paris.`,
+          `Formule Urgent : remise sous 1 h 30, dès ${gridPrice("urgent", 0)} € TTC à Paris.`,
+          `Formule Super : remise sous 1 h, dès ${gridPrice("flash", 0)} € TTC à Paris.`,
+          `Choisissez Urgent si la remise doit intervenir sous 1 h 30, Super si elle doit intervenir sous 1 h. Si vous disposez de trois heures, Normal suffit.`,
         ],
       },
       {
-        title: "Enlèvement en moins de 45 minutes, 7j/7 de 8h à 23h",
+        title: `Ce que nous transportons en urgence`,
         paragraphs: [
-          "Le coursier prend l’envoi en charge en moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande. Si l’envoi doit être remis avant une heure précise, dites-le à la commande : nous confirmons la faisabilité avant d’engager la course.",
-          "Dans un envoi mutualisé, votre colis attend que d’autres soient collectés, puis suit une tournée avec plusieurs arrêts. En course dédiée, le coursier ne transporte que le vôtre : il part de votre adresse et va directement au destinataire. Vous suivez la course en ligne jusqu’à la remise, et le nom de la personne qui reçoit l’envoi est enregistré avec l’heure.",
-          "Dès la confirmation, le dispatcheur affecte le coursier le plus proche de votre adresse d’enlèvement et vous indique qui vient. Pendant le trajet, le coursier reste joignable : si le destinataire change de bureau ou d’étage, ou si l’heure limite se rapproche, vous pouvez le prévenir directement. En cas d’imprévu sur la route, nous vous appelons avant que vous ayez à le faire.",
+          `Documents, contrats, actes, pièces de rechange, petits colis et commandes à livrer le jour même : tout ce qui tient dans le top-case d’un deux-roues, jusqu’à 18 kg. Pour les documents sensibles, le service de [pli confidentiel](/services/plis-confidentiels) ajoute la remise en main propre au seul destinataire désigné.`,
+          `Les courses partent de Paris et de toute l’Île-de-France.`,
         ],
       },
       {
-        title: "Ce que nous transportons en urgence",
+        title: `Tarifs d’une course urgente à Paris`,
         paragraphs: [
-          "Documents, contrats, actes, pièces de rechange, petits colis et commandes à livrer le jour même : tout ce qui tient dans le top-case d’un deux-roues, jusqu’à 18 kg. Pour les documents sensibles, notre service de [pli confidentiel](/services/plis-confidentiels) ajoute la remise en main propre au seul destinataire désigné.",
-          "Les courses partent de Paris et de toute l’Île-de-France ; pour les adresses dans la capitale, voyez notre page [coursier Paris](/zones/paris).",
+          `Le prix dépend de la zone la plus éloignée et du délai choisi. À Paris intra-muros : Normal sous 3 h dès ${gridPrice("standard", 0)} € TTC, Urgent sous 1 h 30 dès ${gridPrice("urgent", 0)} € TTC, Super sous 1 h dès ${gridPrice("flash", 0)} € TTC.`,
+          `Formule Normal : sous 3 h - Paris dès ${gridPrice("standard", 0)} € TTC.`,
+          `Formule Urgent : sous 1 h 30 - Paris dès ${gridPrice("urgent", 0)} € TTC, banlieue parisienne dès ${eur(gridPrice("urgent", 1))} € TTC.`,
+          `Formule Super : sous 1 h - Paris dès ${gridPrice("flash", 0)} € TTC, banlieue parisienne dès ${eur(gridPrice("flash", 1))} € TTC.`,
+          `En [petite couronne](/zones/petite-couronne) (92, 93, 94), l’Urgent démarre à ${eur(gridPrice("urgent", 1))} € TTC et le Super à ${eur(gridPrice("flash", 1))} € TTC, jusqu’à 8 km par la route. Le prix exact s’affiche avant validation : voyez la [grille des tarifs](/tarifs).`,
+          `Un supplément soirée de ${EVENING_SURCHARGE_TTC} € TTC s’ajoute quand l’enlèvement a lieu à partir de 20h, une seule fois par course.`,
         ],
       },
       {
-        title: "Tarifs d’une course urgente",
+        title: `Commander un coursier à Paris`,
         paragraphs: [
-          `Le prix dépend de la zone la plus éloignée du trajet et du délai choisi. À Paris, une course Urgente (livrée sous 1 h 30) coûte ${gridPrice("urgent", 0)} € TTC et une course Super (sous 1 h) ${gridPrice("flash", 0)} € TTC, contre ${gridPrice("standard", 0)} € TTC pour une course Normale (sous 3 h). Pour une urgence, choisissez Urgent ou Super.`,
-          `Pour un [coursier banlieue Paris](/zones/petite-couronne) (92, 93, 94), une course démarre à ${eur(gridPrice("urgent", 1))} € TTC en Urgent et ${eur(gridPrice("flash", 1))} € TTC en Super, jusqu’à 8 km de route. Le prix exact s’affiche avant de valider la commande. Retrouvez toute la grille, par zone et par délai, sur la page [tarif coursier Paris](/tarifs).`,
+          `Commandez en ligne : entrez vos deux adresses, vérifiez le prix exact affiché tout de suite, puis validez sans inscription.`,
+          `Par téléphone : appelez le 06 66 02 67 07, 7j/7 de 8h à 23h. Un envoi pressé ne doit pas attendre une tournée : partez en course dédiée.`,
         ],
-        table: {
-          head: ["Formule", "Délai de livraison", "Prix à Paris"],
-          rows: [
-            ["Normal", "3 h", `${gridPrice("standard", 0)} € TTC`],
-            ["Urgent", "1 h 30", `${gridPrice("urgent", 0)} € TTC`],
-            ["Super", "1 h", `${gridPrice("flash", 0)} € TTC`],
-          ],
-        },
       },
     ],
     cta: {
@@ -365,34 +361,39 @@ export const LANDING_SERVICES: LandingService[] = [
     },
     faq: [
       {
-        question: "En combien de temps un coursier urgent prend-il mon envoi en charge ?",
+        question: `En combien de temps un coursier prend-il mon envoi en charge à Paris ?`,
         answer:
-          "En moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande. Nous confirmons la faisabilité avant d’engager la course.",
+          `En moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité au moment de la commande. Nous confirmons la faisabilité avant d’engager la course.`,
       },
       {
-        question: "Quelle est la différence entre une course urgente et une course super ?",
+        question: `Quel est le tarif d’un coursier à Paris ?`,
         answer:
-          "La course Urgente est livrée sous 1 h 30, la course Super sous 1 h. Le prix suit le délai : Urgent coûte 1,5 fois le Normal, Super 2 fois.",
+          `À Paris, comptez dès ${gridPrice("standard", 0)} € TTC en Normal sous 3 h, dès ${gridPrice("urgent", 0)} € TTC en Urgent sous 1 h 30 et dès ${gridPrice("flash", 0)} € TTC en Super sous 1 h. Entrez vos adresses : le prix exact s’affiche avant validation.`,
       },
       {
-        question: "Que peut-on envoyer par coursier urgent ?",
+        question: `Quelle est la couverture à Paris ?`,
         answer:
-          "Documents, contrats, actes, pièces de rechange et colis jusqu’à 18 kg. La nature de l’envoi ne change pas le prix, seuls comptent la zone et le délai.",
+          `Cette page concerne les courses à Paris. Pour le détail des zones desservies, consultez la page [coursier Paris par zone](/zones/paris).`,
       },
       {
-        question: "Puis-je suivre ma course urgente ?",
+        question: `Quelle est la différence entre une course urgente et une course super ?`,
         answer:
-          "Oui. L’avancement de la course est visible en ligne, et la remise est horodatée avec le nom du destinataire.",
+          `Urgent : remise sous 1 h 30, dès ${gridPrice("urgent", 0)} € TTC. Super : remise sous 1 h, dès ${gridPrice("flash", 0)} € TTC.`,
       },
       {
-        question: "Faites-vous des courses urgentes hors de Paris ?",
+        question: `Que peut-on envoyer par coursier à Paris ?`,
         answer:
-          "Oui, en petite couronne (92, 93, 94) et dans le reste de l’Île-de-France. Le prix dépend de la zone la plus éloignée du trajet et s’affiche avant la commande.",
+          `Documents, contrats, actes, pièces de rechange et colis jusqu’à 18 kg. La nature de l’envoi ne change pas le prix : il dépend de la zone et du délai. Un supplément soirée de ${EVENING_SURCHARGE_TTC} € TTC s’ajoute pour un enlèvement à partir de 20h.`,
       },
       {
-        question: "Que faut-il préparer avant l’arrivée du coursier ?",
+        question: `Puis-je suivre ma course ?`,
         answer:
-          "L’envoi fermé, prêt à partir, l’adresse complète avec le code d’accès et l’étage, et le nom d’un destinataire joignable. Si l’envoi doit arriver avant une heure précise, indiquez-la à la commande.",
+          `Oui, en ligne jusqu’à la remise. La remise est horodatée, avec le nom du destinataire.`,
+      },
+      {
+        question: `Que faut-il préparer avant l’arrivée du coursier ?`,
+        answer:
+          `Préparez l’envoi fermé, prêt à partir, avec l’adresse complète, le code d’accès, l’étage et un destinataire joignable. Si une heure limite s’impose, indiquez-la à la commande.`,
       },
     ],
   },

@@ -13,7 +13,7 @@ import SectorBlockSection from "@/components/services/SectorBlockSection";
 import type { LandingService } from "@/lib/services/landing";
 import { PHONE_DISPLAY, PHONE_TEL, SITE_URL } from "@/lib/site-content";
 
-const H2_CLASS = "text-[clamp(26px,3vw,38px)] font-bold leading-[1.1] tracking-[-0.03em]";
+const H2_CLASS = "text-left text-[clamp(20px,2vw,24px)] font-bold leading-[1.25] tracking-[-0.02em]";
 
 export function landingMetadata(page: LandingService): Metadata {
   const url = `/services/${page.slug}`;
@@ -156,8 +156,8 @@ export default function LandingServicePage({ page }: { page: LandingService }) {
         <SectorBlockSection slug={page.slug} />
 
         {page.faq && (
-          <section className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 py-[56px] md:py-[72px]">
-            <h2 className={`max-w-[22ch] ${H2_CLASS}`}>Questions fréquentes</h2>
+          <section className="grid gap-8 py-[56px] md:py-[72px]">
+            <h2 className={`${H2_CLASS} !text-center`}>Questions fréquentes</h2>
             <FaqAccordion items={page.faq.map((i) => ({ q: i.question, a: i.answer }))} />
           </section>
         )}

@@ -3,17 +3,19 @@
  * FAQ en <details>/<summary> natifs : pas de JavaScript, réponses présentes
  * dans le HTML servi. Même présentation sur toutes les pages publiques.
  */
+import { ChevronDown } from "lucide-react";
+import InlineLinks from "@/components/InlineLinks";
+
 export default function FaqAccordion({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <div className="mx-auto grid max-w-[860px] gap-px border border-line bg-line text-left">
+    <div className="mx-auto grid w-full max-w-[760px] gap-3 text-left">
       {items.map(({ q, a }) => (
-        <details key={q} className="group bg-paper-card">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-[26px] py-[20px] text-[16.5px] font-semibold tracking-[-0.01em] text-ink hover:text-accent-dark">
-            {q}
-            <span aria-hidden="true" className="shrink-0 font-mono text-[18px] leading-none text-accent-dark group-open:hidden">+</span>
-            <span aria-hidden="true" className="hidden shrink-0 font-mono text-[18px] leading-none text-accent-dark group-open:block">−</span>
+        <details key={q} className="group rounded-2xl border border-line bg-paper-card shadow-sm transition-colors open:border-accent hover:border-accent">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-semibold text-ink sm:px-6 [&::-webkit-details-marker]:hidden">
+            {q.replace(/ \?/g, "\u00a0?")}
+            <ChevronDown aria-hidden="true" size={20} className="shrink-0 text-accent transition-transform group-open:rotate-180" />
           </summary>
-          <p className="px-[26px] pb-[22px] text-[15.5px] leading-[1.7] text-muted">{a}</p>
+          <p className="px-5 pb-5 text-[15px] leading-[1.65] text-muted sm:px-6"><InlineLinks text={a} /></p>
         </details>
       ))}
     </div>

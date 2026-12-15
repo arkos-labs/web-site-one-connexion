@@ -14,11 +14,11 @@ const link = "text-accent hover:underline";
 export default function MentionsLegales() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <h1 className="text-3xl font-black text-ink sm:text-4xl">Mentions légales</h1>
+      <h1 className="text-2xl font-bold text-ink">Mentions légales</h1>
 
-      <section className="mt-10 space-y-6 text-sm leading-relaxed text-label">
+      <section className="legal mt-10 space-y-6 text-sm leading-relaxed text-label">
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Éditeur du site</h2>
+          <h2 className="mb-1 text-sm font-bold text-ink">Éditeur du site</h2>
           <p>
             <strong>{LEGAL.denomination}</strong><br />
             Forme juridique : {LEGAL.forme}<br />
@@ -36,12 +36,12 @@ export default function MentionsLegales() {
         </div>
 
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Directeur de la publication</h2>
+          <h2 className="mb-1 text-sm font-bold text-ink">Directeur de la publication</h2>
           <p>Directeur de la publication : Keisha KHOTO-THINU, présidente de {LEGAL.denomination}.</p>
         </div>
 
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Contact</h2>
+          <h2 className="mb-1 text-sm font-bold text-ink">Contact</h2>
           <p>
             Téléphone : <a href={`tel:${PHONE_TEL}`} className={link}>{PHONE_DISPLAY}</a><br />
             Email : <a href={`mailto:${EMAIL}`} className={link}>{EMAIL}</a><br />
@@ -50,14 +50,14 @@ export default function MentionsLegales() {
         </div>
 
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Hébergement</h2>
+          <h2 className="mb-1 text-sm font-bold text-ink">Hébergement</h2>
           <p>
             Ce site est hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.
           </p>
         </div>
 
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Assurance</h2>
+          <h2 className="mb-1 text-sm font-bold text-ink">Assurance</h2>
           <p>
             {LEGAL.denomination} est assurée auprès de Helvetia Compagnie Suisse d&apos;Assurance, police
             n° 31.209.565, souscrite par l&apos;intermédiaire du courtier CAT Gestion (ORIAS 07 005 491),
@@ -75,7 +75,7 @@ export default function MentionsLegales() {
         </div>
 
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Propriété intellectuelle</h2>
+          <h2 className="mb-1 text-sm font-bold text-ink">Propriété intellectuelle</h2>
           <p>
             L&apos;ensemble du contenu de ce site (textes, images, graphismes, logo, icônes) est la propriété
             exclusive de {LEGAL.denomination}, sauf mention contraire. Toute reproduction, représentation,
@@ -85,7 +85,7 @@ export default function MentionsLegales() {
         </div>
 
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Données personnelles</h2>
+          <h2 className="mb-1 text-sm font-bold text-ink">Données personnelles</h2>
           <p>
             Les informations recueillies via les formulaires du site et à l&apos;occasion d&apos;une commande
             sont destinées à {LEGAL.denomination}, responsable de traitement, pour les finalités suivantes :
@@ -122,7 +122,7 @@ export default function MentionsLegales() {
         </div>
 
         <div>
-          <h2 className="mb-2 text-lg font-bold text-ink">Cookies</h2>
+          <h2 className="mb-1 text-sm font-bold text-ink">Cookies</h2>
           <p>
             Ce site utilise des cookies strictement nécessaires à son fonctionnement, qui ne requièrent pas
             votre consentement. La mesure d&apos;audience est soumise à votre consentement préalable : aucun

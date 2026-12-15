@@ -14,6 +14,7 @@ const CLARITY_ID = "znz9qyyy0r";
 export default function MicrosoftClarity() {
   const [consented, setConsented] = useState(false);
   const pathname = usePathname();
+  const isAdmin = pathname?.startsWith("/admin") ?? false;
 
   useEffect(() => {
     const check = () => {
@@ -28,7 +29,16 @@ export default function MicrosoftClarity() {
     return () => window.removeEventListener("oc_consent_update", check);
   }, []);
 
-  if (!consented || pathname?.startsWith("/admin")) return null;
+  // Une fois chargé, le script reste actif quand on passe d'une page publique à
+  // l'admin sans rechargement : il faut l'arrêter, puis le relancer en sortant.
+  useEffect(() => {
+    if (!isAdmin) return;
+    const clarity = () => (window as Window & { clarity?: (command: string) => void }).clarity;
+    clarity()?.("stop");
+    return () => clarity()?.("start");
+  }, [isAdmin]);
+
+  if (!consented || isAdmin) return null;
 
   return (
     <Script id="microsoft-clarity" strategy="afterInteractive">
