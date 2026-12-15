@@ -11,7 +11,7 @@ import QuickOrderBar from "@/components/QuickOrderBar";
 import InlineLinks, { stripLinks } from "@/components/InlineLinks";
 import SectorBlockSection from "@/components/services/SectorBlockSection";
 import type { LandingService } from "@/lib/services/landing";
-import { PHONE_DISPLAY, PHONE_TEL, SITE_URL } from "@/lib/site-content";
+import { ORGANIZATION_REF, PHONE_DISPLAY, PHONE_TEL, SITE_URL } from "@/lib/site-content";
 
 const H2_CLASS = "text-[clamp(26px,3vw,38px)] font-bold leading-[1.1] tracking-[-0.03em]";
 
@@ -41,7 +41,7 @@ export default function LandingServicePage({ page }: { page: LandingService }) {
     name: page.name,
     description: page.description,
     areaServed: { "@type": "AdministrativeArea", name: "Île-de-France" },
-    provider: { "@id": `${SITE_URL}/#organization` },
+    provider: ORGANIZATION_REF,
     url: pageUrl,
     ...(page.offers && {
       offers: page.offers.map((o) => ({

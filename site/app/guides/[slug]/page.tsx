@@ -10,7 +10,7 @@ import JsonLd from "@/components/JsonLd";
 import QuickOrderBar from "@/components/QuickOrderBar";
 import InlineLinks, { stripLinks } from "@/components/InlineLinks";
 import { GUIDE_SLUGS, getGuide } from "@/lib/guides";
-import { SITE_URL } from "@/lib/site-content";
+import { ORGANIZATION_REF, SITE_URL } from "@/lib/site-content";
 
 type Params = { slug: string };
 
@@ -55,8 +55,9 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
           datePublished: guide.published,
           dateModified: guide.modified ?? guide.published,
           mainEntityOfPage: pageUrl,
-          author: { "@id": `${SITE_URL}/#organization` },
-          publisher: { "@id": `${SITE_URL}/#organization` },
+          author: ORGANIZATION_REF,
+          publisher: ORGANIZATION_REF,
+          image: `${SITE_URL}/og-image.jpg`,
         }}
       />
       <JsonLd

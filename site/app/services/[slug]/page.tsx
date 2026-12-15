@@ -27,7 +27,7 @@ import ServicePhoto from "@/components/services/ServicePhoto";
 import { SERVICE_SLUGS, getService } from "@/lib/services";
 import type { ServiceSectionKey } from "@/lib/services/types";
 import { GUIDES } from "@/lib/guides";
-import { SITE_URL } from "@/lib/site-content";
+import { ORGANIZATION_REF, SITE_URL } from "@/lib/site-content";
 
 type Params = { slug: string };
 
@@ -94,9 +94,9 @@ export default async function ServicePage({
     "@type": "Service",
     name: service.card.title,
     description: service.seo.description,
-    serviceType: service.serviceType ?? service.card.tag,
+    serviceType: service.serviceType ?? service.card.tag.replace(/^\d+\s*-\s*/, ""),
     areaServed: { "@type": "AdministrativeArea", name: "Île-de-France" },
-    provider: { "@id": `${SITE_URL}/#organization` },
+    provider: ORGANIZATION_REF,
     url: pageUrl,
     ...(service.offers && {
       offers: service.offers.map((o) => ({

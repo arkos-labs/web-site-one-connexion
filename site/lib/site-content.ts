@@ -41,3 +41,13 @@ export const SHOW_TESTIMONIALS = false;
 // Date de dernière mise à jour du contenu public (sitemap <lastmod>, pages légales).
 export const SITE_LAST_UPDATED = new Date("2026-09-21");
 export const SITE_LAST_UPDATED_LABEL = "21/09/2026";
+
+/** Référence à l'entreprise pour le JSON-LD des pages intérieures : son nom et l'adresse du
+ *  site y figurent, car la fiche complète n'est déclarée que sur l'accueil. */
+export const ORGANIZATION_REF = {
+  "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
+  name: "ONE CONNEXION",
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo-google.png`,
+};
