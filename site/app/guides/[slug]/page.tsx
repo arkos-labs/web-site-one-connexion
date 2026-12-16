@@ -84,7 +84,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
 
         <section className="relative overflow-hidden border-b border-white/10 bg-ink text-white">
           {/* Même fond que le héros de l'accueil : photo fixe sur mobile, image sur ordinateur. */}
-          <img src="/hero-phone.jpg" alt="" aria-hidden="true" className="absolute inset-0 z-0 h-full w-full object-cover object-[42%_center] md:hidden" />
+          <img src="/hero-phone.webp" alt="" aria-hidden="true" className="absolute inset-0 z-0 h-full w-full object-cover object-[42%_center] md:hidden" />
           <img src="/hero-203401-poster.jpg" alt="" aria-hidden="true" className="absolute inset-0 z-0 hidden h-full w-full object-cover md:block" />
           <div className="absolute inset-0 z-0 bg-ink/70" />
           <div className="relative z-10 mx-auto max-w-[860px] px-[clamp(20px,4vw,28px)] pt-12 pb-10">

@@ -20,13 +20,17 @@ const COMMITMENTS = [
 export default function Hero() {
   return (
     <section id="top" className="relative border-b border-white/10 bg-ink text-white">
-      {/* Téléphone : une photo fixe, sans vidéo. */}
-      <img
-        src="/hero-phone.jpg"
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover object-[42%_center] z-0 md:hidden"
-      />
+      {/* Image de fond : photo légère sur téléphone, image d'attente de la vidéo sur ordinateur. Une seule est téléchargée. */}
+      <picture>
+        <source media="(min-width: 768px)" srcSet="/hero-203401-poster.jpg" />
+        <img
+          src="/hero-phone.webp"
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          className="absolute inset-0 w-full h-full object-cover object-[42%_center] z-0 md:object-center"
+        />
+      </picture>
       <video
         // Lecture accélérée (x3) : fait ressentir la vitesse de la course. Réappliqué au chargement et au départ, la vitesse étant remise à 1 sinon.
         onLoadedMetadata={(e) => {
@@ -40,12 +44,11 @@ export default function Hero() {
         muted
         playsInline
         preload="none"
-        poster="/hero-203401-poster.jpg"
-        fetchPriority="high"
         aria-hidden="true"
         className="absolute inset-0 w-full h-full object-cover object-center z-0 hidden md:block"
       >
-        <source src="/videos/hero-203401-aller-retour.mp4" type="video/mp4" />
+        {/* La condition d'écran évite au téléphone de télécharger les 4 Mo d'une vidéo qu'il n'affiche pas. */}
+        <source src="/videos/hero-203401-aller-retour.mp4" type="video/mp4" media="(min-width: 768px)" />
       </video>
       {/* Fondu sombre sur l'image : vertical partout, plus un voile à gauche sur ordinateur, là où se lit le texte. */}
       <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-ink/75 via-ink/55 to-ink/70 md:from-ink/85 md:via-ink/55 md:to-ink/85"></div>
