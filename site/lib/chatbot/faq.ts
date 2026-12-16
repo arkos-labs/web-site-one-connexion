@@ -102,6 +102,8 @@ export function matchFaq(text: string): { content: string; choices: Choice[] } |
   for (const { answer, forms } of INDEX) {
     const common = forms.filter((w) => words.has(w)).length;
     if (common === 0) continue;
+    // Une question trop courte (1-2 mots) ne vaut une réponse que si elle correspond presque mot pour mot.
+    if (words.size < 3 && forms.length > words.size + 1) continue;
     const score = common / words.size;
     if (!best || score > best.score || (score === best.score && forms.length < best.length)) best = { answer, score, length: forms.length };
   }
