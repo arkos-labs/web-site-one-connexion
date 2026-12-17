@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import PageSchema from "@/components/PageSchema";
 import QuickOrderBar from "@/components/QuickOrderBar";
 import { GUIDES } from "@/lib/guides";
+import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Guides du coursier B2B à Paris",
@@ -40,6 +41,10 @@ export default function GuidesPage() {
             <div className="mt-8">
               <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-white/50 uppercase">Estimez le prix de votre course</p>
               <QuickOrderBar />
+              <p className="mt-3 text-[14px] text-white/70">
+                Une question avant de commander ? Appelez-nous au{" "}
+                <a href={`tel:${PHONE_TEL}`} className="font-semibold text-white underline underline-offset-2">{PHONE_DISPLAY}</a>
+              </p>
             </div>
           </div>
         </section>

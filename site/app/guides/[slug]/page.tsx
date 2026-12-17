@@ -10,7 +10,7 @@ import JsonLd from "@/components/JsonLd";
 import QuickOrderBar from "@/components/QuickOrderBar";
 import InlineLinks, { stripLinks } from "@/components/InlineLinks";
 import { GUIDE_SLUGS, getGuide } from "@/lib/guides";
-import { SITE_URL } from "@/lib/site-content";
+import { SITE_URL, PHONE_DISPLAY, PHONE_TEL } from "@/lib/site-content";
 
 type Params = { slug: string };
 
@@ -98,6 +98,10 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
             <div className="mt-8">
               <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-white/50 uppercase">Estimez le prix de votre course</p>
               <QuickOrderBar />
+              <p className="mt-3 text-[14px] text-white/70">
+                Une question avant de commander ? Appelez-nous au{" "}
+                <a href={`tel:${PHONE_TEL}`} className="font-semibold text-white underline underline-offset-2">{PHONE_DISPLAY}</a>
+              </p>
             </div>
           </div>
         </section>
@@ -252,6 +256,12 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
               >
                 Commander une course <ArrowRight size={15} />
               </Link>
+              <a
+                href={`tel:${PHONE_TEL}`}
+                className="flex items-center justify-center gap-2 rounded-[6px] border border-white/25 px-6 py-3 text-[14px] font-semibold hover:bg-white/10"
+              >
+                {PHONE_DISPLAY}
+              </a>
             </div>
           </div>
         </article>
