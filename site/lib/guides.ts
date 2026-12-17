@@ -1903,7 +1903,102 @@ export const GUIDES: Guide[] = [
     service: { href: "/services/coursier-express-paris", label: "Coursier express Paris" },
     published: "2026-12-09",
   },
+  {
+    slug: "sous-traiter-livraison-colis-e-commerce-paris",
+    title: "Sous-traiter la livraison de ses colis e-commerce à Paris",
+    h1: "Sous-traiter la livraison de ses colis e-commerce à Paris",
+    seoTitle: "Sous-traiter la livraison e-commerce à Paris : guide",
+    description:
+      "Boutique en ligne à Paris : quelles livraisons confier à un coursier, comment s'organiser, ce que coûte une course et les erreurs à éviter.",
+    summary:
+      "Quels colis e-commerce confier à un coursier à Paris et en Île-de-France, comment préparer l'enlèvement, et à quel prix.",
+    intro:
+      "Un e-commerçant qui livre Paris et sa banlieue se heurte vite à la même limite : le transporteur classique ne tient pas toujours le créneau, et chaque livraison ratée retombe sur le service client. Confier une partie des colis à un coursier deux-roues est une réponse courante. Ce guide explique quels envois s'y prêtent, comment organiser la collaboration et ce que cela coûte.",
+    sections: [
+      {
+        heading: "Quels colis confier à un coursier, lesquels garder au transporteur",
+        paragraphs: [
+          "Un coursier ne remplace pas un transporteur national. Il est pertinent quand la livraison se joue sur le délai ou sur l'heure, dans un périmètre limité à Paris, à la petite couronne et à l'Île-de-France. Chaque course est dédiée : le colis part seul, directement de votre point d'enlèvement vers le destinataire, sans centre de tri.",
+          "La charge est de 18 kg par course, dans un top-case de 60 × 40 cm. Au-delà, la commande est répartie sur plusieurs courses, ce qui est signalé au moment de la commande. Les envois très volumineux ne relèvent donc pas du deux-roues.",
+        ],
+        list: [
+          "les commandes passées le matin que le client veut recevoir le soir même ;",
+          "les articles de valeur ou fragiles, que l'on préfère remettre en main propre ;",
+          "les réassorts urgents entre deux points de vente ;",
+          "les livraisons sur un créneau choisi par le destinataire ;",
+          "les envois vers des entreprises, où une personne doit être présente à la réception.",
+        ],
+      },
+      {
+        heading: "Comment s'organise la collaboration au quotidien",
+        paragraphs: [
+          "Vous avez deux façons de commander : à la course, depuis le formulaire en ligne, ou avec un compte entreprise si vous expédiez régulièrement. L'ouverture du compte entreprise est immédiate. Il permet de suivre toutes vos courses au même endroit et d'être facturé à 30 jours, avec un tarif dégressif selon le volume.",
+          "Pour chaque envoi, vous indiquez l'adresse d'enlèvement, l'adresse de livraison, le délai souhaité et le contact sur place. Le prix s'affiche avant la validation. Le suivi de chaque course est consultable en ligne.",
+          "Si vous expédiez chaque jour aux mêmes heures, des tournées récurrentes sur créneaux fixes peuvent être convenues à l'avance. Le guide [course dédiée ou tournée groupée](/guides/course-dediee-ou-tournee-groupee-entreprise-idf) aide à choisir entre les deux formats.",
+        ],
+      },
+      {
+        heading: "Préparer l'enlèvement pour ne pas perdre de temps",
+        paragraphs: [
+          "Le délai de livraison court à partir de la remise du colis au coursier. Quand la course est lancée sans heure précise, l'enlèvement prend jusqu'à 45 minutes. Un colis prêt à l'arrivée du coursier fait gagner plus de temps que n'importe quelle option de vitesse.",
+        ],
+        list: [
+          "emballez et étiquetez le colis avant de commander, avec le nom et le téléphone du destinataire ;",
+          "désignez une personne qui remet le colis au coursier, avec un numéro joignable ;",
+          "indiquez le code d'accès, l'étage ou le bâtiment si le lieu d'enlèvement est difficile à trouver ;",
+          "pour un colis fragile ou de valeur, signalez-le dans la commande ;",
+          "regroupez les colis d'un même client dans une seule course plutôt que d'en commander plusieurs.",
+        ],
+      },
+      {
+        heading: "Combien coûte une livraison e-commerce par coursier",
+        paragraphs: [
+          "Le prix dépend de la zone et du délai choisi, pas du contenu du colis. Les tarifs ci-dessous sont TTC, TVA 20 % comprise.",
+          "Au-delà de 8 km de route en petite couronne, chaque kilomètre en plus ajoute 2 € TTC. Pour une course dont l'enlèvement tombe à partir de 20h, un supplément soirée de 12 € TTC s'ajoute, une seule fois par course. Le service est ouvert de 8h à 23h. La [grille tarifaire](/tarifs) donne le détail et le guide [tarif d'un coursier express en Île-de-France](/guides/tarif-coursier-express-ile-de-france) l'illustre course par course.",
+        ],
+        table: {
+          head: ["Formule", "Délai", "Paris", "Petite couronne"],
+          rows: [
+            ["Normal", "3 h", "28 €", "39 € (jusqu'à 8 km)"],
+          ],
+          note: "Pour les formules Urgent (1 h 30) et Super (1 h), le prix Paris est de 42 € et 56 € TTC. Prix de la grille, sans supplément éventuel.",
+        },
+      },
+      {
+        heading: "Les erreurs qui coûtent cher aux boutiques en ligne",
+        paragraphs: [
+          "La première erreur est de promettre un délai au client final avant d'avoir confirmé la course : le délai d'une formule court à partir de la remise du colis au coursier, pas à partir de la commande sur votre site. La seconde est de ne pas définir à l'avance ce qui se passe en cas d'absence du destinataire. La consigne se fixe à l'ouverture du compte : représentation, retour à l'expéditeur ou remise à une personne désignée.",
+          "Troisième point, souvent négligé : conserver la preuve de remise. L'heure de remise est horodatée et consultable en ligne, ce qui aide votre service client face à une contestation. Le guide sur l'[archivage des preuves de livraison](/guides/archiver-preuves-de-livraison-bons-de-remise) explique comment les classer.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Un coursier peut-il livrer mes colis le jour même ?",
+        answer:
+          "Oui, à Paris et en petite couronne, dans la plage de 8h à 23h. Le délai dépend de la formule choisie : Normal (3 h), Urgent (1 h 30) ou Super (1 h), à compter de la remise du colis au coursier.",
+      },
+      {
+        question: "Faut-il un compte entreprise pour commander ?",
+        answer:
+          "Non, vous pouvez commander course par course. Un compte entreprise, ouvert immédiatement, sert si vous expédiez régulièrement : facturation à 30 jours et tarif dégressif selon le volume.",
+      },
+      {
+        question: "Quel poids maximum par course ?",
+        answer:
+          "18 kg par course, dans un top-case de 60 × 40 cm. Au-delà, la commande est répartie sur plusieurs courses, et c'est signalé au moment de la commande.",
+      },
+      {
+        question: "Que devient le colis si le destinataire est absent ?",
+        answer:
+          "La consigne est définie à l'avance, à l'ouverture du compte : représentation, retour à l'expéditeur ou remise à une personne désignée.",
+      },
+    ],
+    service: { href: "/services/livraison-e-commerce", label: "Livraison e-commerce" },
+    published: "2026-12-18",
+  },
 ];
+
 
 export const GUIDE_SLUGS = GUIDES.map((g) => g.slug);
 export const getGuide = (slug: string) => GUIDES.find((g) => g.slug === slug);
