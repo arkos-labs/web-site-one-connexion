@@ -270,7 +270,7 @@ export const LANDING_SERVICES: LandingService[] = [
         title: "Dimanche et jours fériés : ce qui change et ce qui ne change pas",
         paragraphs: [
           "Les horaires de prise en charge sont ceux de toute la semaine : 7j/7 de 8h à 23h. Ce qui change le dimanche, c’est l’environnement : bureaux fermés, accueils absents, destinataire à joindre autrement. Ce qui ne change pas, c’est la méthode : une course dédiée, un suivi en ligne, une remise en main propre et l’heure de remise enregistrée.",
-          "Pour un jour férié, appelez-nous avant de commander : nous confirmons la faisabilité avant d’engager le coursier.",
+          "Pour un jour férié, appelez-nous avant de commander : nous confirmons la faisabilité avant d’engager le coursier. Les cas d’usage et les erreurs à éviter sont détaillés dans notre guide de la [livraison par coursier le dimanche à Paris](/guides/livraison-coursier-dimanche-paris).",
         ],
       },
     ],
@@ -411,7 +411,7 @@ export const LANDING_SERVICES: LandingService[] = [
         title: "Transport de sang réfrigéré : ce que nous prenons en charge",
         paragraphs: [
           "Le sang réfrigéré, tubes de prélèvement et échantillons biologiques à conserver au frais, ne voyage pas comme un colis ordinaire. La température de conservation est fixée par le laboratoire destinataire, et c’est elle qui commande le choix du contenant. Chez One Connexion, le contenant isotherme est convenu à la commande, en fonction de ce qui est transporté et de la durée prévue du trajet.",
-          "Le coursier transporte le colis fermé, tel qu’il lui est remis, sans jamais l’ouvrir. Comme la course est dédiée, il va droit au laboratoire, sans arrêt intermédiaire ni regroupement avec d’autres colis : le temps passé en transport est celui du trajet, ce qui limite l’exposition du prélèvement. Un relevé de température peut être joint à la course lorsque le protocole du laboratoire l’exige : précisez-le au moment de la commande. Les conditions à respecter sont celles que vous fixez ; nous confirmons la faisabilité avant d’engager la course.",
+          "Le coursier transporte le colis fermé, tel qu’il lui est remis, sans jamais l’ouvrir. Comme la course est dédiée, il va droit au laboratoire, sans arrêt intermédiaire ni regroupement avec d’autres colis : le temps passé en transport est celui du trajet, ce qui limite l’exposition du prélèvement. Un relevé de température peut être joint à la course lorsque le protocole du laboratoire l’exige : précisez-le au moment de la commande. Les conditions à respecter sont celles que vous fixez ; nous confirmons la faisabilité avant d’engager la course. Pour les précautions de température, lisez notre guide du [transport de sang réfrigéré par coursier](/guides/coursier-transport-sang-refrigere).",
         ],
       },
       {
@@ -499,7 +499,7 @@ export const LANDING_SERVICES: LandingService[] = [
         title: "Secteurs concernés : juridique, santé, e-commerce, industrie",
         paragraphs: [
           "La livraison le jour même sert des métiers très différents. Les cabinets juridiques y recourent pour des actes et pièces à déposer avant une clôture ; les laboratoires et établissements de santé pour des prélèvements, du matériel et des documents confidentiels ; les e-commerçants pour livrer une commande client dans la journée, ou traiter un retour ou un échange urgent ; les sites industriels et ateliers pour recevoir une pièce de rechange qui immobilise une activité.",
-          "Chaque secteur a ses exigences de procédure, que nous détaillons métier par métier sur la page [nos secteurs d’activité](/secteurs). Quel que soit le secteur, la règle reste la même : un coursier, un envoi, un trajet direct, une remise en main propre horodatée.",
+          "Chaque secteur a ses exigences de procédure, que nous détaillons métier par métier sur la page [nos secteurs d’activité](/secteurs). Quel que soit le secteur, la règle reste la même : un coursier, un envoi, un trajet direct, une remise en main propre horodatée. Pour une réception à heure convenue chez un client ou sur un site, lisez notre guide de la [messagerie B2B avec livraison sur rendez-vous](/guides/messagerie-b2b-livraison-sur-rendez-vous).",
         ],
       },
       {

@@ -1578,7 +1578,7 @@ export const GUIDES: Guide[] = [
         paragraphs: [
           "Un coursier peut effectuer une livraison le dimanche à Paris, à condition que la course reste dans la plage de 8h à 23h et qu'un coursier soit disponible au moment de la commande.",
           "Le dimanche n'est pas un jour fermé, mais la disponibilité n'est pas celle d'un mardi après-midi : moins de coursiers circulent. Avant de valider, la faisabilité et le prix sont confirmés. Si aucun coursier n'est libre dans la zone demandée au moment de la commande, la course n'est pas lancée, dimanche comme un autre jour.",
-          "La disponibilité concerne le transport, pas l'ouverture du lieu de destination. Un tribunal, une étude notariale ou un cabinet fermé le dimanche reste fermé : la course peut avoir lieu, mais la remise en main propre à un interlocuteur absent ne sera pas possible.",
+          "La disponibilité concerne le transport, pas l'ouverture du lieu de destination. Un tribunal, une étude notariale ou un cabinet fermé le dimanche reste fermé : la course peut avoir lieu, mais la remise en main propre à un interlocuteur absent ne sera pas possible. Le détail du service figure sur la page [coursier dimanche à Paris](/services/coursier-dimanche-paris).",
         ],
       },
       {
