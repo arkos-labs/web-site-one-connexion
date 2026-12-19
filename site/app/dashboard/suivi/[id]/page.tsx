@@ -2,13 +2,14 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import { FileText, CheckCircle2, XCircle, Truck, User, Phone, PackageCheck, Loader2, Download, ExternalLink } from "lucide-react";
+import { FileText, CheckCircle2, XCircle, Truck, User, Phone, Mail, PackageCheck, Loader2, Download, ExternalLink } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { natureLabel } from "@/lib/order-nature";
 import { ClientAnomalies, useMissionAnomalies } from "@/components/admin/mission-anomalies";
 import { PageShell, DetailBody, Panel, InfoRow, Fact, NoteBox, StatusPill, ErrorState, LoadingState } from "@/components/dashboard/ui";
 import { orderAmountTTC } from "@/lib/price-display";
 import { CLIENT_VISIBLE_ORDERS } from "@/lib/admin-order-filter";
+import { EMAIL, PHONE_DISPLAY, PHONE_TEL } from "@/lib/site-content";
 import VirementPanel from "@/components/dashboard/VirementPanel";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -62,9 +63,6 @@ const STEPS = [
   { key: "livree", label: "Livrée", icon: PackageCheck, matches: ["delivered", "livree"], at: "delivered_at" },
 ];
 
-// Le client peut annuler tant qu'aucun chauffeur n'est attribué (contrôlé aussi par /api/orders/cancel)
-const CANCELLABLE_STATUSES = ["en_attente", "pending", "confirmee"];
-
 const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 const eur = (n: number) => `${n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
@@ -90,9 +88,8 @@ export default function DeliveryDetailsPage() {
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [cancelling, setCancelling] = useState(false);
-  const [cancelError, setCancelError] = useState<string | null>(null);
-  const [cancelInfo, setCancelInfo] = useState<string | null>(null);
+  // Pas d'annulation en ligne : le client nous contacte, on vérifie si le livreur est déjà parti.
+  const [showCancelHelp, setShowCancelHelp] = useState(false);
   const [driver, setDriver] = useState<{ name: string | null; phone: string | null; vehicle: string | null } | null>(null);
   const anomalies = useMissionAnomalies(supabase, `client-anomalies-${id}`);
   // Facture de la course : Stripe (paiement à la commande / à 30 jours) ou facture du compte.
@@ -204,36 +201,6 @@ export default function DeliveryDetailsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order?.id, delivered, order?.stripe_invoice_id]);
 
-  const handleCancel = async () => {
-    if (!order || !confirm("Êtes-vous sûr de vouloir annuler cette commande ?")) return;
-
-    setCancelling(true);
-    setCancelError(null);
-    try {
-      const res = await fetch("/api/orders/cancel", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: order.id }),
-      });
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok || !data.cancelled) {
-        setCancelError(data.error || "Erreur lors de l'annulation. Veuillez réessayer.");
-      } else {
-        setOrder({ ...order, status: "annulee" });
-        setCancelInfo(data.refunded
-          ? "Votre course a été remboursée. Le remboursement apparaîtra sur votre relevé bancaire sous 5 à 10 jours."
-          : data.refundError
-            ? "Votre course est annulée. Notre équipe va traiter votre remboursement et reviendra vers vous."
-            : null);
-      }
-    } catch (err) {
-      setCancelError("Une erreur inattendue est survenue.");
-    } finally {
-      setCancelling(false);
-    }
-  };
-
   const back = { href: "/dashboard/suivi", label: "Suivi des livraisons" };
 
   if (loading) {
@@ -254,9 +221,9 @@ export default function DeliveryDetailsPage() {
   const totalTTC = orderAmountTTC(order);
   const priceHT = totalTTC !== null ? Math.round((totalTTC / 1.2) * 100) / 100 : null;
   const tva = totalTTC !== null && priceHT !== null ? totalTTC - priceHT : null;
-  const canCancel = CANCELLABLE_STATUSES.includes(order.status) && !order.driver_id;
   const isDelivered = order.status === "livree" || order.status === "delivered";
   const isCancelled = order.status === "annulee" || order.status === "cancelled";
+  const canAskCancel = !isDelivered && !isCancelled;
   const isMoving = ["en_cours", "in_progress", "picked_up", "driver_accepted"].includes(order.status);
   const currentStepIndex = STEPS.findIndex((s) => s.matches?.includes(order.status) ?? s.key === order.status);
   const tone = isDelivered ? "green" : isCancelled ? "red" : isMoving ? "amber" : "blue";
@@ -278,15 +245,16 @@ export default function DeliveryDetailsPage() {
       }
       subtitle={`Créée le ${created.toLocaleDateString("fr-FR")} à ${hhmm(order.created_at)} · Format : ${formatLabel}`}
       actions={
-        canCancel ? (
+        canAskCancel ? (
           <button
             type="button"
-            onClick={handleCancel}
-            disabled={cancelling}
-            className="flex h-10 items-center gap-2 whitespace-nowrap rounded-[4px] bg-red-600 px-4 text-sm font-bold text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+            onClick={() => setShowCancelHelp((v) => !v)}
+            aria-expanded={showCancelHelp}
+            aria-controls="annulation-contact"
+            className="flex h-10 items-center gap-2 whitespace-nowrap rounded-[4px] bg-red-600 px-4 text-sm font-bold text-white transition-colors hover:bg-red-700"
           >
-            {cancelling ? <Loader2 size={15} className="animate-spin" /> : <XCircle size={15} />}
-            {cancelling ? "Annulation…" : "Annuler la commande"}
+            <XCircle size={15} />
+            Annuler la commande
           </button>
         ) : undefined
       }
@@ -294,16 +262,26 @@ export default function DeliveryDetailsPage() {
       <DetailBody
         main={
           <>
-            {cancelError && (
-              <div role="alert" className="rounded-[4px] border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
-                {cancelError}
-              </div>
-            )}
-            {cancelInfo && (
-              <div role="status" className="rounded-[4px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-                {cancelInfo}
-              </div>
-            )}
+            {/* Toujours présent pour que les lecteurs d'écran annoncent le message à son apparition. */}
+            <div id="annulation-contact" role="status" className="empty:hidden">
+              {showCancelHelp && canAskCancel && (
+                <div className="rounded-[4px] border border-amber-300 bg-amber-50 px-4 py-4 text-sm text-ink">
+                  <p className="font-extrabold">Pour annuler votre commande, contactez-nous.</p>
+                  <p className="mt-1">
+                    Votre commande n&apos;est pas encore annulée. Si le livreur est déjà parti, elle ne pourra pas être remboursée : appelez-nous au plus vite avec la référence{" "}
+                    <span className="font-mono font-bold">{order.tracking_code}</span>.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <a href={`tel:${PHONE_TEL}`} className="flex h-10 grow items-center justify-center gap-2 whitespace-nowrap rounded-[4px] bg-ink px-4 font-bold text-white transition-colors hover:bg-[#25272a] hover:text-white">
+                      <Phone size={14} /> {PHONE_DISPLAY}
+                    </a>
+                    <a href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Annulation de la commande ${order.tracking_code}`)}`} className="flex min-h-10 min-w-0 max-w-full grow items-center justify-center gap-2 rounded-[4px] border border-line bg-paper-card px-3 py-2 font-bold text-ink hover:bg-paper">
+                      <Mail size={14} className="shrink-0" /> <span className="min-w-0 [overflow-wrap:anywhere]">{EMAIL}</span>
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
 
             {anomalyItems.length > 0 && (
               <Panel tone={hasOpenAnomaly ? "danger" : "default"}>

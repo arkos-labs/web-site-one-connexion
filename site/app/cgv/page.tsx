@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { LEGAL, EMAIL } from "@/lib/site-content";
+import { LEGAL, EMAIL, PHONE_DISPLAY } from "@/lib/site-content";
 import { ASSURANCE } from "@/lib/assurance";
 
 export const metadata: Metadata = {
-  title: "Conditions Générales de Vente 2.1",
+  title: "Conditions Générales de Vente 2.2",
   description:
-    "Conditions générales de vente ONE CONNEXION, version 2.1 : commande sans compte, délais, tarifs, responsabilité, assurance et réclamations.",
+    "Conditions générales de vente ONE CONNEXION, version 2.2 : commande sans compte, délais, tarifs, responsabilité, assurance et réclamations.",
   alternates: { canonical: "/cgv" },
   robots: { index: true, follow: true },
 };
 
-const VERSION = "2.1";
-const EN_VIGUEUR = "29/11/2026";
+const VERSION = "2.2";
+const EN_VIGUEUR = "19/12/2026";
 
 interface Article {
   id: string;
@@ -95,8 +95,9 @@ const ARTICLES: Article[] = [
     id: "annulation",
     title: "Article 8 - Annulation et modification",
     paragraphs: [
-      "L'annulation est gratuite tant que la course n'a pas été prise en charge.",
-      "Après la prise en charge, la prestation est facturée en totalité. Le Client qui souhaite annuler une course déjà prise en charge doit le signaler par écrit ou par téléphone.",
+      `Pour annuler une course, le Client contacte le Prestataire par téléphone au ${PHONE_DISPLAY} ou par écrit à ${EMAIL}, avec le numéro de course. Une course ne s'annule pas en ligne. L'annulation prend effet lorsque le Prestataire la confirme.`,
+      "Tant que le coursier n'est pas parti vers l'adresse d'enlèvement, l'annulation est gratuite et la course déjà payée est remboursée.",
+      "Dès que le coursier est parti vers l'adresse d'enlèvement, la course est due en totalité et n'est pas remboursée, même si l'envoi n'a pas encore été pris en charge.",
       "La modification d'adresse ou de formule après prise en charge peut modifier le prix. Le nouveau prix est communiqué au Client avant exécution.",
     ],
   },
@@ -194,7 +195,8 @@ const ARTICLES: Article[] = [
     id: "retractation",
     title: "Article 19 - Droit de rétractation",
     paragraphs: [
-      "Le Client consommateur dispose d'un délai de quatorze jours pour exercer son droit de rétractation, sauf lorsque la prestation a été pleinement exécutée avant la fin de ce délai, avec son accord préalable exprès (art. L.221-28 du Code de la consommation). Une course commandée pour une exécution immédiate entre dans ce cas.",
+      "Le droit de rétractation de quatorze jours ne s'applique pas aux services de transport de biens qui doivent être fournis à une date ou à une période déterminée (art. L.221-28, 12° du Code de la consommation). Une course commandée pour une exécution immédiate, ou pour un créneau choisi à la commande, entre dans ce cas. Son annulation suit l'article 8.",
+      "Lorsqu'une prestation n'entre pas dans cette exception, le Client consommateur dispose d'un délai de quatorze jours pour exercer son droit de rétractation, sauf si la prestation a été pleinement exécutée avant la fin de ce délai, avec son accord préalable exprès.",
     ],
   },
   {
