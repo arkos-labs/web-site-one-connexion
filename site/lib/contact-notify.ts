@@ -34,11 +34,24 @@ export async function notifyNewContact(msg: ContactMessage): Promise<void> {
         reply_to: msg.email,
         attachments: [EMAIL_LOGO_ATTACHMENT],
         subject: `Nouveau message de contact - ${who}`,
-        html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#ffffff;padding:18px 24px;border-bottom:4px solid #ed5518">
-<img src="cid:logo" width="150" height="43" alt="ONE CONNEXION" style="display:block;border:0;height:auto"></td></tr></table>
-<p><strong>${escapeHtml(who)}</strong> &lt;${escapeHtml(msg.email)}&gt;</p>
-<p style="white-space:pre-wrap">${escapeHtml(msg.message)}</p>
-<hr><p style="color:#888;font-size:12px">Message enregistré dans Supabase (table contact_messages). Répondez directement à cet email.</p>`,
+        html: `<!doctype html><html lang="fr"><body style="margin:0;padding:0;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#222222;font-size:15px;line-height:1.7;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;"><tr><td style="padding:24px 28px;">
+<img src="cid:logo" width="150" height="43" alt="ONE CONNEXION" style="display:block;border:0;height:auto;margin-bottom:20px;">
+<p style="margin:0 0 16px;font-weight:700;">Nouveau message de contact</p>
+<p style="margin:0;"><strong>Nom :</strong> ${escapeHtml(msg.name)}</p>
+${msg.company ? `<p style="margin:0;"><strong>Entreprise :</strong> ${escapeHtml(msg.company)}</p>` : ""}
+<p style="margin:0 0 20px;"><strong>E-mail :</strong> ${escapeHtml(msg.email)}</p>
+<p style="margin:0 0 6px;"><strong>Message :</strong></p>
+<p style="margin:0 0 24px;white-space:pre-wrap;">${escapeHtml(msg.message)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 26px;"><tr><td style="border-radius:12px;background:#ed5518;box-shadow:0 6px 16px rgba(237,85,24,0.32);">
+<a href="mailto:${escapeHtml(msg.email)}?subject=${encodeURIComponent("Re : votre message ONE CONNEXION")}" style="display:inline-block;padding:18px 40px;font-size:17px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">Répondre au client &rarr;</a>
+</td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:28px;width:100%;border-top:1px solid #ececec;"><tr>
+<td style="padding:20px 0 0;vertical-align:middle;width:96px;"><img src="cid:logo" width="72" height="21" alt="ONE CONNEXION" style="display:block;border:0;height:auto;"></td>
+<td style="padding:20px 0 0 18px;vertical-align:middle;border-left:3px solid #ed5518;"><p style="margin:0;font-weight:700;color:#0E0F10;font-size:14px;">ONE CONNEXION</p><p style="margin:2px 0 0;font-size:12px;color:#6b6a67;">Coursier et livraison express à Paris</p></td>
+</tr></table>
+<p style="margin:14px 0 0;font-size:12px;color:#888888;">Message enregistré dans la base (contact_messages).</p>
+</td></tr></table></body></html>`,
       }),
       signal: AbortSignal.timeout(8000),
     });
