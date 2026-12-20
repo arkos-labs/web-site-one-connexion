@@ -45,15 +45,28 @@ export function orderConfirmationHtml(i: OrderConfirmationInput): string {
   const row = (label: string, value: string) =>
     `<tr><td style="padding:10px 14px;color:#666666;width:110px;vertical-align:top;border-top:1px solid #e5e5e5;">${label}</td><td style="padding:10px 14px;border-top:1px solid #e5e5e5;line-height:1.5;">${value}</td></tr>`;
 
-  const accessBlocks = (i.access ?? [])
-    .filter((a) => a.rows.length > 0)
-    .map(
-      (a) => `<p style="margin:22px 0 8px;font-weight:700;color:#0E0F10;">${esc(a.label)}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e5e5;border-radius:6px;margin:0 0 8px;">
-${a.rows.map((r, idx) => (idx === 0 ? `<tr><td style="padding:10px 14px;color:#666666;width:110px;vertical-align:top;">${esc(r.label)}</td><td style="padding:10px 14px;line-height:1.5;">${esc(r.value)}</td></tr>` : row(esc(r.label), esc(r.value)))).join('\n')}
-</table>`,
-    )
-    .join('\n');
+  // Retrait et livraison côte à côte, dans un seul mini tableau (libellés à gauche).
+  const accessTable = (() => {
+    const [pick, drop] = [i.access?.[0], i.access?.[1]];
+    const labels = ['Contact', 'Téléphone', 'Étage', 'Code d’accès', 'Consignes'];
+    const val = (a: AccessInfo | undefined, label: string) => a?.rows.find((r) => r.label === label)?.value ?? '';
+    const rows = labels.filter((l) => val(pick, l) || val(drop, l));
+    if (rows.length === 0) return '';
+    const cell = (v: string, mono: boolean, border: boolean) =>
+      `<td style="padding:10px 14px;border-top:1px solid #e5e5e5;${border ? 'border-left:1px solid #e5e5e5;' : ''}${mono ? "font-family:'Courier New',monospace;font-weight:700;" : ''}vertical-align:top;">${v ? esc(v) : '—'}</td>`;
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e5e5;border-radius:6px;margin:22px 0 20px;font-size:14px;table-layout:fixed;">
+<tr style="background:#F9F7F4;">
+<th style="padding:10px 14px;text-align:left;width:26%;color:#666666;font-weight:600;"></th>
+<th style="padding:10px 14px;text-align:left;width:37%;font-weight:700;color:#0E0F10;">${esc(pick?.label ?? 'Retrait')}</th>
+<th style="padding:10px 14px;text-align:left;width:37%;font-weight:700;color:#0E0F10;border-left:1px solid #e5e5e5;">${esc(drop?.label ?? 'Livraison')}</th>
+</tr>
+${rows
+  .map(
+    (l) => `<tr><td style="padding:10px 14px;color:#666666;border-top:1px solid #e5e5e5;vertical-align:top;">${esc(l)}</td>${cell(val(pick, l), l === 'Code d’accès', false)}${cell(val(drop, l), l === 'Code d’accès', true)}</tr>`,
+  )
+  .join('\n')}
+</table>`;
+  })();
 
   return `<!doctype html><html lang="fr"><body style="margin:0;padding:0;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#222222;font-size:15px;line-height:1.6;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;"><tr><td style="padding:24px 28px;">
@@ -67,7 +80,7 @@ ${row('Trajet', esc(i.route))}
 ${row('Délai', esc(i.delai))}
 ${i.priceTTC != null ? row('Prix', `<strong>${eur(i.priceTTC)} TTC</strong>`) : ''}
 </table>
-${accessBlocks}
+${accessTable}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;">
 <tr><td style="border-radius:10px;background:#ed5518;box-shadow:0 4px 12px rgba(237,85,24,0.28);">
 <a href="${esc(i.followUrl)}" style="display:inline-block;padding:16px 34px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;letter-spacing:.02em;">Suivre ma commande &rarr;</a>
