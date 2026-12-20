@@ -45,6 +45,8 @@ type Course = {
   deliveryDepartment?: string | null;
   deliveryComment?: string | null;
   deliveryPhotoUrl?: string | null;
+  deliverySignatureUrl?: string | null;
+  signatureRequested?: boolean | null;
   clientType?: string | null;
   billingStatus?: string | null;
   source?: string | null;
@@ -133,7 +135,7 @@ function AdminCoursesPageInner() {
       supabase.from("drivers").select("id, name, phone, vehicle, status, auth_id").order("name"),
       supabase
         .from("orders")
-        .select("id, pickup_address, dropoff_address, status, driver_id, tracking_code, price_estimate, amount_due, created_at, user_id, stops, point_progress, delai, format, nature, nature_detail, contact_name, contact_phone, driver_accepted_at, picked_up_at, delivered_at, delivery_recipient, delivery_department, delivery_comment, delivery_photo_url, client_type, source, billing_status, scheduled_at, notes")
+        .select("id, pickup_address, dropoff_address, status, driver_id, tracking_code, price_estimate, amount_due, created_at, user_id, stops, point_progress, delai, format, nature, nature_detail, contact_name, contact_phone, driver_accepted_at, picked_up_at, delivered_at, delivery_recipient, delivery_department, delivery_comment, delivery_photo_url, delivery_signature_url, signature_requested, client_type, source, billing_status, scheduled_at, notes")
         .or(ADMIN_VISIBLE_ORDERS)
         .neq("status", "annulee")
         .order("created_at", { ascending: false }),
@@ -188,6 +190,8 @@ function AdminCoursesPageInner() {
       deliveryDepartment: o.delivery_department,
       deliveryComment: o.delivery_comment,
       deliveryPhotoUrl: o.delivery_photo_url,
+      deliverySignatureUrl: o.delivery_signature_url,
+      signatureRequested: o.signature_requested,
       clientType: o.client_type,
       billingStatus: o.billing_status,
       source: o.source,
@@ -745,12 +749,20 @@ function AdminCoursesPageInner() {
                       )}
                     </div>
                     {/* Détails de livraison (Courses standards) */}
-                    {(c.deliveryRecipient || c.deliveryDepartment || c.deliveryComment || c.deliveryPhotoUrl) && (
+                    {(c.deliveryRecipient || c.deliveryDepartment || c.deliveryComment || c.deliveryPhotoUrl || c.deliverySignatureUrl || c.signatureRequested) && (
                       <div className="ml-5 mt-1 text-[11px] text-slate-500 bg-slate-50 p-2 rounded-lg border border-slate-100">
                         {(c.deliveryRecipient || c.deliveryDepartment) && (
                           <p>Remis à: <strong className="text-slate-700">{c.deliveryRecipient}</strong> {c.deliveryDepartment && <span> - Lieu: <strong className="text-slate-700">{c.deliveryDepartment}</strong></span>}</p>
                         )}
                         {c.deliveryComment && <p className="mt-0.5">Commentaire: <span className="italic">{c.deliveryComment}</span></p>}
+                        {c.signatureRequested && (
+                          <p className="mt-0.5">Signature: <strong className={c.deliverySignatureUrl ? "text-emerald-700" : "text-red-600"}>{c.deliverySignatureUrl ? "recueillie" : "demandée, non recueillie"}</strong></p>
+                        )}
+                        {c.deliverySignatureUrl && (
+                          <a href={c.deliverySignatureUrl} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-blue-600 font-bold underline">
+                            ✍️ Signature du destinataire
+                          </a>
+                        )}
                         {c.deliveryPhotoUrl && (
                           <a href={c.deliveryPhotoUrl} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-blue-600 font-bold underline">
                             📷 Photo de livraison

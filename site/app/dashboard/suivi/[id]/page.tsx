@@ -391,11 +391,22 @@ export default function DeliveryDetailsPage() {
                   <span aria-hidden className="absolute -left-9 top-0 flex h-6 w-6 items-center justify-center rounded-full border-2 border-accent bg-accent text-[11px] font-bold text-white">B</span>
                   <div className="label-mono text-[11px] font-medium text-muted">Livraison</div>
                   <p className="mt-0.5 text-sm font-semibold leading-snug text-ink">{order.dropoff_address}</p>
-                  {(order.delivery_recipient || order.delivery_department || order.delivery_comment || order.delivery_photo_url) && (
+                  {(order.delivery_recipient || order.delivery_department || order.delivery_comment || order.delivery_photo_url || order.delivery_signature_url || order.signature_requested) && (
                     <NoteBox tone="success">
                       {order.delivery_recipient && <Fact k="Remis à" tone="success">{order.delivery_recipient}</Fact>}
                       {order.delivery_department && <Fact k="Lieu" tone="success">{order.delivery_department}</Fact>}
                       {order.delivery_comment && <p className="text-xs italic text-muted">« {order.delivery_comment} »</p>}
+                      {order.signature_requested && (
+                        <Fact k="Signature" tone="success">
+                          {order.delivery_signature_url ? "Recueillie à la livraison" : "Demandée — non recueillie"}
+                        </Fact>
+                      )}
+                      {order.delivery_signature_url && (
+                        <a href={order.delivery_signature_url} target="_blank" rel="noreferrer" className="mt-1 inline-block">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={order.delivery_signature_url} alt="Signature du destinataire" className="h-20 rounded-[4px] border border-line bg-white object-contain" />
+                        </a>
+                      )}
                       {order.delivery_photo_url && (
                         <a href={order.delivery_photo_url} target="_blank" rel="noreferrer" className="mt-1 inline-block">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
