@@ -105,7 +105,18 @@ export async function issueInternalInvoice(
       return at && (!max || at > max) ? at : max;
     }, null);
     const issuedOn = lastDelivery && lastDelivery < new Date() ? lastDelivery : new Date();
+    // Course clôturée pour absence du destinataire : facturée au tarif plein, mais la ligne
+    // ne doit pas être présentée comme une livraison réussie.
+    const { data: absences } = await supabase
+      .from('mission_anomalies')
+      .select('mission_id')
+      .eq('mission_type', 'order')
+      .eq('step', 'livraison')
+      .eq('type', 'Destinataire absent / injoignable')
+      .in('mission_id', items.map((i) => i.order_id).filter(Boolean));
+    const absent = new Set((absences ?? []).map((a) => a.mission_id as string));
     const describe = (i: { order_id: string | null; description: string }) => {
+      if (i.order_id && absent.has(i.order_id)) return `${i.description} - non livré, destinataire absent`;
       const at = i.order_id ? deliveredOn.get(i.order_id) : null;
       return at ? `${i.description} - livrée le ${new Date(at).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })}` : i.description;
     };
