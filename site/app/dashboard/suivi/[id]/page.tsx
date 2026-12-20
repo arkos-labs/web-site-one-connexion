@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { FileText, CheckCircle2, XCircle, Truck, User, Phone, Mail, PackageCheck, Loader2, Download, ExternalLink } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import SignatureLink from "@/components/dashboard/SignatureLink";
 import { natureLabel } from "@/lib/order-nature";
 import { ClientAnomalies, useMissionAnomalies } from "@/components/admin/mission-anomalies";
 import { PageShell, DetailBody, Panel, InfoRow, Fact, NoteBox, StatusPill, ErrorState, LoadingState } from "@/components/dashboard/ui";
@@ -402,10 +403,12 @@ export default function DeliveryDetailsPage() {
                         </Fact>
                       )}
                       {order.delivery_signature_url && (
-                        <a href={order.delivery_signature_url} target="_blank" rel="noreferrer" className="mt-1 inline-block">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={order.delivery_signature_url} alt="Signature du destinataire" className="h-20 rounded-[4px] border border-line bg-white object-contain" />
-                        </a>
+                        <SignatureLink
+                          path={order.delivery_signature_url}
+                          label="Signature du destinataire"
+                          className="mt-1 inline-block"
+                          imgClassName="h-20 rounded-[4px] border border-line bg-white object-contain"
+                        />
                       )}
                       {order.delivery_photo_url && (
                         <a href={order.delivery_photo_url} target="_blank" rel="noreferrer" className="mt-1 inline-block">

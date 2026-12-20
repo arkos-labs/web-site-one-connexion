@@ -4,6 +4,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useState } from "reac
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import SignatureLink from "@/components/dashboard/SignatureLink";
 import { ADMIN_VISIBLE_ORDERS } from "@/lib/admin-order-filter";
 import { natureLabel } from "@/lib/order-nature";
 import { htOf, orderAmountTTC } from "@/lib/price-display";
@@ -759,9 +760,12 @@ function AdminCoursesPageInner() {
                           <p className="mt-0.5">Signature: <strong className={c.deliverySignatureUrl ? "text-emerald-700" : "text-red-600"}>{c.deliverySignatureUrl ? "recueillie" : "demandée, non recueillie"}</strong></p>
                         )}
                         {c.deliverySignatureUrl && (
-                          <a href={c.deliverySignatureUrl} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-blue-600 font-bold underline">
-                            ✍️ Signature du destinataire
-                          </a>
+                          <SignatureLink
+                            path={c.deliverySignatureUrl}
+                            label="Signature du destinataire"
+                            className="mt-1 inline-block"
+                            imgClassName="h-16 rounded border border-slate-200 bg-white object-contain"
+                          />
                         )}
                         {c.deliveryPhotoUrl && (
                           <a href={c.deliveryPhotoUrl} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-blue-600 font-bold underline">
