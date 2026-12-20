@@ -1,6 +1,7 @@
 /**
  * lib/order-confirmation.ts (serveur)
- * E-mail « Votre commande est confirmée » (API Resend) : numéro de course, trajet, prix, bouton
+ * E-mail « Votre commande est confirmée » (API Resend) : numéro de course, trajet, prix, infos d'accès
+ * saisies par le client (étage, code, contact, consignes) pour le retrait et la livraison, bouton
  * « Suivre ma commande ». Particulier : envoyé après le paiement. Pro : envoyé dès la commande.
  * La facture n'y figure jamais : elle part une seule fois, à la livraison (lib/deliver-order-invoice).
  * Une seule fois par commande : Resend ignore un second envoi avec la même clé d'idempotence (24 h).
@@ -22,6 +23,8 @@ const DELAIS: Record<string, string> = {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const eur = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 
+export type AccessInfo = { label: string; rows: { label: string; value: string }[] };
+
 export type OrderConfirmationInput = {
   to: string;
   name: string;
@@ -31,6 +34,7 @@ export type OrderConfirmationInput = {
   priceTTC: number | null;
   pro: boolean;
   followUrl: string;
+  access?: AccessInfo[];
 };
 
 export function orderConfirmationHtml(i: OrderConfirmationInput): string {
@@ -39,34 +43,64 @@ export function orderConfirmationHtml(i: OrderConfirmationInput): string {
     : '<strong style="color:#1a7f37">Paiement reçu.</strong> Votre facture vous sera envoyée par e-mail à la livraison de la course.';
 
   const row = (label: string, value: string) =>
-    `<tr><td style="padding:6px 0;font-size:13px;color:#6B6862;width:110px;vertical-align:top">${label}</td><td style="padding:6px 0;font-size:14px;line-height:1.5">${value}</td></tr>`;
+    `<tr><td style="padding:10px 14px;color:#666666;width:110px;vertical-align:top;border-top:1px solid #e5e5e5;">${label}</td><td style="padding:10px 14px;border-top:1px solid #e5e5e5;line-height:1.5;">${value}</td></tr>`;
 
-  return `<!doctype html><html lang="fr"><body style="margin:0;background:#F4F2EE;font-family:Arial,Helvetica,sans-serif;color:#0E0F10">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F2EE;padding:28px 12px"><tr><td align="center">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#fff;border-radius:10px;overflow:hidden">
-<tr><td style="background:#ffffff;padding:22px 28px;border-bottom:4px solid #ed5518">
-<img src="cid:logo" width="150" height="43" alt="ONE CONNEXION" style="display:block;border:0;height:auto"></td></tr>
-<tr><td style="padding:30px 28px 8px">
-<p style="margin:0 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#ed5518;font-weight:700">Commande confirmée</p>
-<h1 style="margin:0 0 14px;font-size:24px;line-height:1.2">Votre commande a bien été passée</h1>
-<p style="margin:0 0 18px;font-size:15px;line-height:1.6">Bonjour ${esc(i.name || '')},<br>merci pour votre commande. Un coordinateur prend en charge votre course et vous contacte si besoin.</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F2EE;border-radius:8px"><tr><td style="padding:16px 18px;text-align:center">
-<p style="margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6862">Numéro de course</p>
-<p style="margin:6px 0 0;font-size:26px;font-weight:700;letter-spacing:.06em;font-family:'Courier New',monospace">${esc(i.trackingCode)}</p>
-</td></tr></table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0 4px">
+  const accessBlocks = (i.access ?? [])
+    .filter((a) => a.rows.length > 0)
+    .map(
+      (a) => `<p style="margin:22px 0 8px;font-weight:700;color:#0E0F10;">${esc(a.label)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e5e5;border-radius:6px;margin:0 0 8px;">
+${a.rows.map((r, idx) => (idx === 0 ? `<tr><td style="padding:10px 14px;color:#666666;width:110px;vertical-align:top;">${esc(r.label)}</td><td style="padding:10px 14px;line-height:1.5;">${esc(r.value)}</td></tr>` : row(esc(r.label), esc(r.value)))).join('\n')}
+</table>`,
+    )
+    .join('\n');
+
+  return `<!doctype html><html lang="fr"><body style="margin:0;padding:0;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#222222;font-size:15px;line-height:1.6;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;"><tr><td style="padding:24px 28px;">
+<img src="cid:logo" width="150" height="43" alt="ONE CONNEXION" style="display:block;border:0;height:auto;margin-bottom:24px;">
+<p style="margin:0 0 16px;">Bonjour ${esc(i.name || '')},</p>
+<p style="margin:0 0 16px;">Votre commande a bien été passée. Merci de nous avoir fait confiance.</p>
+<p style="margin:0 0 16px;">Un coordinateur prend en charge votre course et vous contacte si besoin.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e5e5;border-radius:6px;margin:0 0 20px;">
+<tr><td style="padding:10px 14px;color:#666666;width:110px;">Numéro</td><td style="padding:10px 14px;font-weight:700;">${esc(i.trackingCode)}</td></tr>
 ${row('Trajet', esc(i.route))}
 ${row('Délai', esc(i.delai))}
 ${i.priceTTC != null ? row('Prix', `<strong>${eur(i.priceTTC)} TTC</strong>`) : ''}
 </table>
-<p style="margin:22px 0 8px"><a href="${esc(i.followUrl)}" style="background:#ed5518;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:6px;display:inline-block">Suivre ma commande</a></p>
-<p style="margin:0 0 18px;font-size:13px;line-height:1.6;color:#4A4845">Suivez chaque étape en direct depuis votre espace client. Première fois ? Vous choisirez votre mot de passe en un clic.</p>
-<p style="margin:18px 0;padding:12px 14px;background:#FFF4EE;border-left:3px solid #ed5518;font-size:14px;line-height:1.6">${payment}</p>
-</td></tr>
-<tr><td style="padding:8px 28px 28px;font-size:13px;line-height:1.6;color:#4A4845;border-top:1px solid #eee">
-Une question sur votre course ? Répondez à cet e-mail ou appelez-nous au ${esc(PHONE_DISPLAY)}.<br>
-<a href="${SITE_URL}" style="color:#c94410">www.oneconnexion.com</a></td></tr>
-</table></td></tr></table></body></html>`;
+${accessBlocks}
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;">
+<tr><td style="border-radius:10px;background:#ed5518;box-shadow:0 4px 12px rgba(237,85,24,0.28);">
+<a href="${esc(i.followUrl)}" style="display:inline-block;padding:16px 34px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;letter-spacing:.02em;">Suivre ma commande &rarr;</a>
+</td></tr></table>
+<p style="margin:0 0 16px;font-size:13px;color:#666666;">Vous pouvez suivre chaque étape depuis votre espace client. ${payment}</p>
+<p style="margin:0 0 24px;">Un souci avec votre course ? Répondez à cet e-mail ou appelez-nous au ${esc(PHONE_DISPLAY)}, nous le réglons tout de suite.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:28px;width:100%;border-top:1px solid #ececec;">
+<tr>
+<td style="padding:20px 0 0;vertical-align:middle;width:96px;">
+<img src="cid:logo" width="72" height="21" alt="ONE CONNEXION" style="display:block;border:0;height:auto;">
+</td>
+<td style="padding:20px 0 0 18px;vertical-align:middle;border-left:3px solid #ed5518;">
+<p style="margin:0;font-weight:700;color:#0E0F10;font-size:14px;">ONE CONNEXION</p>
+<p style="margin:2px 0 0;font-size:12px;color:#6b6a67;">Coursier et livraison express à Paris</p>
+<p style="margin:2px 0 0;font-size:12px;"><a href="${SITE_URL}" style="color:#ed5518;text-decoration:none;">www.oneconnexion.com</a></p>
+</td>
+</tr>
+</table>
+</td></tr></table></body></html>`;
+}
+
+/** Infos d'accès saisies par le client pour un point (retrait ou livraison). Les champs vides sont omis. */
+function accessFor(
+  title: string,
+  o: { contact_name?: string | null; contact_phone?: string | null; access_code?: string | null; floor?: string | null; instructions?: string | null },
+): AccessInfo {
+  const rows: { label: string; value: string }[] = [];
+  if (o.contact_name?.trim()) rows.push({ label: 'Contact', value: o.contact_name.trim() });
+  if (o.contact_phone?.trim()) rows.push({ label: 'Téléphone', value: o.contact_phone.trim() });
+  if (o.floor?.trim()) rows.push({ label: 'Étage', value: o.floor.trim() });
+  if (o.access_code?.trim()) rows.push({ label: 'Code d’accès', value: o.access_code.trim() });
+  if (o.instructions?.trim()) rows.push({ label: 'Consignes', value: o.instructions.trim() });
+  return { label: title, rows };
 }
 
 /**
@@ -82,7 +116,9 @@ export async function sendOrderConfirmation(admin: SupabaseClient, trackingCode:
   try {
     const { data: o } = await admin
       .from('orders')
-      .select('id, user_id, tracking_code, contact_email, contact_name, raison_sociale, client_type, pickup_address, dropoff_address, stops, delai, price_estimate, amount_due')
+      .select(
+        'id, user_id, tracking_code, contact_email, contact_name, raison_sociale, client_type, pickup_address, dropoff_address, stops, delai, price_estimate, amount_due, pickup_contact_name, pickup_contact_phone, pickup_access_code, pickup_floor, pickup_instructions, dropoff_contact_name, dropoff_contact_phone, dropoff_access_code, dropoff_floor, dropoff_instructions, delivery_access_code',
+      )
       .eq('tracking_code', trackingCode)
       .maybeSingle();
     if (!o) return false;
@@ -98,6 +134,23 @@ export async function sendOrderConfirmation(admin: SupabaseClient, trackingCode:
     const pro = o.client_type === 'entreprise';
     const price = o.amount_due != null ? Number(o.amount_due) : normalizeOrderPriceTTC(o.price_estimate, o.pickup_address, o.dropoff_address, o.delai);
 
+    const access: AccessInfo[] = [
+      accessFor('Retrait', {
+        contact_name: o.pickup_contact_name,
+        contact_phone: o.pickup_contact_phone,
+        access_code: o.pickup_access_code,
+        floor: o.pickup_floor,
+        instructions: o.pickup_instructions,
+      }),
+      accessFor('Livraison', {
+        contact_name: o.dropoff_contact_name,
+        contact_phone: o.dropoff_contact_phone,
+        access_code: o.dropoff_access_code ?? o.delivery_access_code,
+        floor: o.dropoff_floor,
+        instructions: o.dropoff_instructions,
+      }),
+    ];
+
     const html = orderConfirmationHtml({
       to,
       name: (o.contact_name as string) || (o.raison_sociale as string) || '',
@@ -107,6 +160,7 @@ export async function sendOrderConfirmation(admin: SupabaseClient, trackingCode:
       priceTTC: price,
       pro,
       followUrl: orderFollowUrl(o.tracking_code, o.id),
+      access,
     });
 
     const res = await fetch('https://api.resend.com/emails', {
