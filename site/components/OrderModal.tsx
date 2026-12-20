@@ -138,6 +138,23 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
 
   // Pas de tarif hors Paris / Île-de-France ; petite couronne : prix au km (distance par la route).
   const [returnTrip, setReturnTrip] = useState(false);
+  const [signatureRequested, setSignatureRequested] = useState(false);
+  // Infos d'accès facultatives, par étape (enlèvement / livraison), transmises au chauffeur.
+  const emptyAccess = { contact_name: "", contact_phone: "", access_code: "", floor: "", instructions: "" };
+  const [pickupAccess, setPickupAccess] = useState(emptyAccess);
+  const [dropoffAccess, setDropoffAccess] = useState(emptyAccess);
+  const renderAccessBlock = (title: string, value: typeof emptyAccess, set: (v: typeof emptyAccess) => void) => (
+    <div className="mt-3 rounded-[4px] border border-line px-3 py-3">
+      <div className="text-[13px] font-bold text-ink">{title} <span className="text-[11px] font-normal text-label">(facultatif)</span></div>
+      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <input className="rounded-[4px] border border-line px-2.5 py-2 text-[13px]" placeholder="Nom du contact sur place" value={value.contact_name} onChange={(e) => set({ ...value, contact_name: e.target.value })} />
+        <input className="rounded-[4px] border border-line px-2.5 py-2 text-[13px]" placeholder="Téléphone sur place" value={value.contact_phone} onChange={(e) => set({ ...value, contact_phone: e.target.value })} />
+        <input className="rounded-[4px] border border-line px-2.5 py-2 text-[13px]" placeholder="Digicode / code d’accès" value={value.access_code} onChange={(e) => set({ ...value, access_code: e.target.value })} />
+        <input className="rounded-[4px] border border-line px-2.5 py-2 text-[13px]" placeholder="Étage" value={value.floor} onChange={(e) => set({ ...value, floor: e.target.value })} />
+      </div>
+      <textarea className="mt-2 w-full rounded-[4px] border border-line px-2.5 py-2 text-[13px]" rows={2} placeholder="Autre instruction utile au chauffeur (interphone, accès, bâtiment…)" value={value.instructions} onChange={(e) => set({ ...value, instructions: e.target.value })} />
+    </div>
+  );
   const [recapOpen, setRecapOpen] = useState(false); // téléphone : détail du récapitulatif déplié
   const [addressFocused, setAddressFocused] = useState(false);
   // Arrêts intermédiaires, livrés avant l'adresse de livraison finale.
@@ -400,6 +417,20 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
         status: "en_attente",
         price_estimate: estimatedPrice,
         return_trip: returnTrip,
+        signature_requested: signatureRequested,
+        pickup_contact_name: pickupAccess.contact_name.trim() || null,
+        pickup_contact_phone: pickupAccess.contact_phone.trim() || null,
+        pickup_access_code: pickupAccess.access_code.trim() || null,
+        pickup_floor: pickupAccess.floor.trim() || null,
+        pickup_instructions: pickupAccess.instructions.trim() || null,
+        dropoff_contact_name: dropoffAccess.contact_name.trim() || null,
+        dropoff_contact_phone: dropoffAccess.contact_phone.trim() || null,
+        dropoff_access_code: dropoffAccess.access_code.trim() || null,
+        dropoff_floor: dropoffAccess.floor.trim() || null,
+        dropoff_instructions: dropoffAccess.instructions.trim() || null,
+        // Colonnes lues par l'app chauffeur pour la livraison.
+        delivery_access_code: dropoffAccess.access_code.trim() || null,
+        delivery_instructions: dropoffAccess.instructions.trim() || null,
         client_type: clientType,
         source: "page_publique",
         // Données B2B
@@ -726,6 +757,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                         required
                         className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
                       />
+                      {renderAccessBlock("Infos à l’enlèvement", pickupAccess, setPickupAccess)}
                     </div>
 
                     {stops.map((stop, i) => (
@@ -770,10 +802,21 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                         required
                         className="w-full rounded-[4px] border border-line bg-paper-card px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-label transition-colors hover:border-label focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
                       />
+                      {renderAccessBlock("Infos à la livraison", dropoffAccess, setDropoffAccess)}
                     </div>
                     </div>
                     {/* Pas d'alerte pendant la saisie : seule la liste d'adresses bouge. */}
                     {showZoneAlert && !addressFocused && <UnservedAddressAlert />}
+
+                    <label className="mt-4 flex cursor-pointer items-center gap-2.5 rounded-[4px] border border-line px-3 py-2.5 transition-colors hover:border-label">
+                      <input
+                        type="checkbox"
+                        checked={signatureRequested}
+                        onChange={(e) => setSignatureRequested(e.target.checked)}
+                        className="h-4 w-4 accent-[#ed5518]"
+                      />
+                      <span className="text-[13px] font-semibold text-ink">Signature demandée à la livraison</span>
+                    </label>
 
                   </div>
                 )}
@@ -1155,6 +1198,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                   />
                   <span className="text-[13px] font-semibold text-ink">Retour à l’adresse d’enlèvement (40 %)</span>
                 </label>
+
 
                 {/* Détail de la commande */}
                 <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-line pt-4 text-[13px]">
