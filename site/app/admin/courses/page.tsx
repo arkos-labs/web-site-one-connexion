@@ -347,15 +347,26 @@ function CoursesListInner() {
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-right">
                         {o.status === "en_attente" ? (
-                          <button
-                            onClick={() => {
-                              if (o.billing_status !== "paye" && o.source !== "admin" && !window.confirm("Cette course n'a pas été payée. L'accepter quand même ?")) return;
-                              acceptOrder(o.id);
-                            }}
-                            className="rounded-md bg-accent-dark px-3 py-1 text-[11px] font-semibold text-white hover:bg-accent hover:text-white"
-                          >
-                            Accepter
-                          </button>
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              onClick={() => {
+                                if (o.billing_status !== "paye" && o.source !== "admin" && !window.confirm("Cette course n'a pas été payée. L'accepter quand même ?")) return;
+                                acceptOrder(o.id);
+                              }}
+                              className="rounded-md bg-accent-dark px-3 py-1 text-[11px] font-semibold text-white hover:bg-accent hover:text-white"
+                            >
+                              Accepter
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (!window.confirm("Refuser cette course ? Elle passera en annulée.")) return;
+                                updateStatus(o.id, "annulee");
+                              }}
+                              className="flex items-center gap-1 rounded-md border border-red-200 bg-white px-2 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50"
+                            >
+                              <X size={12} /> Refuser
+                            </button>
+                          </div>
                         ) : DONE.includes(o.status) && o.user_id ? (
                           <Link href={`/admin/clients/${o.user_id}`} className="rounded-md border border-line px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-paper">
                             Facture
