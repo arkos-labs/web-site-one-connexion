@@ -4,6 +4,7 @@
  * avec un lien qui ouvre directement la fenêtre d'avis de la fiche Google.
  */
 import { EMAIL_LOGO_ATTACHMENT } from '@/lib/email-logo';
+import { GOOGLE_G_ATTACHMENT } from '@/lib/email-google-logo';
 import { EMAIL, PHONE_DISPLAY, SITE_URL } from '@/lib/site-content';
 
 /** Lien direct « Laisser un avis » de la fiche Google Business (Place ID de la fiche). */
@@ -31,7 +32,7 @@ export async function sendReviewEmail(i: { to: string; name: string; trackingCod
 <p style="margin:0 0 16px;">Votre course <strong>${esc(i.trackingCode)}</strong>${esc(day)} a bien été livrée. Merci de nous avoir fait confiance.</p>
 <p style="margin:0 0 16px;">Si vous avez 30 secondes, un avis sur Google nous aide beaucoup : c’est ce qui permet à d’autres professionnels de nous trouver.</p>
 <p style="margin:0 0 10px;font-size:22px;letter-spacing:4px;color:#f5b301;">★★★★★</p>
-<p style="margin:0 0 16px;"><a href="${esc(GOOGLE_REVIEW_URL)}" style="display:inline-block;border:1px solid #dadce0;border-radius:6px;padding:10px 16px;text-decoration:none;color:#3c4043;font-weight:700;"><span style="vertical-align:middle;">Laisser un avis sur Google</span></a></p>
+<p style="margin:0 0 16px;"><a href="${esc(GOOGLE_REVIEW_URL)}" style="display:inline-block;border:1px solid #dadce0;border-radius:6px;padding:10px 16px;text-decoration:none;color:#3c4043;font-weight:700;"><img src="cid:google-logo" width="18" height="18" alt="Google" style="display:inline-block;vertical-align:middle;border:0;margin-right:8px;"><span style="vertical-align:middle;">Laisser un avis sur Google</span></a></p>
 <p style="margin:0 0 24px;font-size:13px;color:#666666;">Il suffit de choisir une note, d’écrire une phrase si vous le souhaitez, puis de valider. Un compte Google est nécessaire.</p>
 <p style="margin:0 0 24px;">Un souci avec votre course ? Répondez à cet e-mail ou appelez-nous au ${esc(PHONE_DISPLAY)}, nous le réglons tout de suite.</p>
 <p style="margin:0;">Bien cordialement,<br>L’équipe One Connexion<br><a href="${SITE_URL}" style="color:#222222;">www.oneconnexion.com</a></p>
@@ -47,7 +48,7 @@ export async function sendReviewEmail(i: { to: string; name: string; trackingCod
         reply_to: EMAIL,
         subject: `Comment s’est passée votre livraison${day} ? - ONE CONNEXION`,
         html,
-        attachments: [EMAIL_LOGO_ATTACHMENT],
+        attachments: [EMAIL_LOGO_ATTACHMENT, GOOGLE_G_ATTACHMENT],
       }),
       signal: AbortSignal.timeout(10000),
     });
