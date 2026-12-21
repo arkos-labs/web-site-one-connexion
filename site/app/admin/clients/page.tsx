@@ -53,21 +53,27 @@ function AdminClientsPageInner() {
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
 
-    const [{ data: profilesData }, { data: clientsData }, { data: orders }, { data: navettes }, monthOrders] = await Promise.all([
+    const [{ data: profilesData }, { data: clientsData }, { data: orders }, { data: navettes }, monthOrders, { data: unpaidInvoices }] = await Promise.all([
       supabase.from("profiles").select("id, full_name, phone, created_at").eq("role", "client").order("created_at", { ascending: false }),
       supabase.from("clients").select("id, company_name"),
-      supabase.from("orders").select("user_id, price_estimate, amount_due, pickup_address, dropoff_address, delai, status, client_type, payment_mode, billing_status, source, contact_name, contact_email, contact_phone, created_at"),
+      supabase.from("orders").select("user_id, price_estimate, amount_due, pickup_address, dropoff_address, delai, status, client_type, payment_mode, billing_status, source, stripe_invoice_id, contact_name, contact_email, contact_phone, created_at"),
       supabase.from("navettes").select("user_id").eq("status", "active"),
       supabase.from("orders").select("id, status, billing_status, source, payment_mode", { count: "exact" }).gte("created_at", startOfMonth.toISOString()),
+      supabase.from("invoices").select("client_id, total_amount, stripe_invoice_id").in("status", ["emise", "echec", "en_cours", "emission", "prete", "envoi", "retenue"]),
     ]);
 
     const companyById = new Map((clientsData ?? []).map((c) => [c.id, c.company_name as string | null]));
     const profiles = (profilesData ?? []).map((p) => ({ ...p, company: companyById.get(p.id) || null }));
 
+    // Courses déjà portées par une facture non réglée : pas comptées deux fois.
+    const invoiced = new Set((unpaidInvoices ?? []).map((i) => i.stripe_invoice_id).filter(Boolean));
+
     const rows: ClientRow[] = profiles.map((p) => {
       const own = (orders ?? []).filter((o) => o.user_id === p.id);
       const revenue = own.filter(isRevenueOrder).reduce((sum, o) => sum + (orderAmountTTC(o) ?? 0), 0);
-      const pending = own.filter((o: { billing_status: string | null; status: string }) => o.status !== "annulee" && PENDING_BILLING.includes(o.billing_status ?? "")).reduce((sum, o) => sum + (orderAmountTTC(o) ?? 0), 0);
+      // Dû = courses à régler + factures non réglées ou à émettre (mêmes montants que la fiche client).
+      const pending = own.filter((o: { billing_status: string | null; status: string; stripe_invoice_id: string | null; client_type: string | null }) => o.status !== "annulee" && (PENDING_BILLING.includes(o.billing_status ?? "") || (o.billing_status === "echec" && o.client_type === "entreprise")) && !invoiced.has(o.stripe_invoice_id)).reduce((sum, o) => sum + (orderAmountTTC(o) ?? 0), 0)
+        + (unpaidInvoices ?? []).filter((i) => i.client_id === p.id).reduce((sum, i) => sum + Number(i.total_amount ?? 0), 0);
       const activeNavettes = (navettes ?? []).filter((n) => n.user_id === p.id).length;
       // La fiche société peut être vide : un client qui commande en tant qu'entreprise reste un pro.
       const company = p.company || (own.some((o: { client_type: string | null }) => o.client_type === "entreprise") ? "Entreprise" : null);
