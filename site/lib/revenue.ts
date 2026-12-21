@@ -15,6 +15,7 @@ export type RevenueOrder = {
 };
 
 export function isRevenueOrder(o: RevenueOrder): boolean {
+  if (isAwaitingValidation(o)) return false;
   if (o.status === "annulee") return false;
   if (o.billing_status === "echec") return false;
   if (o.source === "admin") return true;
@@ -23,7 +24,15 @@ export function isRevenueOrder(o: RevenueOrder): boolean {
   return o.billing_status === "paye";
 }
 
+/**
+ * Commande partie vers Stripe (carte ou ajout du prélèvement) et pas encore validée : elle n'arrive
+ * ni dans l'admin ni sur Telegram. Un paiement enregistré (payment_mode ou « paye ») la valide.
+ */
+export function isAwaitingValidation(o: RevenueOrder): boolean {
+  return o.source === "attente_validation" && !o.payment_mode && o.billing_status !== "paye";
+}
+
 /** Commande valide pour le compte « commandes » : ni annulée, ni échouée. */
 export function isCountedOrder(o: RevenueOrder): boolean {
-  return o.status !== "annulee" && o.billing_status !== "echec";
+  return !isAwaitingValidation(o) && o.status !== "annulee" && o.billing_status !== "echec";
 }

@@ -398,6 +398,9 @@ export default function CommanderPage() {
       proSiret = String(client?.siret ?? "").replace(/\D/g, "");
     }
 
+    // Passage par Stripe à venir : la commande reste cachée (admin, Telegram) jusqu'à validation.
+    const awaiting = !isPro || addMethod || payMode === "carte";
+
     const { data, error } = await supabase
       .from("orders")
       .insert({
@@ -443,7 +446,7 @@ export default function CommanderPage() {
         // Sans prix enregistré, la course livrée n'est jamais ajoutée à la facture du pro.
         price_estimate: estimatedPrice,
         scheduled_at: whenISO,
-        source: "dashboard",
+        source: awaiting ? "attente_validation" : "dashboard",
       })
       .select("tracking_code")
       .single();
@@ -455,8 +458,8 @@ export default function CommanderPage() {
       return;
     }
 
-    // Pro : la commande part au dispatching, facturée à 30 jours ou réglée par carte.
-    if (isPro) notifyNewOrder(data.tracking_code);
+    // Facture à 30 jours : validée tout de suite. Sinon l'alerte part après le paiement (côté serveur).
+    if (!awaiting) notifyNewOrder(data.tracking_code);
 
     // Enregistrement du prélèvement : page Stripe, puis retour ici (voir l'effet « retour de Stripe »).
     if (isPro && addMethod) {
@@ -467,9 +470,8 @@ export default function CommanderPage() {
       }).catch(() => null);
       const setup = res ? await res.json().catch(() => ({})) : {};
       if (setup.url) { window.location.href = setup.url; return; }
-      // Page indisponible : la commande est passée, facturée à la livraison.
-      setTrackingCode(data.tracking_code);
-      setStep(5);
+      await abandonOrder(data.tracking_code);
+      setSubmitError("La page d'enregistrement du prélèvement est indisponible : la commande n'a pas été envoyée.");
       setSubmitting(false);
       return;
     }
@@ -523,6 +525,14 @@ export default function CommanderPage() {
     }
   };
 
+  // Commande jamais validée : annulée, pour ne pas rester en suspens.
+  const abandonOrder = (trackingCode: string) =>
+    fetch("/api/orders/abandon", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ trackingCode }),
+    }).catch(() => null);
+
   // Retour de Stripe après l'ajout du prélèvement : on le rattache à la commande, puis on l'affiche.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -533,11 +543,17 @@ export default function CommanderPage() {
       if (params.get("moyen") === "ok") {
         // Le moyen devient le moyen par défaut via le webhook Stripe : on l'attend quelques secondes.
         for (let i = 0; i < 8; i++) {
-          if (await fetchSavedMethod()) { await payWithSavedMethod(code, "fin_de_mois"); break; }
+          if (await fetchSavedMethod()) {
+            if ((await payWithSavedMethod(code, "fin_de_mois")).ok) { window.location.replace("/dashboard/suivi"); return; }
+            break;
+          }
           await new Promise((r) => setTimeout(r, 1500));
         }
       }
-      window.location.replace("/dashboard/suivi");
+      await abandonOrder(code);
+      window.history.replaceState(null, "", window.location.pathname);
+      setSubmitError("Prélèvement non validé : la commande n'a pas été envoyée. Veuillez la refaire.");
+      setSubmitting(false);
     })();
   }, []);
 

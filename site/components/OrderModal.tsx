@@ -432,7 +432,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
         delivery_access_code: dropoffAccess.access_code.trim() || null,
         delivery_instructions: dropoffAccess.instructions.trim() || null,
         client_type: clientType,
-        source: "page_publique",
+        source: clientType === "entreprise" && paymentMode === "fin_de_mois" ? "page_publique" : "attente_validation",
         // Données B2B
         siret: clientType === "entreprise" ? siret : null,
         raison_sociale: clientType === "entreprise" ? (contactName.trim() || raisonSociale) : null,
@@ -447,7 +447,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
       return;
     }
 
-    if (clientType === "entreprise") notifyNewOrder(trackingCode); // particulier : alerte et e-mail après paiement (webhook Stripe)
+    if (clientType === "entreprise" && paymentMode === "fin_de_mois") notifyNewOrder(trackingCode); // paiement par carte : alerte et e-mail après le paiement
 
     // Client connecté avec un moyen de paiement enregistré : réglé en 1 clic, sans la page Stripe
     // (sauf virement, qui part par facture). Refus ou authentification bancaire : page Stripe ci-dessous.

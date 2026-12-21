@@ -161,7 +161,7 @@ export async function POST(req: Request) {
         // Avant la mise à jour : pour ne prévenir Telegram qu'une fois (Stripe peut renvoyer l'événement)
         const { data: before } = await supabase
           .from('orders')
-          .select('client_type, billing_status, stripe_invoice_id')
+          .select('client_type, billing_status, stripe_invoice_id, source')
           .eq('tracking_code', orderId)
           .maybeSingle();
 
@@ -180,7 +180,7 @@ export async function POST(req: Request) {
         if (error) console.error('Webhook order update error:', error.message);
 
         // Particulier : l'alerte Telegram part seulement quand la course est payée
-        if (session.mode === 'payment' && before?.client_type === 'particulier' && before.billing_status !== 'paye') {
+        if (session.mode === 'payment' && (before?.client_type === 'particulier' || before?.source === 'attente_validation') && before.billing_status !== 'paye') {
           await notifyPaidOrder(orderId).catch((e) => console.error('Telegram paid-order notify failed:', e));
           // Particulier : e-mail de confirmation après le paiement (numéro de course et suivi ; facture à la livraison).
           await sendOrderConfirmation(supabase, orderId);

@@ -20,6 +20,12 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_placeholder'
 // passe par la page Stripe habituelle. Le montant est recalculé ici, jamais lu dans la requête.
 const MAX_AGE_MS = 2 * 60 * 60 * 1000;
 
+// La commande est validée : alerte Telegram et e-mail de confirmation (la facture part à la livraison).
+async function announce(admin: Parameters<typeof sendOrderConfirmation>[0], trackingCode: string) {
+  await notifyPaidOrder(trackingCode).catch((e) => console.error('Telegram paid-order notify failed:', e));
+  await sendOrderConfirmation(admin, trackingCode);
+}
+
 export async function POST(req: Request) {
   const user = await sessionUser();
   if (!user) return NextResponse.json({ fallback: true });
@@ -34,7 +40,7 @@ export async function POST(req: Request) {
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
     const { data: order } = await admin
       .from('orders')
-      .select('id, user_id, created_at, status, payment_mode, billing_status, pickup_address, dropoff_address, stops, delai, client_type, siret, return_trip, price_estimate, scheduled_at, notes')
+      .select('id, user_id, created_at, status, payment_mode, billing_status, pickup_address, dropoff_address, stops, delai, client_type, siret, return_trip, price_estimate, scheduled_at, notes, source')
       .eq('tracking_code', trackingCode)
       .maybeSingle();
     if (!order || order.user_id !== user.id || order.payment_mode || order.billing_status === 'paye'
@@ -73,6 +79,7 @@ export async function POST(req: Request) {
       await admin.from('orders').update({
         ...common, payment_mode: 'fin_de_mois', billing_status: 'a_debiter', payment_due_date: dueDate,
       }).eq('id', order.id);
+      if (order.source === 'attente_validation') await announce(admin, trackingCode);
       return NextResponse.json({ ok: true, scheduled: true, method: saved.method.label });
     }
 
@@ -113,10 +120,8 @@ export async function POST(req: Request) {
       ...(paid ? { paid_at: new Date().toISOString() } : {}),
     }).eq('id', order.id);
 
-    if (order.client_type === 'particulier') {
-      await notifyPaidOrder(trackingCode).catch((e) => console.error('Telegram paid-order notify failed:', e));
-      // E-mail de confirmation (la facture part à la livraison).
-      await sendOrderConfirmation(admin, trackingCode);
+    if (order.client_type === 'particulier' || order.source === 'attente_validation') {
+      await announce(admin, trackingCode);
     }
     return NextResponse.json({ ok: true, paid, method: saved.method.label });
   } catch (err: any) {

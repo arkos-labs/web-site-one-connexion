@@ -58,7 +58,7 @@ function AdminClientsPageInner() {
       supabase.from("clients").select("id, company_name"),
       supabase.from("orders").select("user_id, price_estimate, amount_due, pickup_address, dropoff_address, delai, status, client_type, payment_mode, billing_status, source, contact_name, contact_email, contact_phone, created_at"),
       supabase.from("navettes").select("user_id").eq("status", "active"),
-      supabase.from("orders").select("id, status, billing_status", { count: "exact" }).gte("created_at", startOfMonth.toISOString()),
+      supabase.from("orders").select("id, status, billing_status, source, payment_mode", { count: "exact" }).gte("created_at", startOfMonth.toISOString()),
     ]);
 
     const companyById = new Map((clientsData ?? []).map((c) => [c.id, c.company_name as string | null]));
