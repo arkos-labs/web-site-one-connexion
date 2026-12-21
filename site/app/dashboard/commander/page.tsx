@@ -78,6 +78,7 @@ function RoutePoint({
   onContactPhone,
   favorites,
   onRemove,
+  children,
 }: {
   kind: "start" | "stop" | "end";
   label: string;
@@ -89,6 +90,7 @@ function RoutePoint({
   onContactPhone: (v: string) => void;
   favorites?: Favorite[];
   onRemove?: () => void;
+  children?: React.ReactNode;
 }) {
   const [favOpen, setFavOpen] = useState(false);
   const node = kind === "start" ? "border-ink bg-white" : kind === "end" ? "border-accent bg-accent" : "border-label bg-white";
@@ -186,7 +188,7 @@ function RoutePoint({
         <input
           type="text"
           aria-label={`${label} : nom du contact`}
-          placeholder="Contact sur place (optionnel)"
+          placeholder="Nom du contact sur place"
           value={contactName}
           onChange={(e) => onContactName(e.target.value)}
           className={INPUT_SM}
@@ -194,13 +196,33 @@ function RoutePoint({
         <input
           type="tel"
           aria-label={`${label} : téléphone du contact`}
-          placeholder="Téléphone (optionnel)"
+          placeholder="Téléphone sur place"
           value={contactPhone}
           onChange={(e) => onContactPhone(e.target.value)}
           maxLength={10}
           className={INPUT_SM}
         />
       </div>
+      {children}
+    </div>
+  );
+}
+
+/* Infos d'accès facultatives d'un point (lues par le chauffeur) : digicode, étage, instruction. */
+function AccessExtras({
+  value,
+  set,
+}: {
+  value: { access_code: string; floor: string; instructions: string };
+  set: (v: { access_code: string; floor: string; instructions: string }) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-2 gap-2">
+        <input type="text" value={value.access_code} onChange={(e) => set({ ...value, access_code: e.target.value })} placeholder="Digicode / code d’accès" aria-label="Digicode ou code d’accès" className={INPUT_SM} />
+        <input type="text" value={value.floor} onChange={(e) => set({ ...value, floor: e.target.value })} placeholder="Étage" aria-label="Étage" className={INPUT_SM} />
+      </div>
+      <textarea value={value.instructions} onChange={(e) => set({ ...value, instructions: e.target.value })} rows={2} placeholder="Autre instruction utile (interphone, accès, bâtiment…)" aria-label="Autre instruction utile" className="w-full resize-none rounded-lg border border-line bg-paper-card px-3 py-2 text-sm font-medium text-ink placeholder:text-label focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15" />
     </div>
   );
 }
@@ -233,7 +255,7 @@ export default function CommanderPage() {
   const [contactName, setContactName] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   // Infos d'accès facultatives, par étape (lues par le chauffeur) : mêmes champs que le formulaire public.
-  const emptyAccess = { contact_name: "", contact_phone: "", access_code: "", floor: "", instructions: "" };
+  const emptyAccess = { access_code: "", floor: "", instructions: "" };
   const [pickupAccess, setPickupAccess] = useState(emptyAccess);
   const [dropoffAccess, setDropoffAccess] = useState(emptyAccess);
   const [submitting, setSubmitting] = useState(false);
@@ -378,13 +400,13 @@ export default function CommanderPage() {
         notes: `Enlèvement contact: ${pickupContactName} ${pickupContactPhone}\nLivraison contact: ${dropoffContactName} ${dropoffContactPhone}\nNotes: ${notes}`.trim(),
         contact_name: contactName,
         contact_phone: contactPhone,
-        pickup_contact_name: pickupAccess.contact_name.trim() || null,
-        pickup_contact_phone: pickupAccess.contact_phone.trim() || null,
+        pickup_contact_name: pickupContactName.trim() || null,
+        pickup_contact_phone: pickupContactPhone.trim() || null,
         pickup_access_code: pickupAccess.access_code.trim() || null,
         pickup_floor: pickupAccess.floor.trim() || null,
         pickup_instructions: pickupAccess.instructions.trim() || null,
-        dropoff_contact_name: dropoffAccess.contact_name.trim() || null,
-        dropoff_contact_phone: dropoffAccess.contact_phone.trim() || null,
+        dropoff_contact_name: dropoffContactName.trim() || null,
+        dropoff_contact_phone: dropoffContactPhone.trim() || null,
         dropoff_access_code: dropoffAccess.access_code.trim() || null,
         dropoff_floor: dropoffAccess.floor.trim() || null,
         dropoff_instructions: dropoffAccess.instructions.trim() || null,
@@ -611,7 +633,9 @@ export default function CommanderPage() {
                       onContactName={setPickupContactName}
                       onContactPhone={setPickupContactPhone}
                       favorites={favoriteAddresses}
-                    />
+                    >
+                      <AccessExtras value={pickupAccess} set={setPickupAccess} />
+                    </RoutePoint>
 
                     {stops.map((stop, index) => (
                       <RoutePoint
@@ -647,26 +671,9 @@ export default function CommanderPage() {
                       onContactName={setDropoffContactName}
                       onContactPhone={setDropoffContactPhone}
                       favorites={favoriteAddresses}
-                    />
-
-                    {/* Infos d'accès facultatives, par étape (lues par le chauffeur) */}
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                      {[
-                        { title: "Infos à l’enlèvement", value: pickupAccess, set: setPickupAccess },
-                        { title: "Infos à la livraison", value: dropoffAccess, set: setDropoffAccess },
-                      ].map(({ title, value, set }) => (
-                        <div key={title} className="flex flex-col gap-2 rounded-lg border border-line p-3">
-                          <div className={`${LABEL}`}>{title} (facultatif)</div>
-                          <input type="text" value={value.contact_name} onChange={(e) => set({ ...value, contact_name: e.target.value })} placeholder="Nom du contact sur place" className={INPUT} />
-                          <input type="tel" value={value.contact_phone} onChange={(e) => set({ ...value, contact_phone: e.target.value })} placeholder="Téléphone sur place" className={INPUT} />
-                          <div className="grid grid-cols-2 gap-2">
-                            <input type="text" value={value.access_code} onChange={(e) => set({ ...value, access_code: e.target.value })} placeholder="Digicode / code d’accès" className={INPUT} />
-                            <input type="text" value={value.floor} onChange={(e) => set({ ...value, floor: e.target.value })} placeholder="Étage" className={INPUT} />
-                          </div>
-                          <textarea value={value.instructions} onChange={(e) => set({ ...value, instructions: e.target.value })} rows={2} placeholder="Autre instruction utile (interphone, accès, bâtiment…)" className="w-full resize-none rounded-lg border border-line bg-paper-card px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-label focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15" />
-                        </div>
-                      ))}
-                    </div>
+                    >
+                      <AccessExtras value={dropoffAccess} set={setDropoffAccess} />
+                    </RoutePoint>
                   </div>
                   {showZoneAlert && <UnservedAddressAlert />}
                 </div>
