@@ -648,6 +648,25 @@ export default function CommanderPage() {
                       onContactPhone={setDropoffContactPhone}
                       favorites={favoriteAddresses}
                     />
+
+                    {/* Infos d'accès facultatives, par étape (lues par le chauffeur) */}
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                      {[
+                        { title: "Infos à l’enlèvement", value: pickupAccess, set: setPickupAccess },
+                        { title: "Infos à la livraison", value: dropoffAccess, set: setDropoffAccess },
+                      ].map(({ title, value, set }) => (
+                        <div key={title} className="flex flex-col gap-2 rounded-lg border border-line p-3">
+                          <div className={`${LABEL}`}>{title} (facultatif)</div>
+                          <input type="text" value={value.contact_name} onChange={(e) => set({ ...value, contact_name: e.target.value })} placeholder="Nom du contact sur place" className={INPUT} />
+                          <input type="tel" value={value.contact_phone} onChange={(e) => set({ ...value, contact_phone: e.target.value })} placeholder="Téléphone sur place" className={INPUT} />
+                          <div className="grid grid-cols-2 gap-2">
+                            <input type="text" value={value.access_code} onChange={(e) => set({ ...value, access_code: e.target.value })} placeholder="Digicode / code d’accès" className={INPUT} />
+                            <input type="text" value={value.floor} onChange={(e) => set({ ...value, floor: e.target.value })} placeholder="Étage" className={INPUT} />
+                          </div>
+                          <textarea value={value.instructions} onChange={(e) => set({ ...value, instructions: e.target.value })} rows={2} placeholder="Autre instruction utile (interphone, accès, bâtiment…)" className="w-full resize-none rounded-lg border border-line bg-paper-card px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-label focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15" />
+                        </div>
+                      ))}
+                    </div>
                   </div>
                   {showZoneAlert && <UnservedAddressAlert />}
                 </div>
@@ -801,22 +820,7 @@ export default function CommanderPage() {
                   {step3Errors.delai && <p role="alert" className="-mt-2 text-xs font-semibold text-red-600">{step3Errors.delai}</p>}
 
                   <div className="grid grid-cols-1 gap-4 border-t border-line pt-4 md:grid-cols-2">
-                    {[
-                      { title: "Infos à l’enlèvement", value: pickupAccess, set: setPickupAccess },
-                      { title: "Infos à la livraison", value: dropoffAccess, set: setDropoffAccess },
-                    ].map(({ title, value, set }) => (
-                      <div key={title} className="flex flex-col gap-2 rounded-lg border border-line p-3">
-                        <div className={`${LABEL}`}>{title} (facultatif)</div>
-                        <input type="text" value={value.contact_name} onChange={(e) => set({ ...value, contact_name: e.target.value })} placeholder="Nom du contact sur place" className={INPUT} />
-                        <input type="tel" value={value.contact_phone} onChange={(e) => set({ ...value, contact_phone: e.target.value })} placeholder="Téléphone sur place" className={INPUT} />
-                        <div className="grid grid-cols-2 gap-2">
-                          <input type="text" value={value.access_code} onChange={(e) => set({ ...value, access_code: e.target.value })} placeholder="Digicode / code d’accès" className={INPUT} />
-                          <input type="text" value={value.floor} onChange={(e) => set({ ...value, floor: e.target.value })} placeholder="Étage" className={INPUT} />
-                        </div>
-                        <textarea value={value.instructions} onChange={(e) => set({ ...value, instructions: e.target.value })} rows={2} placeholder="Autre instruction utile (interphone, accès, bâtiment…)" className="w-full resize-none rounded-lg border border-line bg-paper-card px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-label focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15" />
-                      </div>
-                    ))}
-                    <div className="flex flex-col md:col-span-2">
+                    <div className="flex flex-col">
                       <label htmlFor="notes" className={`${LABEL} mb-1.5 block`}>Consignes au coursier</label>
                       <textarea
                         id="notes"
