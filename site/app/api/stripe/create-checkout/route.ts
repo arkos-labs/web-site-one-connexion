@@ -20,6 +20,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_placeholder'
 async function sendTransferInvoice(p: {
   orderId: string; email: string; companyName?: string; siret?: string;
   price: number; pickupAddress: string; dropoffAddress: string; stops?: unknown;
+  debitMethod: 'sepa' | 'virement';
 }) {
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
@@ -59,8 +60,9 @@ async function sendTransferInvoice(p: {
         description: `Course ${p.orderId}`,
         custom_fields: invoiceCustomFields(p.orderId, party),
         footer: INVOICE_FOOTER,
-        // Carte uniquement : le virement se fait depuis la banque du client, hors Stripe.
-        payment_settings: { payment_method_types: ['card'] },
+        // Virement : se fait depuis la banque du client, hors Stripe. Prélèvement SEPA : la facture
+        // indique le prélèvement à J+30 (mandat recueilli par Stripe au moment du règlement).
+        payment_settings: { payment_method_types: p.debitMethod === 'sepa' ? ['sepa_debit'] : ['card'] },
         metadata: { order_id: order.id, tracking_code: p.orderId },
       },
       { idempotencyKey: `transfer-invoice-v2-${order.id}` }
@@ -187,8 +189,10 @@ export async function POST(req: Request) {
     const origin = req.headers.get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
     const baseUrl = origin;
 
-    if (pro && paymentMode === 'fin_de_mois' && debitMethod === 'virement') {
-      return sendTransferInvoice({ orderId, email, companyName, siret, price, pickupAddress, dropoffAddress, stops: ord?.stops });
+    // Pro en facture à 30 jours (prélèvement SEPA ou virement) : facture envoyée tout de suite, aucune
+    // redirection vers Stripe ni paiement immédiat. Le cron deferred-payments suit l'échéance.
+    if (pro && paymentMode === 'fin_de_mois' && (debitMethod === 'virement' || debitMethod === 'sepa')) {
+      return sendTransferInvoice({ orderId, email, companyName, siret, price, pickupAddress, dropoffAddress, stops: ord?.stops, debitMethod });
     }
 
     if (pro && paymentMode === 'fin_de_mois') {

@@ -186,7 +186,18 @@ export default function OrderForm() {
   }, [siret]);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }: any) => setHasAccount(!!user));
+    // Client connecté : nom et téléphone de son compte pré-remplis (sans écraser une saisie déjà faite).
+    const prefillFromAccount = (user: any) => {
+      const meta = user?.user_metadata ?? {};
+      const full = String(meta.full_name ?? "").trim();
+      const [first = "", ...rest] = full.split(/\s+/);
+      if (first) setFirstName((v) => v || first);
+      if (rest.length) setLastName((v) => v || rest.join(" "));
+      if (meta.phone) setContactPhone((v) => v || String(meta.phone).replace(/[^\d+]/g, "").slice(0, 12));
+      const company = String(meta.raison_sociale || meta.company || "").trim();
+      if (company) setContactName((v) => v || company);
+    };
+    supabase.auth.getUser().then(({ data: { user } }: any) => { setHasAccount(!!user); prefillFromAccount(user); });
     const { data: sub } = supabase.auth.onAuthStateChange((_e: any, session: any) => setHasAccount(!!session?.user));
     return () => sub.subscription.unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
