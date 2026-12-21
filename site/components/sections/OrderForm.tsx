@@ -367,7 +367,7 @@ export default function OrderForm() {
         price_estimate: estimatedPrice,
         return_trip: returnTrip,
         client_type: clientType,
-        source: "page_publique",
+        source: clientType === 'entreprise' && paymentMode === 'fin_de_mois' ? "page_publique" : "attente_validation",
         siret: clientType === 'entreprise' ? siret : null,
         raison_sociale: clientType === 'entreprise' ? (contactName.trim() || raisonSociale) : null,
         adresse_facturation: clientType === 'entreprise' ? adresseFacturation : null,
@@ -381,7 +381,7 @@ export default function OrderForm() {
       return;
     }
 
-    if (clientType === 'entreprise') notifyNewOrder(trackingCode); // particulier : alerte et e-mail après paiement (webhook Stripe)
+    if (clientType === 'entreprise' && paymentMode === 'fin_de_mois') notifyNewOrder(trackingCode); // paiement par carte : alerte après le paiement
 
     // Client connecté avec un moyen de paiement enregistré : réglé en 1 clic, sans la page Stripe
     // (sauf virement, qui part par facture). Refus ou authentification bancaire : page Stripe ci-dessous.

@@ -6,9 +6,10 @@ export const CLIENT_VISIBLE_ORDERS =
   "client_type.eq.entreprise,client_type.is.null,billing_status.eq.paye";
 
 /**
- * Commandes visibles côté admin : toutes, y compris les particuliers (avec ou sans compte)
- * dont le paiement n'est pas encore confirmé, pour pouvoir les voir et les dispatcher.
- * Les pages affichent un badge « Paiement en attente / non réussi ».
+ * Commandes visibles côté admin : seulement les commandes validées. Restent cachées les particuliers
+ * non payés et les commandes pro parties vers Stripe sans paiement ni prélèvement enregistré
+ * (source « attente_validation », voir lib/revenue.ts). Les commandes saisies par l'admin restent visibles.
  */
+const VALIDEE = "or(source.is.null,source.neq.attente_validation,payment_mode.not.is.null)";
 export const ADMIN_VISIBLE_ORDERS =
-  "client_type.eq.entreprise,client_type.is.null,client_type.eq.particulier,billing_status.eq.paye";
+  `billing_status.eq.paye,source.eq.admin,and(client_type.eq.entreprise,${VALIDEE}),and(client_type.is.null,${VALIDEE})`;
