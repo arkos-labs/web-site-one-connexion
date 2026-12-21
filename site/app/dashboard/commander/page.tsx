@@ -417,6 +417,13 @@ export default function CommanderPage() {
         delivery_instructions: dropoffAccess.instructions.trim() || null,
         status: "en_attente",
         client_type: isPro ? "entreprise" : "particulier",
+        // Pro connecté : SIRET et coordonnées de facturation du compte, pour la facture à 30 jours.
+        ...(isPro ? {
+          siret: String(user.user_metadata?.siret ?? "").replace(/\D/g, "") || null,
+          raison_sociale: String(user.user_metadata?.raison_sociale ?? "").trim() || null,
+          adresse_facturation: String(user.user_metadata?.adresse_facturation ?? "").trim() || null,
+          tva_number: String(user.user_metadata?.tva_number ?? "").trim() || null,
+        } : {}),
         // Sans prix enregistré, la course livrée n'est jamais ajoutée à la facture du pro.
         price_estimate: estimatedPrice,
         source: "dashboard",
