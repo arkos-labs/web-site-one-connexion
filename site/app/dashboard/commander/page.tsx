@@ -232,6 +232,10 @@ export default function CommanderPage() {
   const [notes, setNotes] = useState("");
   const [contactName, setContactName] = useState("");
   const [contactPhone, setContactPhone] = useState("");
+  // Infos d'accès facultatives, par étape (lues par le chauffeur) : mêmes champs que le formulaire public.
+  const emptyAccess = { contact_name: "", contact_phone: "", access_code: "", floor: "", instructions: "" };
+  const [pickupAccess, setPickupAccess] = useState(emptyAccess);
+  const [dropoffAccess, setDropoffAccess] = useState(emptyAccess);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [trackingCode, setTrackingCode] = useState<string | null>(null);
@@ -374,6 +378,18 @@ export default function CommanderPage() {
         notes: `Enlèvement contact: ${pickupContactName} ${pickupContactPhone}\nLivraison contact: ${dropoffContactName} ${dropoffContactPhone}\nNotes: ${notes}`.trim(),
         contact_name: contactName,
         contact_phone: contactPhone,
+        pickup_contact_name: pickupAccess.contact_name.trim() || null,
+        pickup_contact_phone: pickupAccess.contact_phone.trim() || null,
+        pickup_access_code: pickupAccess.access_code.trim() || null,
+        pickup_floor: pickupAccess.floor.trim() || null,
+        pickup_instructions: pickupAccess.instructions.trim() || null,
+        dropoff_contact_name: dropoffAccess.contact_name.trim() || null,
+        dropoff_contact_phone: dropoffAccess.contact_phone.trim() || null,
+        dropoff_access_code: dropoffAccess.access_code.trim() || null,
+        dropoff_floor: dropoffAccess.floor.trim() || null,
+        dropoff_instructions: dropoffAccess.instructions.trim() || null,
+        delivery_access_code: dropoffAccess.access_code.trim() || null,
+        delivery_instructions: dropoffAccess.instructions.trim() || null,
         status: "en_attente",
         client_type: isPro ? "entreprise" : "particulier",
         // Sans prix enregistré, la course livrée n'est jamais ajoutée à la facture du pro.
@@ -785,7 +801,22 @@ export default function CommanderPage() {
                   {step3Errors.delai && <p role="alert" className="-mt-2 text-xs font-semibold text-red-600">{step3Errors.delai}</p>}
 
                   <div className="grid grid-cols-1 gap-4 border-t border-line pt-4 md:grid-cols-2">
-                    <div className="flex flex-col">
+                    {[
+                      { title: "Infos à l’enlèvement", value: pickupAccess, set: setPickupAccess },
+                      { title: "Infos à la livraison", value: dropoffAccess, set: setDropoffAccess },
+                    ].map(({ title, value, set }) => (
+                      <div key={title} className="flex flex-col gap-2 rounded-lg border border-line p-3">
+                        <div className={`${LABEL}`}>{title} (facultatif)</div>
+                        <input type="text" value={value.contact_name} onChange={(e) => set({ ...value, contact_name: e.target.value })} placeholder="Nom du contact sur place" className={INPUT} />
+                        <input type="tel" value={value.contact_phone} onChange={(e) => set({ ...value, contact_phone: e.target.value })} placeholder="Téléphone sur place" className={INPUT} />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input type="text" value={value.access_code} onChange={(e) => set({ ...value, access_code: e.target.value })} placeholder="Digicode / code d’accès" className={INPUT} />
+                          <input type="text" value={value.floor} onChange={(e) => set({ ...value, floor: e.target.value })} placeholder="Étage" className={INPUT} />
+                        </div>
+                        <textarea value={value.instructions} onChange={(e) => set({ ...value, instructions: e.target.value })} rows={2} placeholder="Autre instruction utile (interphone, accès, bâtiment…)" className="w-full resize-none rounded-lg border border-line bg-paper-card px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-label focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15" />
+                      </div>
+                    ))}
+                    <div className="flex flex-col md:col-span-2">
                       <label htmlFor="notes" className={`${LABEL} mb-1.5 block`}>Consignes au coursier</label>
                       <textarea
                         id="notes"
