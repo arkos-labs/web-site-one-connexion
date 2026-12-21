@@ -250,7 +250,14 @@ export default function CommanderPage() {
   const supabase = createClient();
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }: any) => setIsPro(isProAccount(user)));
+    supabase.auth.getUser().then(({ data: { user } }: any) => {
+      setIsPro(isProAccount(user));
+      // Demandeur : nom et téléphone du compte pré-remplis, sans écraser une saisie déjà faite.
+      const meta = user?.user_metadata ?? {};
+      const full = String(meta.full_name ?? "").trim();
+      if (full) setContactName((v) => v || full);
+      if (meta.phone) setContactPhone((v) => v || String(meta.phone).replace(/[^\d+]/g, "").slice(0, 12));
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
