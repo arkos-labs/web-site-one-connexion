@@ -307,7 +307,7 @@ export default function CommanderPage() {
     fetch("/api/pricing/quote", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pickupAddress, deliveries: deliveriesKey.split("|"), service: delai || "standard" }),
+      body: JSON.stringify({ pickupAddress, deliveries: deliveriesKey.split("|"), service: delai || "standard", when: whenISO }),
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((r) => {
@@ -317,7 +317,7 @@ export default function CommanderPage() {
       })
       .catch(() => {});
     return () => { live = false; };
-  }, [pickupAddress, dropoffAddress, deliveriesKey, delai, outOfZone]);
+  }, [pickupAddress, dropoffAddress, deliveriesKey, delai, outOfZone, whenISO]);
 
   // Prix de chaque délai, affichés sur les cartes de l'étape 3.
   const [delaiPrices, setDelaiPrices] = useState<Record<string, number>>({});
@@ -1164,7 +1164,7 @@ export default function CommanderPage() {
                   <span className="text-[30px] font-extrabold leading-none tracking-tight">-- €</span>
                 )}
               </div>
-              {estimatedPrice !== null && isEveningSlot() && (
+              {estimatedPrice !== null && isEveningSlot(whenISO) && (
                 <p className="mt-2 text-xs font-semibold text-accent">dont supplément soirée (dès 20h) : {formatEur(EVENING_SURCHARGE_TTC)} €</p>
               )}
               {quote && quote.extras.length > 0 && (
