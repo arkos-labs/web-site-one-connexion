@@ -150,8 +150,8 @@ export default function AdminOverviewPage() {
     const companyById = new Map((clientRows ?? []).map((c) => [c.id, c.company_name]));
     const nameById = new Map((profileRows ?? []).map((p: { id: string; full_name: string | null }) => [p.id, p.full_name]));
 
-    // Courses à accepter : seulement celles dont le paiement est passé ou facturable.
-    const visible = rows.filter((o) => o.status !== "en_attente" || isRevenueOrder(o));
+    // Courses à accepter : toutes, payées ou non (le paiement est signalé à l'acceptation).
+    const visible = rows;
     const activeList: ActiveOrder[] = visible.map((o) => ({
       id: o.id,
       code: o.tracking_code ?? o.id.slice(0, 8),
