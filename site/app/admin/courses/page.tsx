@@ -146,8 +146,8 @@ function CoursesListInner() {
   };
 
   const isUpcoming = (o: Order) => !TERMINAL_STATUSES.includes(o.status) && isScheduledAfterToday(orderScheduledAt(o));
-  // À accepter : seulement les courses payées ou facturables (pas les commandes dont le paiement n'est pas passé).
-  const isToAccept = (o: Order) => o.status === "en_attente" && isRevenueOrder(o);
+  // À accepter : toutes les courses en attente, payées ou non (un avertissement est affiché à l'acceptation si non payée).
+  const isToAccept = (o: Order) => o.status === "en_attente" || o.status === "pending";
 
   const aAccepterCount = orders.filter(isToAccept).length;
   const aVenirCount = orders.filter(isUpcoming).length;

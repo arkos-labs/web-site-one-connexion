@@ -4,7 +4,6 @@ import React, { Suspense, useCallback, useEffect, useMemo, useState } from "reac
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ADMIN_VISIBLE_ORDERS } from "@/lib/admin-order-filter";
-import { isRevenueOrder } from "@/lib/revenue";
 import { htOf, orderAmountTTC } from "@/lib/price-display";
 import { AdminPage } from "@/components/dashboard/ui";
 import { useQueryParam } from "@/lib/use-query-state";
@@ -118,14 +117,14 @@ function CoursesListInner() {
     load();
   };
 
-  // À accepter : seulement les courses payées ou facturables (pas les commandes dont le paiement n'est pas passé).
-  const aAccepterCount = orders.filter((o) => o.status === "en_attente" && isRevenueOrder(o)).length;
+  // À accepter : toutes les courses en attente, payées ou non (avertissement à l'acceptation si non payée).
+  const aAccepterCount = orders.filter((o) => o.status === "en_attente").length;
   const termineesCount = orders.filter((o) => TERMINAL_STATUSES.includes(o.status)).length;
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     return orders.filter((o) => {
-      if (filter === "a_accepter" && (o.status !== "en_attente" || !isRevenueOrder(o))) return false;
+      if (filter === "a_accepter" && o.status !== "en_attente") return false;
       if (filter === "terminees" && !TERMINAL_STATUSES.includes(o.status)) return false;
       if (!q) return true;
       return (
