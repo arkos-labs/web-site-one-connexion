@@ -1,4 +1,4 @@
-export type ZoneCategory = "paris" | "hauts-de-seine" | "seine-saint-denis" | "val-de-marne";
+export type ZoneCategory = "paris" | "hauts-de-seine" | "seine-saint-denis" | "val-de-marne" | "seine-et-marne" | "yvelines" | "essonne" | "val-d-oise";
 
 export interface ZoneSector {
   /** Secteur concerné */
