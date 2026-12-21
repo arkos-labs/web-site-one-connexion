@@ -30,7 +30,11 @@ export async function POST(req: Request) {
   try {
     const customer = await customerIdFor(admin(), stripe, user, true);
     const origin = req.headers.get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-    const back = `${origin}/dashboard/parametres?onglet=facturation`;
+    // Depuis la validation d'une commande : retour sur la page de commande, qui rattache le moyen.
+    const { trackingCode } = await req.json().catch(() => ({} as { trackingCode?: unknown }));
+    const back = typeof trackingCode === 'string' && /^OC-[A-Z0-9]{8}$/.test(trackingCode)
+      ? `${origin}/dashboard/commander?commande=${trackingCode}`
+      : `${origin}/dashboard/parametres?onglet=facturation`;
 
     // Carte, et RIB si le prélèvement SEPA est activé dans Stripe.
     const create = (types: Stripe.Checkout.SessionCreateParams.PaymentMethodType[]) => stripe.checkout.sessions.create({

@@ -993,7 +993,7 @@ export default function OrderForm() {
                 )}
 
                 {formError && (
-                  <p role="alert" className="mt-6 rounded-[4px] bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                  <p role="alert" className="mt-6 rounded-[4px] border-2 border-red-500 bg-red-50 px-5 py-4 text-lg font-bold leading-snug text-red-700">
                     {formError}
                   </p>
                 )}
