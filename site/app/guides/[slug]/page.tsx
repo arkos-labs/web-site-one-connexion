@@ -94,6 +94,28 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
             <h1 className="mb-5 text-[clamp(30px,3.8vw,44px)] font-bold leading-[1.1] tracking-[-0.03em]">
               {guide.h1}
             </h1>
+            {guide.lead && (
+              <div className="mb-6 rounded-[4px] border border-white/15 bg-white/[0.04] p-5">
+                <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-white/50 uppercase">Prix coursier Paris, TTC</p>
+                <dl className="mb-5 grid grid-cols-3 gap-3">
+                  {guide.lead.prices.map((p) => (
+                    <div key={p.label}>
+                      <dt className="text-[13px] text-white/60">{p.label}</dt>
+                      <dd className="text-[22px] font-bold tracking-[-0.02em] text-white">{p.price}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <Link
+                  href="/#commander"
+                  className="flex items-center justify-center gap-2 rounded-[6px] bg-accent px-6 py-3 text-[14px] font-bold text-white hover:bg-accent-dark sm:inline-flex"
+                >
+                  Commander une course <ArrowRight size={15} />
+                </Link>
+                <p className="mt-4 text-[14px] leading-[1.6] text-white/70">
+                  <InlineLinks text={guide.lead.roles} />
+                </p>
+              </div>
+            )}
             <p className="text-[17px] leading-[1.6] text-white/70">{guide.intro}</p>
             <div className="mt-8">
               <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-white/50 uppercase">Estimez le prix de votre course</p>
@@ -237,6 +259,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
             </section>
           )}
 
+          {!guide.lead && (
           <div className="flex flex-col gap-3 rounded-[4px] bg-ink p-8 text-white sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[16px] font-semibold">Un envoi à organiser ? Prix affiché avant de commander.</p>
             <div className="flex flex-col gap-3 sm:flex-row">
@@ -254,6 +277,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
               </Link>
             </div>
           </div>
+          )}
         </article>
     </>
   );

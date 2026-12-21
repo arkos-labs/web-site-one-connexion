@@ -54,7 +54,7 @@ export const transportMedical: Service = {
       "Un prélèvement dégradé n’est pas une livraison ratée : c’est un patient qu’il faut reconvoquer, une analyse à refaire, et un résultat qui arrive trop tard pour la décision qu’il devait éclairer. Contrairement à un colis, un échantillon ne se réexpédie pas.",
       "Le délai de stabilité commande toute la course. Il varie selon la nature du prélèvement et les exigences du laboratoire destinataire : c’est vous qui le fixez, et c’est lui qui détermine si la course est réalisable. Nous confirmons la faisabilité avant d’engager, plutôt que d’accepter puis d’échouer.",
       "Pour le matériel, la précaution tient au colis : une pièce d’automate ou un instrument fragile voyage calé, dans le sens indiqué, dans un top-case verrouillé.",
-      "Le maintien en température suit la même logique. Le contenant isotherme est choisi en fonction de ce qui est transporté, et un relevé de température peut être joint à la course lorsque le protocole du laboratoire l’exige, à préciser à la commande.",
+      "Le maintien en température suit la même logique. Le contenant isotherme est choisi en fonction de ce qui est transporté, et un relevé de température peut être joint à la course lorsque le protocole du laboratoire l’exige, à préciser à la commande. Pour le [transport de sang réfrigéré](/guides/coursier-transport-sang-refrigere), lisez notre guide dédié.",
     ],
   },
 

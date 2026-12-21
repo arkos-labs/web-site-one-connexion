@@ -30,6 +30,8 @@ export interface Guide {
   /** Résumé de la carte du sommaire /guides (page à ne pas modifier). */
   summary: string;
   intro: string;
+  /** Bloc placé juste après le H1 : prix Paris et rôle des pages du site. Remplace le CTA de fin. */
+  lead?: { prices: { label: string; price: string }[]; roles: string };
   sections: GuideSection[];
   faq: { question: string; answer: string }[];
   /** Prestation liée */
@@ -916,6 +918,15 @@ export const GUIDES: Guide[] = [
       "Transporter du sang réfrigéré par coursier : ce qu'il faut préciser à la commande, qui prépare le colis, quel délai choisir et pourquoi une course dédiée.",
     intro:
       "Un prélèvement sanguin à faire parvenir au laboratoire avant la fin de sa stabilité ne se rejoue pas. Course dédiée, enlèvement en moins de 45 minutes, 7j/7 de 8h à 23h, dès 28 € TTC : la course se cadre au départ, pas en route.",
+    lead: {
+      prices: [
+        { label: "Normal 3 h", price: "28 €" },
+        { label: "Urgent 1 h 30", price: "42 €" },
+        { label: "Super 1 h", price: "56 €" },
+      ],
+      roles:
+        "Ce guide traite du transport de sang réfrigéré ; notre page [transport médical](/services/transport-medical) présente l'offre globale de transport médical, et notre page [transport de prélèvements sanguins](/services/transport-prelevements-sang) traite des prélèvements.",
+    },
     sections: [
       {
         heading: "Transport de sang réfrigéré : de quoi parle-t-on",
@@ -950,15 +961,8 @@ export const GUIDES: Guide[] = [
         heading: "Choisir le délai selon le temps de stabilité",
         paragraphs: [
           "La prise en charge se fait en moins de 45 minutes, 7 jours sur 7 de 8h à 23h, sous réserve de disponibilité au moment de la commande. La livraison suit la formule choisie : Normal sous 3 h, Urgent sous 1 h 30 ou Super sous 1 h. Pour un prélèvement, c'est le délai de stabilité qui décide de la formule, et non l'inverse.",
+          "En petite couronne, une course démarre à 39 € TTC en Normal, avec 8 km de route compris, puis 2 € TTC par km en Normal, 3 € en Urgent et 4 € en Super. En grande couronne, le prix dépend de la distance et s'affiche avant la commande. Les prix sont TTC, TVA 20 % comprise.",
         ],
-        table: {
-          head: ["Zone", "Normal 3 h", "Urgent 1 h 30", "Super 1 h"],
-          rows: [
-            ["Paris", "28 €", "42 €", "56 €"],
-            ["Petite couronne (dès)", "39 €", "58,50 €", "78 €"],
-          ],
-          note: "Prix par course, TTC, TVA 20 % comprise. Petite couronne : 8 km de route compris, puis 2 € TTC par km en Normal, 3 € en Urgent et 4 € en Super. Grande couronne : prix selon la distance, affiché avant la commande.",
-        },
       },
       {
         heading: "Pourquoi une course dédiée",

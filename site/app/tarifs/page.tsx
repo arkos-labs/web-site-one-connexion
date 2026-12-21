@@ -13,7 +13,7 @@ import JsonLd from "@/components/JsonLd";
 import QuickOrderBar from "@/components/QuickOrderBar";
 import { SITE_URL, PHONE_DISPLAY, PHONE_TEL } from "@/lib/site-content";
 import { CheckCircle2, Clock, MapPin, Shield } from "lucide-react";
-import { gridPrice, pcKmPrice, PC_INCLUDED_KM, splitTTC, type ServiceLevel, type Zone } from "@/lib/pricing";
+import { gridPrice, pcKmPrice, PC_INCLUDED_KM, splitTTC, type Zone } from "@/lib/pricing";
 
 // 31,5 → « 31,50 € », 42 → « 42 € »
 const euro = (n: number) =>
@@ -22,16 +22,6 @@ const euro = (n: number) =>
 const TITLE = "Tarif coursier Paris dès 28 € TTC : grille et prix au km";
 const DESCRIPTION =
   "Tarif coursier à Paris dès 28 € TTC, puis 39 € TTC en petite couronne et 2 € par km au-delà de 8 km. Grille complète et exemples de courses.";
-
-// Petite couronne : prix de base (jusqu'à 8 km) et chaque km en plus, par délai.
-const PC_LEVELS = [
-  { label: "Normal 3 h", level: "standard" },
-  { label: "Urgent 1 h 30", level: "urgent" },
-  { label: "Super 1 h", level: "flash" },
-] as const;
-const EXAMPLE_KM = 15;
-const pcCourse = (level: ServiceLevel, km: number) =>
-  gridPrice(level, 1) + Math.max(0, km - PC_INCLUDED_KM) * pcKmPrice(level);
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -311,6 +301,24 @@ export default function TarifsPage() {
               </tbody>
             </table>
           </div>
+          <div className="mt-6 flex flex-col gap-4 border border-line bg-paper-card p-5 md:flex-row md:items-center md:justify-between">
+            <p className="text-[15px] font-semibold text-ink">
+              Supplément soirée : 12 € TTC dès 20 h.
+            </p>
+            <a
+              href={`tel:${PHONE_TEL}`}
+              className="rounded-[4px] bg-accent px-6 py-3 text-center text-[14px] font-bold text-white transition-colors hover:bg-accent-dark"
+            >
+              Commander par téléphone : {PHONE_DISPLAY}
+            </a>
+          </div>
+          <p className="mt-6 max-w-[68ch] text-[15px] leading-[1.7] text-muted">
+            <strong className="text-ink">Km inclus et calcul :</strong> en petite couronne, le prix de base couvre{" "}
+            {PC_INCLUDED_KM} km de route entre l&apos;enlèvement et la livraison, puis chaque km en plus s&apos;ajoute :
+            {" "}{euro(pcKmPrice("standard"))} TTC en Normal, {euro(pcKmPrice("urgent"))} TTC en Urgent,{" "}
+            {euro(pcKmPrice("flash"))} TTC en Super. En grande couronne, le prix dépend de la distance depuis Paris et
+            s&apos;affiche avant la commande. Détail des communes : <Link href="/zones/petite-couronne" className={linkClass}>coursier banlieue Paris</Link>.
+          </p>
           <p className="mt-4 text-[13px] text-muted">
             * Tarifs par course, TVA 20 % comprise dans le prix TTC (HT = TTC ÷ 1,20). Compte entreprise : tarif dégressif selon le volume mensuel.
           </p>
@@ -353,84 +361,6 @@ export default function TarifsPage() {
             </div>
           ))}
         </div>
-      </section>
-
-      {/* ── Petite couronne et Île-de-France ── */}
-      <section className="bg-paper">
-        <div className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] py-[72px]">
-          <div className="mb-4 font-mono text-[11px] tracking-[0.16em] text-accent-dark uppercase">
-            Banlieue
-          </div>
-          <h2 className="mb-6 max-w-[28ch] text-[clamp(26px,3vw,38px)] font-bold leading-[1.1] tracking-[-0.03em]">
-            Tarifs en petite couronne et en Île-de-France
-          </h2>
-          <p className="max-w-[68ch] text-[15.5px] leading-[1.7] text-muted">
-            En petite couronne (92, 93, 94), une course démarre à {euro(gridPrice("standard", 1))} TTC en
-            Normal 3 h, {euro(gridPrice("urgent", 1))} TTC en Urgent 1 h 30 et {euro(gridPrice("flash", 1))} TTC
-            en Super 1 h, kilomètres compris jusqu&apos;à {PC_INCLUDED_KM} km de route, puis{" "}
-            {euro(pcKmPrice("standard"))} TTC par km en plus en Normal. En grande couronne (77, 78, 91, 95), le
-            prix dépend de la distance depuis Paris et s&apos;affiche avant la commande. Pour le détail des
-            communes et des délais, consultez notre page{" "}
-            <Link href="/zones/petite-couronne" className={linkClass}>
-              coursier banlieue Paris
-            </Link>
-            .
-          </p>
-        </div>
-      </section>
-
-      {/* ── Prix au kilomètre ── */}
-      <section className="mx-auto max-w-[1240px] px-[clamp(20px,4vw,28px)] py-[72px]">
-        <div className="mb-4 font-mono text-[11px] tracking-[0.16em] text-accent-dark uppercase">
-          Prix au kilomètre
-        </div>
-        <h2 className="mb-6 max-w-[28ch] text-[clamp(26px,3vw,38px)] font-bold leading-[1.1] tracking-[-0.03em]">
-          Coursier au kilomètre en petite couronne : le calcul
-        </h2>
-        <p className="mb-10 max-w-[68ch] text-[15.5px] leading-[1.7] text-muted">
-          En petite couronne, le prix de base couvre les {PC_INCLUDED_KM} premiers kilomètres de route entre
-          l&apos;enlèvement et la livraison. Chaque kilomètre au-delà s&apos;ajoute, au tarif du délai choisi.
-          Le total exact s&apos;affiche avant de valider la commande.
-        </p>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] border-collapse text-[14.5px]">
-            <thead>
-              <tr className="border-b-2 border-ink">
-                <th className="py-3 pr-6 text-left font-mono text-[11px] tracking-[0.14em] text-label uppercase">Délai</th>
-                <th className="py-3 pr-6 text-left font-mono text-[11px] tracking-[0.14em] text-label uppercase">Jusqu&apos;à {PC_INCLUDED_KM} km</th>
-                <th className="py-3 pr-6 text-left font-mono text-[11px] tracking-[0.14em] text-label uppercase">Chaque km en plus</th>
-                <th className="py-3 text-left font-mono text-[11px] tracking-[0.14em] text-label uppercase">Exemple {EXAMPLE_KM} km</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {PC_LEVELS.map(({ label, level }) => (
-                <tr key={level}>
-                  <td className="py-4 pr-6 font-medium text-ink">{label}</td>
-                  <td className="py-4 pr-6 font-semibold text-ink">{euro(gridPrice(level, 1))} TTC</td>
-                  <td className="py-4 pr-6 text-muted">+ {euro(pcKmPrice(level))} TTC</td>
-                  <td className="py-4 font-semibold text-ink">{euro(pcCourse(level, EXAMPLE_KM))} TTC</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <h3 className="mt-14 mb-6 text-[20px] font-bold tracking-[-0.02em]">Exemples de courses</h3>
-        <ul className="grid max-w-[780px] gap-4 text-[15px] leading-[1.65] text-muted">
-          <li>
-            <strong className="text-ink">Paris intra-muros, Normal 3 h :</strong> {euro(gridPrice("standard", 0))} TTC,
-            soit {euro(splitTTC(gridPrice("standard", 0)).ht)} HT. Un prix fixe, sans kilomètre à compter.
-          </li>
-          <li>
-            <strong className="text-ink">Saint-Mandé → Paris 12e, en Normal :</strong> {euro(gridPrice("standard", 1))} TTC,
-            le trajet reste dans les {PC_INCLUDED_KM} km compris.
-          </li>
-          <li>
-            <strong className="text-ink">Petite couronne, {EXAMPLE_KM} km de route :</strong>{" "}
-            {euro(pcCourse("standard", EXAMPLE_KM))} TTC en Normal, {euro(pcCourse("urgent", EXAMPLE_KM))} TTC en Urgent,{" "}
-            {euro(pcCourse("flash", EXAMPLE_KM))} TTC en Super.
-          </li>
-        </ul>
       </section>
 
       {/* ── Comparaison ── */}
@@ -574,6 +504,7 @@ export default function TarifsPage() {
           <li><Link href="/services/livraison-e-commerce" className={linkClass}>Livraison e-commerce</Link> : vos commandes en Île-de-France</li>
           <li><Link href="/services/coursier-express-paris" className={linkClass}>coursier express à Paris</Link> : enlèvement en moins de 45 min</li>
           <li><Link href="/services/coursier-moto-paris" className={linkClass}>Coursier moto</Link> : livraison en deux-roues</li>
+          <li><Link href="/guides/coursier-transport-sang-refrigere" className={linkClass}>tarif coursier transport de sang réfrigéré</Link> : 28 € TTC à Paris, délais et conditions</li>
         </ul>
       </section>
 
