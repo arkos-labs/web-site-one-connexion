@@ -63,7 +63,7 @@ const ADDRESS_WRAP =
 const LABEL = "label-mono text-xs font-medium text-muted";
 
 type Favorite = { id: string; label: string; address: string };
-type Stop = { id: string; address: string; contactName?: string; contactPhone?: string };
+type Stop = { id: string; address: string; contactName?: string; contactPhone?: string; accessCode?: string; floor?: string; instructions?: string };
 
 /* ── Point de l'itinéraire (défini hors de la page pour ne pas perdre le focus) ── */
 
@@ -391,7 +391,10 @@ export default function CommanderPage() {
         stops: stops.map(s => ({
           address: s.address,
           contact_name: s.contactName,
-          contact_phone: s.contactPhone
+          contact_phone: s.contactPhone,
+          access_code: s.accessCode?.trim() || null,
+          floor: s.floor?.trim() || null,
+          instructions: s.instructions?.trim() || null,
         })),
         format,
         nature,
@@ -649,7 +652,12 @@ export default function CommanderPage() {
                         onContactName={(v) => patchStop(stop.id, { contactName: v })}
                         onContactPhone={(v) => patchStop(stop.id, { contactPhone: v })}
                         onRemove={() => removeStop(stop.id)}
-                      />
+                      >
+                        <AccessExtras
+                          value={{ access_code: stop.accessCode || "", floor: stop.floor || "", instructions: stop.instructions || "" }}
+                          set={(v) => patchStop(stop.id, { accessCode: v.access_code, floor: v.floor, instructions: v.instructions })}
+                        />
+                      </RoutePoint>
                     ))}
 
                     <button
