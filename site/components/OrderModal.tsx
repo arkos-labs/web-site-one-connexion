@@ -1054,7 +1054,7 @@ export default function OrderModal({ open, onClose, initialPickup = "", initialD
                 </div>
 
                 {formError && (
-                  <p role="alert" className="mx-6 mb-2 rounded-[4px] bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">
+                  <p role="alert" className="mx-6 mb-2 rounded-[4px] border-2 border-red-500 bg-red-50 px-4 py-3 text-base font-bold leading-snug text-red-700">
                     {formError}
                   </p>
                 )}

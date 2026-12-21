@@ -25,6 +25,7 @@ import {
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { createClient } from "@/lib/supabase/client";
 import { formulaHoursError } from "@/lib/service-hours";
+import { parisLocalToISO } from "@/lib/order-schedule";
 import { isServedAddress, MAX_FLASH_DELIVERIES, ServiceLevel, isEveningSlot, EVENING_SURCHARGE_TTC, type ExtraStop } from "@/lib/pricing";
 import UnservedAddressAlert, { useUnservedAddresses } from "@/components/UnservedAddressAlert";
 import LargeParcelAlert from "@/components/LargeParcelAlert";
@@ -240,9 +241,13 @@ export default function CommanderPage() {
   const [natureError, setNatureError] = useState(false);
   const [delai, setDelai] = useState<string>("");
   // Étape 3 : délai, nom et téléphone du demandeur obligatoires
-  const [step3Errors, setStep3Errors] = useState<{ delai?: string; name?: string; phone?: string }>({});
+  const [step3Errors, setStep3Errors] = useState<{ delai?: string; name?: string; phone?: string; when?: string }>({});
   const [scheduledDate, setScheduledDate] = useState("");
   const [scheduledTime, setScheduledTime] = useState("");
+  // Course programmée (facultatif) : date et heure d'enlèvement, heure de Paris.
+  const whenISO = scheduledDate && scheduledTime ? parisLocalToISO(scheduledDate, scheduledTime) : null;
+  // Pro : facture à 30 jours (par défaut) ou carte bancaire tout de suite.
+  const [payMode, setPayMode] = useState<"facture" | "carte">("facture");
 
   const [pickupAddress, setPickupAddress] = useState("");
   const [pickupContactName, setPickupContactName] = useState("");
@@ -324,7 +329,7 @@ export default function CommanderPage() {
         fetch("/api/pricing/quote", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pickupAddress, deliveries: deliveriesKey.split("|"), service: d.id }),
+          body: JSON.stringify({ pickupAddress, deliveries: deliveriesKey.split("|"), service: d.id, when: whenISO }),
         })
           .then((res) => (res.ok ? res.json() : null))
           .then((r) => [d.id, r?.total] as const)
@@ -334,7 +339,7 @@ export default function CommanderPage() {
       if (live) setDelaiPrices(Object.fromEntries(entries.filter(([, v]) => typeof v === "number")) as Record<string, number>);
     });
     return () => { live = false; };
-  }, [pickupAddress, dropoffAddress, deliveriesKey, outOfZone]);
+  }, [pickupAddress, dropoffAddress, deliveriesKey, outOfZone, whenISO]);
 
   // Super 1 h : au plus 2 adresses de livraison.
   useEffect(() => {
@@ -358,7 +363,11 @@ export default function CommanderPage() {
     if (outOfZone) return; // adresse hors zone : alerte affichée
     if (step === 2 && (!nature || (nature === "autre" && !natureDetail.trim()))) { setNatureError(true); return; }
     if (step === 3) {
-      const errors: { delai?: string; name?: string; phone?: string } = {};
+      const errors: { delai?: string; name?: string; phone?: string; when?: string } = {};
+      if (!!scheduledDate !== !!scheduledTime) errors.when = "Indiquez la date et l'heure, ou laissez les deux vides.";
+      else if (whenISO && new Date(whenISO).getTime() < Date.now()) errors.when = "Cette date est déjà passée.";
+      const closing = delai ? formulaHoursError(delai, whenISO) : null;
+      if (closing) errors.delai = closing;
       if (!delai) errors.delai = "Choisissez un délai.";
       if (!contactName.trim()) errors.name = "Indiquez votre nom.";
       if (!/^0[1-9]\d{8}$/.test(contactPhone.replace(/[\s.]/g, ""))) errors.phone = "Indiquez un numéro à 10 chiffres.";
@@ -368,12 +377,12 @@ export default function CommanderPage() {
     setStep(step + 1);
   };
 
-  const handleConfirm = async (e: React.FormEvent) => {
+  const handleConfirm = async (e: React.SyntheticEvent, addMethod = false) => {
     e.preventDefault();
     if (outOfZone) return;
     setSubmitError(null);
     // Une formule dont la livraison dépasserait la fermeture (23 h) n'est pas vendue.
-    const hoursProblem = formulaHoursError(delai || "standard", null);
+    const hoursProblem = formulaHoursError(delai || "standard", whenISO);
     if (hoursProblem) { setSubmitError(hoursProblem); return; }
     // Pas de commande sans prix : le prix affiché est celui qui sera débité (voir /api/pricing/quote).
     if (estimatedPrice === null) { setSubmitError("Le prix n'est pas encore disponible (calcul en cours ou service de distance indisponible). Patientez quelques secondes puis réessayez."); return; }
@@ -381,6 +390,13 @@ export default function CommanderPage() {
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setSubmitError("Session expirée. Veuillez vous reconnecter."); setSubmitting(false); return; }
+
+    // SIRET du compte pro (sinon celui de la fiche client) : requis pour le règlement à 30 jours.
+    let proSiret = String(user.user_metadata?.siret ?? "").replace(/\D/g, "");
+    if (isPro && !proSiret) {
+      const { data: client } = await supabase.from("clients").select("siret").eq("id", user.id).maybeSingle();
+      proSiret = String(client?.siret ?? "").replace(/\D/g, "");
+    }
 
     const { data, error } = await supabase
       .from("orders")
@@ -419,13 +435,14 @@ export default function CommanderPage() {
         client_type: isPro ? "entreprise" : "particulier",
         // Pro connecté : SIRET et coordonnées de facturation du compte, pour la facture à 30 jours.
         ...(isPro ? {
-          siret: String(user.user_metadata?.siret ?? "").replace(/\D/g, "") || null,
+          siret: proSiret || null,
           raison_sociale: String(user.user_metadata?.raison_sociale ?? "").trim() || null,
           adresse_facturation: String(user.user_metadata?.adresse_facturation ?? "").trim() || null,
           tva_number: String(user.user_metadata?.tva_number ?? "").trim() || null,
         } : {}),
         // Sans prix enregistré, la course livrée n'est jamais ajoutée à la facture du pro.
         price_estimate: estimatedPrice,
+        scheduled_at: whenISO,
         source: "dashboard",
       })
       .select("tracking_code")
@@ -438,9 +455,37 @@ export default function CommanderPage() {
       return;
     }
 
-    if (!isPro) {
+    // Pro : la commande part au dispatching, facturée à 30 jours ou réglée par carte.
+    if (isPro) notifyNewOrder(data.tracking_code);
+
+    // Enregistrement du prélèvement : page Stripe, puis retour ici (voir l'effet « retour de Stripe »).
+    if (isPro && addMethod) {
+      const res = await fetch("/api/payment-method", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trackingCode: data.tracking_code }),
+      }).catch(() => null);
+      const setup = res ? await res.json().catch(() => ({})) : {};
+      if (setup.url) { window.location.href = setup.url; return; }
+      // Page indisponible : la commande est passée, facturée à la livraison.
+      setTrackingCode(data.tracking_code);
+      setStep(5);
+      setSubmitting(false);
+      return;
+    }
+
+    // Moyen enregistré : débit programmé à 30 jours. Sinon, facture à la livraison.
+    if (isPro && payMode === "facture") {
+      if (savedMethod) await payWithSavedMethod(data.tracking_code, "fin_de_mois");
+      setTrackingCode(data.tracking_code);
+      setStep(5);
+      setSubmitting(false);
+      return;
+    }
+
+    {
       // 1 clic : moyen de paiement enregistré, débité directement.
-      if (savedMethod) {
+      if (savedMethod && (!isPro || savedMethod.type === "card")) {
         const oneClick = await payWithSavedMethod(data.tracking_code, "carte");
         if (oneClick.ok) {
           setTrackingCode(data.tracking_code);
@@ -456,7 +501,7 @@ export default function CommanderPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            clientType: "particulier",
+            clientType: isPro ? "entreprise" : "particulier",
             service: delai,
             format,
             pickupAddress,
@@ -475,21 +520,33 @@ export default function CommanderPage() {
         setSubmitError(`Paiement impossible : ${err.message}. La course n'est pas lancée tant qu'elle n'est pas payée.`);
         setSubmitting(false);
       }
-      return;
     }
-
-    setTrackingCode(data.tracking_code);
-    notifyNewOrder(data.tracking_code);
-    setStep(5);
-    setSubmitting(false);
   };
+
+  // Retour de Stripe après l'ajout du prélèvement : on le rattache à la commande, puis on l'affiche.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("commande");
+    if (!code || !/^OC-[A-Z0-9]{8}$/.test(code)) return;
+    (async () => {
+      setSubmitting(true);
+      if (params.get("moyen") === "ok") {
+        // Le moyen devient le moyen par défaut via le webhook Stripe : on l'attend quelques secondes.
+        for (let i = 0; i < 8; i++) {
+          if (await fetchSavedMethod()) { await payWithSavedMethod(code, "fin_de_mois"); break; }
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+      }
+      window.location.replace("/dashboard/suivi");
+    })();
+  }, []);
 
   const resetAll = () => {
     setStep(1);
     setPickupAddress(""); setPickupContactName(""); setPickupContactPhone("");
     setDropoffAddress(""); setDropoffContactName(""); setDropoffContactPhone("");
     setStops([]); setFormat("pli"); setNature(""); setNatureDetail("");
-    setScheduledDate(""); setScheduledTime("");
+    setScheduledDate(""); setScheduledTime(""); setPayMode("facture");
     setTrackingCode(null); setNotes(""); setContactName(""); setContactPhone(""); setDelai(""); setStep3Errors({});
   };
 
@@ -799,6 +856,22 @@ export default function CommanderPage() {
                     <p className="mt-0.5 text-[13px] text-muted">Choisissez le délai, puis précisez vos consignes.</p>
                   </div>
 
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="scheduled-date" className={`${LABEL} mb-1.5 block`}>Date (facultatif)</label>
+                      <input id="scheduled-date" type="date" value={scheduledDate} min={new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" })} onChange={(e) => { setScheduledDate(e.target.value); setStep3Errors((er) => ({ ...er, when: undefined, delai: undefined })); }} className={INPUT} />
+                    </div>
+                    <div>
+                      <label htmlFor="scheduled-time" className={`${LABEL} mb-1.5 block`}>Heure d'enlèvement</label>
+                      <input id="scheduled-time" type="time" value={scheduledTime} onChange={(e) => { setScheduledTime(e.target.value); setStep3Errors((er) => ({ ...er, when: undefined, delai: undefined })); }} className={INPUT} />
+                    </div>
+                    {step3Errors.when && <p role="alert" className="col-span-2 text-xs font-semibold text-red-600">{step3Errors.when}</p>}
+                  </div>
+
+                  {delai && formulaHoursError(delai, whenISO) && (
+                    <p role="alert" className="rounded-lg border-2 border-red-500 bg-red-50 px-5 py-4 text-lg font-bold leading-snug text-red-700">{formulaHoursError(delai, whenISO)}</p>
+                  )}
+
                   <div role="radiogroup" aria-label="Délai souhaité" className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                     {DELAIS.map((d) => {
                       const selected = delai === d.id;
@@ -931,6 +1004,7 @@ export default function CommanderPage() {
                     <ReviewCard title="Délai" onEdit={() => setStep(3)}>
                       <p className="text-sm font-bold text-ink">{currentDelai.name}</p>
                       <p className="mt-0.5 text-xs text-muted">{delaiDetail}</p>
+                      {whenISO && <p className="mt-0.5 text-xs font-semibold text-ink">Enlèvement le {scheduledDate.split("-").reverse().join("/")} à {scheduledTime}</p>}
                     </ReviewCard>
 
                     {(notes || contactName || contactPhone) && (
@@ -942,6 +1016,31 @@ export default function CommanderPage() {
                       </ReviewCard>
                     )}
                   </div>
+
+                  {isPro && (
+                    <fieldset className="flex flex-col gap-3 rounded-lg border border-line p-4">
+                      <legend className={`${LABEL} px-1`}>Règlement</legend>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {([["facture", "Facture à 30 jours"], ["carte", "Carte bancaire"]] as const).map(([id, name]) => (
+                          <label key={id} className={`flex cursor-pointer items-center gap-2 rounded-lg border-2 px-4 py-3 text-sm font-bold text-ink ${payMode === id ? "border-accent bg-orange-50" : "border-line"}`}>
+                            <input type="radio" name="payMode" checked={payMode === id} onChange={() => setPayMode(id)} />
+                            {name}
+                          </label>
+                        ))}
+                      </div>
+                      {payMode === "facture" && (savedMethod ? (
+                        <p className="text-xs text-muted">Débit à 30 jours sur {savedMethod.label}. Modifiable dans les paramètres.</p>
+                      ) : (
+                        <>
+                          <button type="button" disabled={submitting || outOfZone} onClick={(e) => handleConfirm(e, true)} className="flex h-11 items-center justify-center gap-2 rounded-lg border-2 border-accent px-4 text-sm font-bold text-accent-dark hover:bg-orange-50 disabled:opacity-60">
+                            <Plus size={16} strokeWidth={2.5} />
+                            Ajouter mes informations pour le prélèvement
+                          </button>
+                          <p className="text-xs text-muted">Ce bouton valide la commande et ouvre la page sécurisée Stripe. Sinon, vous recevez la facture à la livraison.</p>
+                        </>
+                      ))}
+                    </fieldset>
+                  )}
                 </div>
               )}
             </div>
@@ -976,9 +1075,6 @@ export default function CommanderPage() {
               </div>
 
               <div className="flex items-center gap-4">
-                {submitError && (
-                  <p role="alert" className="hidden max-w-[280px] text-xs font-medium text-red-600 sm:block">{submitError}</p>
-                )}
                 {step < 4 ? (
                   <button
                     type="submit"
@@ -1001,7 +1097,7 @@ export default function CommanderPage() {
                       </>
                     ) : (
                       <>
-                        {isPro ? <>Confirmer<span className="hidden sm:inline"> la commande</span></> : savedMethod ? <>Payer<span className="hidden sm:inline"> avec {savedMethod.label}</span></> : <>Payer<span className="hidden sm:inline"> par carte</span></>}
+                        {isPro && payMode === "facture" ? <>Confirmer<span className="hidden sm:inline"> la commande</span></> : savedMethod && (!isPro || savedMethod.type === "card") ? <>Payer<span className="hidden sm:inline"> avec {savedMethod.label}</span></> : <>Payer<span className="hidden sm:inline"> par carte</span></>}
                         <CheckCircle2 size={16} strokeWidth={2.5} />
                       </>
                     )}
@@ -1010,7 +1106,7 @@ export default function CommanderPage() {
               </div>
             </div>
             {submitError && (
-              <p role="alert" className="border-t border-red-100 bg-red-50 px-5 py-2 text-xs font-medium text-red-700 sm:hidden">{submitError}</p>
+              <p role="alert" className="border-t-2 border-red-500 bg-red-50 px-5 py-4 text-base font-bold text-red-700">{submitError}</p>
             )}
           </form>
 
