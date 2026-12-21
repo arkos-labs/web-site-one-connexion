@@ -282,6 +282,19 @@ export default function AdminClientDetailPage() {
     return () => { cancelled = true; };
   }, [orders]);
 
+  // Carte ou RIB enregistré pour le prélèvement (lu chez Stripe).
+  const [payMethod, setPayMethod] = useState<{ method?: { type: string; label: string; detail: string | null } | null; expired?: boolean; error?: string } | null>(null);
+  const hasAccount = !!profile && !profile.guest;
+  useEffect(() => {
+    if (!hasAccount) return;
+    let cancelled = false;
+    fetch(`/api/admin/payment-method?clientId=${clientId}`)
+      .then((r) => r.json())
+      .catch(() => ({ error: "Vérification impossible." }))
+      .then((d) => { if (!cancelled) setPayMethod(d); });
+    return () => { cancelled = true; };
+  }, [hasAccount, clientId]);
+
   const revenue = orders.filter((o) => !CANCELLED.includes(o.status)).reduce((sum, o) => sum + (orderAmountTTC(o) ?? 0), 0);
   const activeOrders = orders.filter((o) => ![...DELIVERED, ...CANCELLED].includes(o.status));
   // À régler : factures déjà émises. À facturer : factures du mois encore ouvertes (émises le 1er du mois suivant).
@@ -396,6 +409,25 @@ export default function AdminClientDetailPage() {
         <StatCard tone="green" icon={CheckCircle2} label="Déjà payé" value={`${paidTotal.toFixed(2)} € TTC`} sub={`${htOf(paidTotal).toFixed(2)} € HT`} />
         <StatCard tone="gray" icon={Building2} label="Navettes récurrentes" value={String(navettes.length)} sub={navettes.filter((n) => n.status === "active").length > 0 ? `${navettes.filter((n) => n.status === "active").length} active(s)` : undefined} />
       </div>
+
+      {hasAccount && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+          <div>
+            <h2 className="text-[13.5px] font-bold text-ink">Prélèvement automatique</h2>
+            <p className="mt-0.5 text-[12.5px] font-medium text-muted">
+              {!payMethod ? "Vérification…"
+                : payMethod.error ? payMethod.error
+                : !payMethod.method ? "Aucune carte ni RIB enregistré."
+                : [payMethod.method.label, payMethod.method.detail].filter(Boolean).join(" · ")}
+            </p>
+          </div>
+          {payMethod && !payMethod.error && (
+            <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold ${!payMethod.method ? "bg-amber-50 text-amber-800" : payMethod.expired ? "bg-red-50 text-red-600" : "bg-green-50 text-green-700"}`}>
+              {!payMethod.method ? "Non renseigné" : payMethod.expired ? "Carte expirée" : payMethod.method.type === "card" ? "Carte enregistrée" : "RIB enregistré"}
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] [&>*]:min-w-0">
         <div className="flex flex-col gap-4">
