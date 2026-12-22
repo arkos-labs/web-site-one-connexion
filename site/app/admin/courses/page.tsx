@@ -4,6 +4,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useState } from "reac
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { statusPatch } from "@/lib/order-status";
 import { ADMIN_VISIBLE_ORDERS } from "@/lib/admin-order-filter";
 import { isRevenueOrder } from "@/lib/revenue";
 import { natureLabel } from "@/lib/order-nature";
@@ -46,6 +47,9 @@ type Order = {
   pickup_address: string;
   dropoff_address: string;
   status: string;
+  driver_accepted_at?: string | null;
+  picked_up_at?: string | null;
+  delivered_at?: string | null;
   price_estimate: number | null;
   amount_due?: number | string | null;
   created_at: string;
@@ -104,7 +108,7 @@ function CoursesListInner() {
   const load = useCallback(async () => {
     const { data: ordersData } = await supabase
       .from("orders")
-      .select("id, tracking_code, pickup_address, dropoff_address, status, price_estimate, amount_due, created_at, user_id, driver_id, format, delai, nature, nature_detail, contact_name, contact_phone, stops, billing_status, payment_mode, source, scheduled_at, notes")
+      .select("id, tracking_code, pickup_address, dropoff_address, status, price_estimate, amount_due, created_at, user_id, driver_id, format, delai, nature, nature_detail, contact_name, contact_phone, stops, billing_status, payment_mode, source, scheduled_at, notes, driver_accepted_at, picked_up_at, delivered_at")
       .or(ADMIN_VISIBLE_ORDERS)
       .order("created_at", { ascending: false });
 
@@ -132,7 +136,15 @@ function CoursesListInner() {
     setLastRefresh(new Date());
   }, [supabase]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+    // Les statuts avancent seuls quand le chauffeur valide dans son app.
+    const channel = supabase
+      .channel("admin-courses")
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => load())
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [load, supabase]);
   useEffect(() => { setPage(0); }, [filter, search]);
 
   const acceptOrder = async (id: string) => {
@@ -141,7 +153,8 @@ function CoursesListInner() {
   };
 
   const updateStatus = async (id: string, status: string) => {
-    await supabase.from("orders").update({ status }).eq("id", id);
+    const order = orders.find((o) => o.id === id);
+    await supabase.from("orders").update(statusPatch(status, order ?? {})).eq("id", id);
     load();
   };
 

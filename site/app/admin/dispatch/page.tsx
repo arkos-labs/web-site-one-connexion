@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import SignatureLink from "@/components/dashboard/SignatureLink";
+import { normalizeStatus, statusPatch, withTime } from "@/lib/order-status";
 import { ADMIN_VISIBLE_ORDERS } from "@/lib/admin-order-filter";
 import { natureLabel } from "@/lib/order-nature";
 import { htOf, orderAmountTTC } from "@/lib/price-display";
@@ -79,7 +80,7 @@ const formatTime = (iso: string | null | undefined) => {
 const STATUS_DISPLAY: Record<string, string> = {
   en_attente: "En attente",
   assigned: "Assignée",
-  driver_accepted: "Acceptée chauffeur",
+  driver_accepted: "Acceptée",
   confirmee: "Confirmée",
   in_progress: "En cours",
   en_cours: "En cours",
@@ -211,22 +212,15 @@ function AdminCoursesPageInner() {
         load();
       },
       updateStatus: async (status) => {
-        const patch: any = { status };
-        if (status === "delivered" || status === "livree") {
-          patch.delivered_at = new Date().toISOString();
-        } else if (status === "picked_up") {
-          patch.picked_up_at = new Date().toISOString();
-        }
+        const patch = statusPatch(status, o);
         const { error } = await supabase.from("orders").update(patch).eq("id", o.id);
         if (error) alert("Erreur lors du changement de statut : " + error.message);
         load();
       },
       updateTime: async (field, timeStr) => {
-        const [hours, minutes] = timeStr.split(':');
-        const date = new Date(o.created_at); // use order creation date as base
-        date.setHours(parseInt(hours, 10));
-        date.setMinutes(parseInt(minutes, 10));
-        const { error } = await supabase.from("orders").update({ [field]: date.toISOString() }).eq("id", o.id);
+        const current = o[field];
+        if (!current || !timeStr) return;
+        const { error } = await supabase.from("orders").update({ [field]: withTime(current, timeStr) }).eq("id", o.id);
         if (error) alert("Erreur lors de la mise à jour de l'heure : " + error.message);
         load();
       },
@@ -327,6 +321,8 @@ function AdminCoursesPageInner() {
           );
         }
       )
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "navettes" }, () => load())
       .subscribe();
 
     return () => {
@@ -572,11 +568,11 @@ function AdminCoursesPageInner() {
                       <div className="flex items-center gap-2">
                         {c.type === "commande" && (
                           <select
-                            value={c.status}
+                            value={normalizeStatus(c.status)}
                             onChange={(e) => c.updateStatus?.(e.target.value)}
                             className="rounded-md bg-paper px-2 py-1.5 text-[11px] font-semibold text-ink outline-none"
                           >
-                            {["assigned", "picked_up", "livree"].map((status) => (
+                            {["assigned", "driver_accepted", "picked_up", "livree"].map((status) => (
                               <option key={status} value={status}>{STATUS_DISPLAY[status] ?? status}</option>
                             ))}
                           </select>
