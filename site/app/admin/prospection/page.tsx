@@ -1,257 +1,259 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { AdminPage } from "@/components/dashboard/ui";
-import { SECTORS } from "@/lib/prospection/sirene";
 
 type Status = "a_contacter" | "contacte" | "interesse" | "pas_interesse" | "client";
+type Filter = Status | "all" | "repondu";
 
-type Prospect = {
-  id: string;
-  name: string;
-  city: string | null;
+type Contact = {
+  email: string;
+  name: string | null;
+  category: string | null;
+  phone: string | null;
+  website: string | null;
   postcode: string | null;
-  department: string | null;
-  sector: string;
-  siret: string;
-  need: string | null;
+  city: string | null;
   status: Status;
   notes: string | null;
-  batch_week: string;
-  contacted_at: string | null;
-  website: string | null;
-  email: string | null;
-  mail_status: "aucun" | "brouillon" | "envoye" | "pas_d_email";
-  mail_subject: string | null;
-  mail_body: string | null;
   sent_at: string | null;
-  send_at: string | null;
+  replied_at: string | null;
 };
 
-const STATUSES: { key: Status | "all"; label: string }[] = [
+type Reply = {
+  message_id: string;
+  email: string;
+  from_address: string;
+  received_at: string;
+  subject: string | null;
+  excerpt: string | null;
+  stop: boolean;
+  handled: boolean;
+};
+
+const STATUSES: { key: Status; label: string }[] = [
   { key: "a_contacter", label: "À contacter" },
   { key: "contacte", label: "Contactés" },
   { key: "interesse", label: "Intéressés" },
   { key: "client", label: "Clients" },
   { key: "pas_interesse", label: "Pas intéressés" },
+];
+const FILTERS: { key: Filter; label: string }[] = [
+  { key: "contacte", label: "Contactés" },
+  { key: "repondu", label: "Ont répondu" },
+  { key: "interesse", label: "Intéressés" },
+  { key: "client", label: "Clients" },
+  { key: "pas_interesse", label: "Pas intéressés" },
+  { key: "a_contacter", label: "À contacter" },
   { key: "all", label: "Tous" },
 ];
+const PAGE = 50;
 
-const sectorLabel = (key: string) => SECTORS.find((s) => s.key === key)?.label ?? key;
-const dateFr = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("fr-FR") : "—");
-const dateTimeFr = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Paris" }) : "—";
-// Valeur par défaut du champ d'heure : demain 9 h (heure locale), au format attendu par <input type="datetime-local">.
-const defaultSendAt = () => {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  d.setHours(9, 0, 0, 0);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T09:00`;
-};
+const dateTimeFr = (iso: string) =>
+  new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Paris" });
 
 export default function AdminProspectionPage() {
   const supabase = useMemo(() => createClient(), []);
-  const [rows, setRows] = useState<Prospect[]>([]);
-  const [status, setStatus] = useState<Status | "all">("a_contacter");
-  const [sector, setSector] = useState<string>("all");
+  const [replies, setReplies] = useState<Reply[]>([]);
+  const [rows, setRows] = useState<Contact[]>([]);
+  const [counts, setCounts] = useState<Partial<Record<Filter, number>>>({});
+  const [filter, setFilter] = useState<Filter>("contacte");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [version, setVersion] = useState(0);
+
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
     let live = true;
-    supabase
-      .from("prospect_targets")
-      .select("id, name, city, postcode, department, sector, siret, need, status, notes, batch_week, contacted_at, website, email, mail_status, mail_subject, mail_body, sent_at, send_at")
-      .order("batch_week", { ascending: false })
-      .order("name")
-      .limit(1000)
-      .then(({ data, error }: { data: Prospect[] | null; error: { message: string } | null }) => {
-        if (!live) return;
-        if (error) setError(error.message);
-        setRows(data ?? []);
-        setLoading(false);
-      });
+    (async () => {
+      const count = (key: Filter) => {
+        const q = supabase.from("prospect_contacts").select("email", { count: "exact", head: true });
+        if (key === "all") return q;
+        return key === "repondu" ? q.not("replied_at", "is", null) : q.eq("status", key);
+      };
+      const [list, ...results] = await Promise.all([
+        supabase.from("prospect_replies").select("*").order("received_at", { ascending: false }).limit(100),
+        ...FILTERS.map((f) => count(f.key)),
+      ]);
+      if (!live) return;
+      if (list.error) setError(list.error.message);
+      setReplies((list.data ?? []) as Reply[]);
+      setCounts(Object.fromEntries(FILTERS.map((f, i) => [f.key, results[i].count ?? 0])));
+    })();
     return () => {
       live = false;
     };
-  }, [supabase]);
+  }, [supabase, version]);
 
-  const [openMail, setOpenMail] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      let q = supabase.from("prospect_contacts").select("*", { count: "exact" });
+      if (filter === "repondu") q = q.not("replied_at", "is", null);
+      else if (filter !== "all") q = q.eq("status", filter);
+      // La saisie est nettoyée : virgules et parenthèses ont un sens dans un filtre « or ».
+      const term = search.replace(/[,()%*\\]/g, " ").trim();
+      if (term) q = q.or(`name.ilike.%${term}%,email.ilike.%${term}%,city.ilike.%${term}%,category.ilike.%${term}%`);
+      const { data, count, error } = await q
+        .order("sent_at", { ascending: false, nullsFirst: false })
+        .order("email")
+        .range(page * PAGE, page * PAGE + PAGE - 1);
+      if (!live) return;
+      if (error) setError(error.message);
+      setRows((data ?? []) as Contact[]);
+      setTotal(count ?? 0);
+      setLoading(false);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [supabase, filter, search, page, version]);
 
-  function onSent(id: string, to: string, subject: string) {
-    const now = new Date().toISOString();
-    setRows((rs) =>
-      rs.map((r) =>
-        r.id === id
-          ? {
-              ...r,
-              status: r.status === "a_contacter" ? "contacte" : r.status,
-              contacted_at: now,
-              notes: [r.notes, `E-mail envoyé à ${to} : « ${subject} »`].filter(Boolean).join("\n"),
-            }
-          : r,
-      ),
-    );
-    setOpenMail(null);
-  }
-
-  async function update(id: string, patch: Partial<Prospect>) {
-    setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
-    const { error } = await supabase.from("prospect_targets").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id);
+  async function save(email: string, patch: Partial<Contact>) {
+    const { error } = await supabase.from("prospect_contacts").update(patch).eq("email", email);
     if (error) setError(error.message);
+    reload();
   }
 
-  function markContacted(p: Prospect) {
-    update(p.id, { status: "contacte", contacted_at: new Date().toISOString() });
+  async function setHandled(id: string, handled: boolean) {
+    const { error } = await supabase.from("prospect_replies").update({ handled }).eq("message_id", id);
+    if (error) setError(error.message);
+    reload();
   }
 
-  const counts = useMemo(() => {
-    const c: Record<string, number> = { all: rows.length };
-    for (const r of rows) c[r.status] = (c[r.status] ?? 0) + 1;
-    return c;
-  }, [rows]);
+  async function remove(c: Contact) {
+    if (!window.confirm(`Supprimer définitivement ${c.name ?? c.email} et ses réponses ?`)) return;
+    const { error } = await supabase.from("prospect_contacts").delete().eq("email", c.email);
+    if (error) setError(error.message);
+    reload();
+  }
 
-  const latestBatch = rows.reduce<string | null>((max, r) => (r.batch_week && (!max || r.batch_week > max) ? r.batch_week : max), null);
-
-  const visible = rows.filter(
-    (r) =>
-      (status === "all" || r.status === status) &&
-      (sector === "all" || r.sector === sector) &&
-      (!search || `${r.name} ${r.city ?? ""}`.toLowerCase().includes(search.toLowerCase())),
-  );
+  const waiting = replies.filter((r) => !r.handled).length;
 
   return (
     <AdminPage
       eyebrow="Prospection · Développement commercial"
-      title="Entreprises à démarcher"
-      actions={
-        latestBatch ? (
-          <span className="flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2 text-[12.5px] font-semibold text-white">
-            Liste du {dateFr(latestBatch)}
-          </span>
-        ) : undefined
-      }
-      subtitle="Chaque lundi, 10 nouvelles entreprises par secteur. Une entreprise n'apparaît qu'une fois : ici, on voit qui a été démarché."
+      title="Suivi de la prospection"
+      subtitle="Les mails envoyés par le Raspberry depuis contact@oneconnexion.com et les réponses reçues."
     >
       {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
+      <section className="mb-8">
+        <h2 className="mb-3 text-[15px] font-bold text-ink">
+          Réponses reçues {waiting > 0 && <span className="ml-1 rounded-full bg-accent-dark px-2 py-0.5 text-[11px] text-white">{waiting} à traiter</span>}
+        </h2>
+        {replies.length === 0 ? (
+          <p className="rounded-xl border border-line bg-white p-5 text-sm text-muted">Aucune réponse enregistrée pour le moment.</p>
+        ) : (
+          <div className="space-y-3">
+            {replies.map((r) => (
+              <article key={r.message_id} className={`rounded-xl border border-line bg-white p-5 ${r.handled ? "opacity-60" : ""}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[13.5px] font-bold text-ink">{r.from_address}</span>
+                    {r.stop && <span className="rounded-full bg-red-50 px-2.5 py-1 text-[10.5px] font-semibold text-red-700">STOP</span>}
+                  </div>
+                  <span className="font-mono text-[11px] text-label">{dateTimeFr(r.received_at)}</span>
+                </div>
+                <p className="mt-2 text-[13px] font-semibold text-ink">{r.subject}</p>
+                <p className="mt-1 whitespace-pre-line text-[13px] text-muted">{r.excerpt}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <a href={`mailto:${r.from_address}?subject=${encodeURIComponent(`Re: ${r.subject ?? ""}`)}`} className="rounded-lg bg-accent-dark px-3 py-2 text-[12px] font-semibold text-white hover:bg-accent hover:text-white">
+                    Répondre
+                  </a>
+                  {!r.stop && (
+                    <button type="button" onClick={() => save(r.email, { status: "interesse" })} className="rounded-lg border border-line bg-white px-3 py-2 text-[12px] font-semibold text-ink hover:bg-paper">
+                      Marquer intéressé
+                    </button>
+                  )}
+                  <button type="button" onClick={() => setHandled(r.message_id, !r.handled)} className="rounded-lg border border-line bg-white px-3 py-2 text-[12px] font-semibold text-ink hover:bg-paper">
+                    {r.handled ? "Remettre à traiter" : "Traitée"}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
       <div className="mb-4 flex flex-wrap gap-2">
-        {STATUSES.map((s) => (
+        {FILTERS.map((f) => (
           <button
-            key={s.key}
+            key={f.key}
             type="button"
-            onClick={() => setStatus(s.key)}
-            className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${status === s.key ? "bg-accent-dark text-white" : "border border-line bg-white text-muted hover:text-ink"}`}
+            onClick={() => {
+              setFilter(f.key);
+              setPage(0);
+            }}
+            className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${filter === f.key ? "bg-accent-dark text-white" : "border border-line bg-white text-muted hover:text-ink"}`}
           >
-            {s.label}
-            <span className={`rounded-full px-1.5 py-0.5 text-[10.5px] ${status === s.key ? "bg-white/20" : "bg-paper"}`}>{counts[s.key] ?? 0}</span>
+            {f.label}
+            <span className={`rounded-full px-1.5 py-0.5 text-[10.5px] ${filter === f.key ? "bg-white/20" : "bg-paper"}`}>{counts[f.key] ?? 0}</span>
           </button>
         ))}
       </div>
 
-      <div className="mb-6 flex flex-wrap gap-3">
-        <select value={sector} onChange={(e) => setSector(e.target.value)} className="rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink">
-          <option value="all">Tous les secteurs</option>
-          {SECTORS.map((s) => (
-            <option key={s.key} value={s.key}>{s.label}</option>
-          ))}
-        </select>
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Rechercher une entreprise ou une ville"
-          className="min-w-[220px] flex-1 rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
-        />
-      </div>
+      <input
+        value={search}
+        onChange={(e) => {
+          setSearch(e.target.value);
+          setPage(0);
+        }}
+        placeholder="Rechercher une entreprise, une adresse, une ville ou un métier"
+        className="mb-6 w-full rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
+      />
 
       {loading ? (
         <p className="text-muted">Chargement…</p>
-      ) : visible.length === 0 ? (
-        <p className="text-muted">Aucune entreprise dans cette liste. La prochaine liste arrive lundi.</p>
+      ) : rows.length === 0 ? (
+        <p className="text-muted">Aucun contact dans cette liste.</p>
       ) : (
         <div className="space-y-3">
-          {visible.map((p) => (
-            <div key={p.id} className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+          {rows.map((c) => (
+            <div key={c.email} className="rounded-xl border border-line bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[13.5px] font-bold uppercase text-ink">{p.name}</span>
-    <span className={`rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${
-      p.mail_status === "envoye" ? "bg-green-50 text-green-700"
-      : p.mail_status === "brouillon" ? "bg-amber-50 text-amber-800"
-      : "bg-paper text-muted"}`}>
-      {p.mail_status === "envoye" ? `Envoyé le ${dateFr(p.sent_at)}`
-        : p.mail_status === "brouillon" ? `Programmé le ${dateTimeFr(p.send_at)}`
-        : p.mail_status === "pas_d_email" ? "Sans adresse : à traiter à la main"
-        : "Non préparé"}
-    </span>
+                  <div className="text-[13.5px] font-bold text-ink">{c.name ?? c.email}</div>
+                  <div className="mt-1 font-mono text-[11px] uppercase text-label">
+                    {[c.category, `${c.postcode ?? ""} ${c.city ?? ""}`.trim()].filter(Boolean).join(" · ")}
                   </div>
-                  <div className="mt-1 font-mono text-[11px] text-label uppercase">
-                    {p.postcode} {p.city} · {sectorLabel(p.sector)} · SIRET {p.siret}
-                  </div>
-                  {p.need && <p className="mt-2 text-[13px] font-medium text-ink">{p.need}</p>}
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                    {p.website && (
-                      <a href={p.website} target="_blank" rel="noreferrer" className="font-semibold text-accent-dark underline">
-                        Site
-                      </a>
+                    <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[10.5px] font-semibold text-accent-dark">{c.email}</span>
+                    {c.phone && <span className="text-muted">{c.phone.replace(/^'/, "")}</span>}
+                    {c.website && /^https?:\/\//i.test(c.website) && (
+                      <a href={c.website} target="_blank" rel="noreferrer" className="font-semibold text-accent-dark underline">Site</a>
                     )}
-                    {p.email ? <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[10.5px] font-semibold text-accent-dark">{p.email}</span> : <span className="text-muted">Adresse générique non trouvée</span>}
                   </div>
-                  {p.mail_status === "brouillon" && p.mail_body && (
-                    <details className="mt-2 text-sm">
-                      <summary className="cursor-pointer font-semibold text-ink">Voir le mail prévu</summary>
-                      <p className="mt-2 font-semibold">Objet : {p.mail_subject}</p>
-                      <p className="mt-1 whitespace-pre-line text-muted">{p.mail_body}</p>
-                    </details>
-                  )}
                   <div className="mt-2 text-xs text-muted">
-                    Liste du {dateFr(p.batch_week)}
-                    {p.contacted_at && <> · Démarché le {dateFr(p.contacted_at)}</>}
+                    {c.sent_at ? `Mail envoyé le ${dateTimeFr(c.sent_at)}` : c.status === "a_contacter" ? "Pas encore envoyé" : "Contacté"}
+                    {c.replied_at && <> · A répondu le {dateTimeFr(c.replied_at)}</>}
                   </div>
                 </div>
                 <div className="flex w-full flex-col gap-2 sm:w-[190px]">
-                  <button
-                    type="button"
-                    onClick={() => setOpenMail(openMail === p.id ? null : p.id)}
-                    className="rounded-lg border border-line bg-white px-3 py-2 text-[12px] font-semibold text-ink hover:bg-paper"
-                  >
-                    {openMail === p.id ? "Fermer" : "Envoyer un e-mail"}
-                  </button>
-                  {p.status === "a_contacter" && (
-                    <button type="button" onClick={() => markContacted(p)} className="rounded-lg bg-accent-dark px-3 py-2 text-[12px] font-semibold text-white hover:bg-accent hover:text-white">
-                      Marquer démarché
-                    </button>
-                  )}
                   <select
-                    value={p.status}
-                    onChange={(e) => update(p.id, { status: e.target.value as Status })}
+                    value={c.status}
+                    onChange={(e) => save(c.email, { status: e.target.value as Status })}
                     className="rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
                     aria-label="Statut"
                   >
-                    {STATUSES.filter((s) => s.key !== "all").map((s) => (
+                    {STATUSES.map((s) => (
                       <option key={s.key} value={s.key}>{s.label}</option>
                     ))}
                   </select>
+                  <button type="button" onClick={() => remove(c)} className="text-[11.5px] font-semibold text-muted underline hover:text-red-700">
+                    Supprimer
+                  </button>
                 </div>
               </div>
-              {openMail === p.id && (
-                <MailForm
-                  prospect={p}
-                  onSent={(to, subject) => onSent(p.id, to, subject)}
-                  onScheduled={(patch) => {
-                    update(p.id, patch);
-                    setOpenMail(null);
-                  }}
-                />
-              )}
               <textarea
-                defaultValue={p.notes ?? ""}
+                defaultValue={c.notes ?? ""}
                 onBlur={(e) => {
-                  if (e.target.value !== (p.notes ?? "")) update(p.id, { notes: e.target.value });
+                  if (e.target.value !== (c.notes ?? "")) save(c.email, { notes: e.target.value });
                 }}
                 placeholder="Notes (qui, quand, ce qui a été dit)"
                 rows={2}
@@ -259,123 +261,15 @@ export default function AdminProspectionPage() {
               />
             </div>
           ))}
+          {total > PAGE && (
+            <div className="flex items-center justify-between text-[12.5px] font-semibold text-ink">
+              <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)} className="rounded-lg border border-line bg-white px-4 py-2 disabled:opacity-40">Précédent</button>
+              <span className="text-muted">Page {page + 1} sur {Math.ceil(total / PAGE)}</span>
+              <button type="button" disabled={(page + 1) * PAGE >= total} onClick={() => setPage(page + 1)} className="rounded-lg border border-line bg-white px-4 py-2 disabled:opacity-40">Suivant</button>
+            </div>
+          )}
         </div>
       )}
     </AdminPage>
-  );
-}
-
-function MailForm({
-  prospect,
-  onSent,
-  onScheduled,
-}: {
-  prospect: Prospect;
-  onSent: (to: string, subject: string) => void;
-  onScheduled: (patch: Partial<Prospect>) => void;
-}) {
-  const [to, setTo] = useState(prospect.email ?? "");
-  const [sendAt, setSendAt] = useState(defaultSendAt);
-  const [contact, setContact] = useState("");
-  const [subject, setSubject] = useState(`${prospect.name} : une course dédiée à ${prospect.city ?? "Paris"}`);
-  const [body, setBody] = useState(
-    `${prospect.need ?? ""}
-
-Un coursier dédié peut venir chercher votre envoi et le remettre en main propre, avec preuve de remise.
-
-Nous pouvons aussi mettre en place une navette à heure fixe, avec un compte entreprise. Répondez à ce mail et nous vous rappelons.`,
-  );
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  function schedule() {
-    const when = new Date(sendAt);
-    if (Number.isNaN(when.getTime()) || when.getTime() <= Date.now()) {
-      setError("Choisissez une heure d'envoi dans le futur.");
-      return;
-    }
-    setError(null);
-    onScheduled({
-      email: to.trim(),
-      mail_subject: subject.trim(),
-      mail_body: body,
-      mail_status: "brouillon",
-      send_at: when.toISOString(),
-    });
-  }
-
-  async function send() {
-    setSending(true);
-    setError(null);
-    const res = await fetch("/api/admin/prospects/send", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: prospect.id, to, subject, body, contact }),
-    });
-    const data = (await res.json().catch(() => ({}))) as { error?: string };
-    setSending(false);
-    if (!res.ok) {
-      setError(data.error ?? "L'envoi a échoué.");
-      return;
-    }
-    onSent(to.trim(), subject.trim());
-  }
-
-  return (
-    <div className="mt-4 space-y-2 rounded-lg border border-line bg-paper p-4">
-      <input
-        value={to}
-        onChange={(e) => setTo(e.target.value)}
-        placeholder="Adresse e-mail de l'entreprise (ex. contact@...)"
-        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
-      />
-      <input
-        value={contact}
-        onChange={(e) => setContact(e.target.value)}
-        placeholder="Civilité et nom du contact (facultatif, ex. Madame Duval)"
-        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
-      />
-      <input
-        value={subject}
-        onChange={(e) => setSubject(e.target.value)}
-        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
-      />
-      <textarea
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-        rows={8}
-        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
-      />
-      <p className="text-xs text-muted">
-        Le bouton « Commander une course », la signature et la mention de désinscription sont ajoutés automatiquement.
-      </p>
-      {error && <p className="text-sm text-red-700">{error}</p>}
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="text-[12px] font-semibold text-ink" htmlFor={`send-at-${prospect.id}`}>Envoyer le</label>
-        <input
-          id={`send-at-${prospect.id}`}
-          type="datetime-local"
-          value={sendAt}
-          onChange={(e) => setSendAt(e.target.value)}
-          className="rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink"
-        />
-        <button
-          type="button"
-          onClick={schedule}
-          disabled={!to.trim() || !subject.trim() || !body.trim() || !sendAt}
-          className="rounded-lg border border-line bg-white px-4 py-2 text-[12px] font-semibold text-ink hover:bg-paper disabled:opacity-40"
-        >
-          Programmer l&apos;envoi
-        </button>
-        <button
-          type="button"
-          onClick={send}
-          disabled={sending || !to.trim() || !subject.trim() || !body.trim()}
-          className="rounded-lg bg-accent-dark px-4 py-2 text-[12px] font-semibold text-white hover:bg-accent hover:text-white disabled:opacity-40"
-        >
-          {sending ? "Envoi…" : "Envoyer maintenant"}
-        </button>
-      </div>
-    </div>
   );
 }
