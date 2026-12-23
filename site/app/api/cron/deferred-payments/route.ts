@@ -2,6 +2,8 @@ import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { vatRateId } from '@/lib/stripe-vat';
 import { orderRouteLabel } from '@/lib/order-route';
+import { partyForOrder } from '@/lib/deliver-order-invoice';
+import { sendPaymentReminderEmail } from '@/lib/payment-reminder-email';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_placeholder');
 
@@ -28,6 +30,51 @@ export async function GET(req: Request) {
 
   const taxRate = (orders ?? []).length ? await vatRateId(stripe) : null;
   const results: { order: string; ok: boolean; detail?: string }[] = [];
+
+  // Rappel la veille de l'échéance. Le cron tournant une fois par jour, une course n'est vue qu'un jour :
+  // un seul e-mail par course.
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const { data: reminders } = await supabase
+    .from('orders')
+    .select('*')
+    .eq('billing_status', 'a_debiter')
+    .eq('payment_due_date', tomorrow);
+  // Un e-mail par client, qui liste toutes ses courses arrivant à échéance demain.
+  const byClient = new Map<string, { name: string; orders: { trackingCode: string; amount?: number | string | null }[] }>();
+  for (const o of reminders ?? []) {
+    const ref = o.tracking_code || o.id;
+    if (CANCELLED.includes(o.status)) continue;
+    try {
+      const party = await partyForOrder(supabase, o);
+      const email = party.email?.trim().toLowerCase();
+      if (!email) {
+        results.push({ order: ref, ok: false, detail: 'rappel : e-mail client manquant' });
+        continue;
+      }
+      const group = byClient.get(email) ?? { name: party.name, orders: [] };
+      group.orders.push({ trackingCode: ref, amount: o.amount_due });
+      byClient.set(email, group);
+    } catch (err: any) {
+      console.error('Payment reminder error', ref, err);
+      results.push({ order: ref, ok: false, detail: `rappel : ${err.message}` });
+    }
+  }
+  for (const [email, group] of byClient) {
+    try {
+      const sent = await sendPaymentReminderEmail({
+        to: email,
+        name: group.name,
+        orders: group.orders,
+        dueDate: tomorrow.split('-').reverse().join('/'),
+      });
+      for (const o of group.orders) {
+        results.push({ order: o.trackingCode, ok: sent, detail: sent ? 'rappel envoyé' : 'rappel non envoyé' });
+      }
+    } catch (err: any) {
+      console.error('Payment reminder error', email, err);
+      for (const o of group.orders) results.push({ order: o.trackingCode, ok: false, detail: `rappel : ${err.message}` });
+    }
+  }
 
   // Virements : la facture est partie à la commande, échéance J+30. On annule la facture si la
   // course a été annulée, et on signale 'en_retard' si rien n'est arrivé à l'échéance.
