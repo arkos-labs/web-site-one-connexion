@@ -21,10 +21,10 @@ function CopyRow({ label, value, strong }: { label: string; value: string; stron
     }
   };
   return (
-    <div className="flex items-center justify-between gap-4 px-4 py-3">
+    <div className="flex items-center justify-between gap-4 px-4 py-2">
       <div className="min-w-0">
         <div className="text-[11px] font-medium text-muted">{label}</div>
-        <div className={`mt-0.5 break-all font-mono text-[13px] ${strong ? "font-bold text-ink" : "text-ink"}`}>{value}</div>
+        <div className={`mt-0.5 break-all text-[14px] ${strong ? "font-bold text-ink" : "text-ink"}`}>{value}</div>
       </div>
       <button
         type="button"
@@ -50,7 +50,7 @@ export default function VirementPanel({ reference, amountTTC, dueDate }: { refer
   if (!bank) return null;
   const montant = amountTTC.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
   return (
-    <section className="flex flex-col gap-5 text-ink">
+    <section className="flex flex-col gap-4 text-ink">
       <div>
         <p className="text-[13px] leading-relaxed text-muted">
           Faites un virement depuis votre banque, sans frais. Indiquez la référence ci-dessous pour que nous retrouvions votre règlement.
@@ -72,16 +72,14 @@ export default function VirementPanel({ reference, amountTTC, dueDate }: { refer
         )}
       </div>
 
-      <div className="divide-y divide-line overflow-hidden rounded-[4px] border border-line bg-white">
+      <div className="divide-y divide-line border-y border-line">
         <CopyRow label="Référence à indiquer" value={reference} strong />
         <CopyRow label="Bénéficiaire" value={bank.holder} />
         <CopyRow label="IBAN" value={bank.iban} />
         {bank.bic && <CopyRow label="BIC" value={bank.bic} />}
       </div>
 
-      <p className="text-[12px] leading-relaxed text-muted">
-        Le virement doit provenir du compte de votre société, au nom de votre société.
-      </p>
+
     </section>
   );
 }

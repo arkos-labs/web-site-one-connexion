@@ -68,11 +68,19 @@ export default function FacturesPage() {
 
         const { data } = await supabase
           .from("invoices")
-          .select("id, invoice_number, billing_period_start, status, total_amount, pdf_url, hosted_invoice_url, invoice_items(count)")
+          .select("id, invoice_number, billing_period_start, status, total_amount, pdf_url, hosted_invoice_url, invoice_items(count, order_id, orders(tracking_code))")
           .eq("client_id", user.id)
           .order("billing_period_start", { ascending: false });
 
-        setRows(data || []);
+        setRows(
+          (data || []).map((r: any) => ({
+            ...r,
+            // En démo, la course est imbriquée dans `orders` ; en production, seul order_id est renvoyé.
+            courseCodes: (r.invoice_items || [])
+              .map((i: any) => i.orders?.tracking_code)
+              .filter(Boolean),
+          }))
+        );
 
         // Factures Stripe par course (payée par carte, à 30 jours, ou à régler) : visibles une fois la
         // course livrée, ou dès la commande pour un virement (la facture est partie avec l'IBAN).
@@ -116,6 +124,7 @@ export default function FacturesPage() {
           dueDate: null as string | null,
           pdfUrl: (r.pdf_url as string | null) ?? null,
           payUrl: (r.hosted_invoice_url as string | null) ?? null,
+          courseCodes: (r.courseCodes as string[] | undefined) ?? [],
         })),
         ...orderRows.map((o) => ({
           id: o.id as string,
@@ -170,7 +179,7 @@ export default function FacturesPage() {
     );
 
   // Règlement par virement : panneau latéral avec les coordonnées à copier, sans changer de page.
-  const [virement, setVirement] = useState<{ reference: string; amount: number } | null>(null);
+  const [virement, setVirement] = useState<{ reference: string; amount: number; courseCodes: string[] } | null>(null);
 
   // Règlement par carte : ouvre directement la facture Stripe (même onglet).
   const payByCard = async (invoice: { id: string; href: string; payUrl: string | null }) => {
@@ -196,12 +205,12 @@ export default function FacturesPage() {
     window.location.href = invoice.href;
   };
 
-  const ReglementActions = ({ invoice }: { invoice: { id: string; number: string; amount: number; href: string; status: string; pdfUrl: string | null; payUrl: string | null } }) =>
+  const ReglementActions = ({ invoice }: { invoice: { id: string; number: string; amount: number; href: string; status: string; pdfUrl: string | null; payUrl: string | null; courseCodes?: string[] } }) =>
     !["payee", "rembourse", "en_cours", "emission", "envoi", "retenue"].includes(invoice.status) ? (
       <div className="mt-1.5 flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={(e) => { e.stopPropagation(); setVirement({ reference: invoice.number, amount: invoice.amount }); }}
+          onClick={(e) => { e.stopPropagation(); setVirement({ reference: invoice.number, amount: invoice.amount, courseCodes: invoice.courseCodes ?? [] }); }}
           className="rounded-[4px] bg-ink px-2.5 py-1 text-[12px] font-bold text-white hover:bg-ink/80"
         >
           Règlement par virement
@@ -362,7 +371,7 @@ export default function FacturesPage() {
             role="dialog"
             aria-label="Règlement par virement"
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-md flex-col gap-6 overflow-y-auto bg-white p-7 shadow-2xl"
+            className="flex h-full w-full max-w-md flex-col gap-4 overflow-hidden bg-white p-6 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
               <div>
@@ -373,6 +382,16 @@ export default function FacturesPage() {
                 <X size={18} />
               </button>
             </div>
+            {(virement.courseCodes ?? []).length > 0 && (
+              <div className="border-b border-line pb-4">
+                <p className="text-[11px] font-medium text-muted">Courses incluses dans cette facture</p>
+                <ul className="mt-2 space-y-1 text-[14px] text-ink">
+                  {virement.courseCodes.map((code) => (
+                    <li key={code}>{code}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <VirementPanel reference={virement.reference} amountTTC={virement.amount} />
           </aside>
         </div>
