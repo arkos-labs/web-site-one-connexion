@@ -2001,6 +2001,107 @@ export const GUIDES: Guide[] = [
     service: { href: "/services/livraison-e-commerce", label: "Livraison e-commerce" },
     published: "2026-12-18",
   },
+  {
+    slug: "commander-un-coursier-paris",
+    title: "Commander un coursier à Paris : étapes, délais et prix",
+    h1: "Commander un coursier à Paris : étapes, délais et prix",
+    seoTitle: "Commander un coursier à Paris : étapes et délais",
+    description:
+      "Comment commander un coursier à Paris : informations à préparer, choix de la formule, prix par zone, délai d'enlèvement et suivi de la course.",
+    summary:
+      "Les étapes pour commander un coursier à Paris et en Île-de-France : ce qu'il faut préparer, la formule à choisir et le prix à attendre.",
+    intro:
+      "Commander un coursier à Paris prend quelques minutes, à condition de savoir quelles informations préparer avant de valider. Une adresse incomplète ou un colis non prêt font perdre plus de temps que le trajet lui-même. Ce guide décrit les étapes, de la demande au suivi de la course, avec les prix et délais tels qu'ils figurent sur le site.",
+    sections: [
+      {
+        heading: "Préparer la course avant de commander",
+        paragraphs: [
+          "Avant de saisir la commande, rassemblez les informations que le coursier utilisera sur place. Une adresse précise et un contact joignable évitent les allers-retours.",
+        ],
+        list: [
+          "l'adresse exacte d'enlèvement, avec le bâtiment, l'étage et le code d'accès si besoin ;",
+          "l'adresse de livraison, avec le nom de la personne qui doit recevoir l'envoi ;",
+          "un numéro de téléphone joignable pour l'enlèvement et pour la remise ;",
+          "le poids du colis : 18 kg au maximum par course, au-delà la commande est répartie sur plusieurs courses ;",
+          "la nature de l'envoi, si le colis est fragile ou de valeur, ou si la remise doit se faire en main propre.",
+        ],
+      },
+      {
+        heading: "Choisir la zone et la formule",
+        paragraphs: [
+          "Le prix dépend de la zone où se trouvent les adresses et du délai choisi. Les montants ci-dessous sont TTC, TVA à 20 % comprise. À Paris, la course commence à 28 € TTC. En petite couronne (92, 93, 94), elle commence à 39 € TTC jusqu'à 8 km, puis 2 € TTC par kilomètre supplémentaire. En grande couronne (77, 78, 91, 95), elle commence à 59 € TTC.",
+          "Trois formules existent. La formule Normal part dans un délai de 3 h, Urgent de 1 h 30 et Super de 1 h. Le délai court à partir de la remise du colis au coursier, et non à partir du moment où vous validez la commande.",
+        ],
+        table: {
+          head: ["Formule", "Délai", "Prix Paris TTC"],
+          rows: [
+            ["Normal", "3 h", "28 €"],
+            ["Urgent", "1 h 30", "42 €"],
+            ["Super", "1 h", "56 €"],
+          ],
+          note: "Prix de base à Paris, indiqués sur la grille. Le prix exact de votre course s'affiche avant la validation.",
+        },
+      },
+      {
+        heading: "Passer la commande étape par étape",
+        paragraphs: [
+          "La commande se fait en ligne, course par course, sans compte. Si vous expédiez régulièrement, un compte entreprise, ouvert immédiatement, regroupe toutes vos courses au même endroit.",
+        ],
+        list: [
+          "saisir l'adresse d'enlèvement et l'adresse de livraison ;",
+          "indiquer le poids, la nature de l'envoi et le contact sur place ;",
+          "choisir la formule Normal, Urgent ou Super ;",
+          "vérifier le prix affiché avant de valider ;",
+          "suivre la course en ligne, de la prise en charge à la remise.",
+        ],
+      },
+      {
+        heading: "Quels délais attendre le jour de la course",
+        paragraphs: [
+          "Le service fonctionne 7 jours sur 7, de 8h à 23h. L'enlèvement a lieu en moins de 45 minutes, sous réserve de disponibilité des coursiers. Ce délai ne couvre pas la livraison : celle-ci dépend de la formule choisie et de la distance.",
+          "Pour une échéance stricte, commandez au plus tôt et ne promettez pas de délai à votre client avant d'avoir la confirmation de prise en charge. Si l'heure limite est fixe, comme un dépôt au greffe, vérifiez à l'avance que la course est réaliste en appelant l'équipe.",
+        ],
+      },
+      {
+        heading: "Les erreurs qui allongent la course",
+        paragraphs: [
+          "Les retards viennent rarement du trajet. Ils viennent surtout d'une information manquante au moment de la commande : une adresse sans étage, un destinataire absent sans consigne, un colis qui n'est pas prêt quand le coursier arrive.",
+          "Autre erreur fréquente : commander plusieurs courses pour des envois vers la même adresse. Regroupez-les dans une seule commande lorsque le poids le permet, cela réduit le coût total et simplifie la remise.",
+        ],
+      },
+      {
+        heading: "Suivi de la course et preuve de remise",
+        paragraphs: [
+          "Chaque course est suivie en ligne. L'heure de remise et le nom du destinataire sont consignés pendant la course, ce qui sert de preuve en cas de contestation. Pour classer ces preuves, le guide sur l'[archivage des preuves de livraison](/guides/archiver-preuves-de-livraison-bons-de-remise) donne une méthode simple.",
+          "Pour comparer le prix d'une course selon la distance, consultez le guide [tarif d'un coursier express en Île-de-France](/guides/tarif-coursier-express-ile-de-france) et la [grille tarifaire](/tarifs).",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Faut-il créer un compte pour commander un coursier ?",
+        answer:
+          "Non. Vous pouvez commander course par course. Un compte entreprise, ouvert immédiatement, sert si vous expédiez régulièrement et voulez suivre toutes vos courses au même endroit.",
+      },
+      {
+        question: "Quel est le délai d'enlèvement à Paris ?",
+        answer:
+          "L'enlèvement a lieu en moins de 45 minutes, sous réserve de disponibilité, du lundi au dimanche de 8h à 23h. Le délai de livraison dépend ensuite de la formule choisie : Normal (3 h), Urgent (1 h 30) ou Super (1 h).",
+      },
+      {
+        question: "Quel poids maximum pour une course ?",
+        answer:
+          "18 kg au maximum par course. Au-delà, la commande est répartie sur plusieurs courses. Pour un envoi très volumineux, un coursier à deux-roues n'est pas adapté.",
+      },
+      {
+        question: "Le prix est-il connu avant la commande ?",
+        answer:
+          "Oui. Le prix de votre course s'affiche avant la validation, en fonction de la zone, de la distance et de la formule choisie. Les tarifs de base sont sur la [grille tarifaire](/tarifs).",
+      },
+    ],
+    service: { href: "/services/coursier-express-paris", label: "Coursier express Paris" },
+    published: "2026-12-24",
+  },
 ];
 
 
