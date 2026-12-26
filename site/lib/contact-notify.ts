@@ -50,7 +50,6 @@ ${msg.company ? `<p style="margin:0;"><strong>Entreprise :</strong> ${escapeHtml
 <td style="padding:20px 0 0;vertical-align:middle;width:96px;"><img src="cid:logo" width="72" height="21" alt="ONE CONNEXION" style="display:block;border:0;height:auto;"></td>
 <td style="padding:20px 0 0 18px;vertical-align:middle;border-left:3px solid #ed5518;"><p style="margin:0;font-weight:700;color:#0E0F10;font-size:14px;">ONE CONNEXION</p><p style="margin:2px 0 0;font-size:12px;color:#6b6a67;">Coursier et livraison express à Paris</p></td>
 </tr></table>
-<p style="margin:14px 0 0;font-size:12px;color:#888888;">Message enregistré dans la base (contact_messages).</p>
 </td></tr></table></body></html>`,
       }),
       signal: AbortSignal.timeout(8000),
