@@ -39,14 +39,15 @@ function CopyRow({ label, value, strong }: { label: string; value: string; stron
   );
 }
 
-export default function VirementPanel({ reference, amountTTC, dueDate }: { reference: string; amountTTC: number; dueDate?: string | null }) {
-  const [bank, setBank] = useState<Bank | null>(null);
+export default function VirementPanel({ reference, amountTTC, dueDate, bankDetails }: { reference: string; amountTTC: number; dueDate?: string | null; bankDetails?: Bank }) {
+  const [bank, setBank] = useState<Bank | null>(bankDetails ?? null);
   useEffect(() => {
+    if (bankDetails) return;
     fetch("/api/bank-details")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => d && d.iban && setBank({ holder: d.holder, iban: d.iban, bic: d.bic }))
       .catch(() => {});
-  }, []);
+  }, [bankDetails]);
   if (!bank) return null;
   const montant = amountTTC.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
   return (

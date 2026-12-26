@@ -1,13 +1,36 @@
 import Stripe from 'stripe';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { vatRateId } from '@/lib/stripe-vat';
 import { orderRouteLabel } from '@/lib/order-route';
 import { partyForOrder } from '@/lib/deliver-order-invoice';
 import { sendPaymentReminderEmail } from '@/lib/payment-reminder-email';
+import { virementUrl } from '@/lib/virement-link';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_placeholder');
 
 const CANCELLED = ['annulee', 'cancelled'];
+
+// Rappel d'une course réglée par virement, avec le bouton vers ses informations de virement.
+async function remindTransfer(supabase: SupabaseClient, o: any, when: string) {
+  const ref = o.tracking_code || o.id;
+  try {
+    const party = await partyForOrder(supabase, o);
+    const email = party.email?.trim().toLowerCase();
+    if (!email) return { order: ref, ok: false, detail: 'rappel virement : e-mail client manquant' };
+    const sent = await sendPaymentReminderEmail({
+      to: email,
+      name: party.name,
+      orders: [{ trackingCode: ref, amount: o.amount_due }],
+      dueDate: String(o.payment_due_date).split('-').reverse().join('/'),
+      virementUrl: virementUrl(o.id),
+      when,
+    });
+    return { order: ref, ok: sent, detail: sent ? 'rappel virement envoyé' : 'rappel virement non envoyé' };
+  } catch (err: any) {
+    console.error('Transfer reminder error', ref, err);
+    return { order: ref, ok: false, detail: `rappel virement : ${err.message}` };
+  }
+}
 
 // Appelée chaque jour : prélève le moyen de paiement enregistré (carte ou RIB/SEPA) des pros
 // « fin de mois » dont la commande a 30 jours. Une facture Stripe (TVA 20 %) est émise et payée.
@@ -19,6 +42,24 @@ export async function GET(req: Request) {
 
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
   const today = new Date().toISOString().slice(0, 10);
+
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+  // ?rappel=<code de suivi> : envoie seulement le rappel de cette course par virement (échéance
+  // aujourd'hui ou demain), sans lancer les prélèvements.
+  const only = new URL(req.url).searchParams.get('rappel');
+  if (only !== null) {
+    const { data: o } = await supabase
+      .from('orders')
+      .select('*')
+      .eq('tracking_code', only)
+      .eq('billing_status', 'virement_attendu')
+      .in('payment_due_date', [today, tomorrow])
+      .maybeSingle();
+    if (!o || CANCELLED.includes(o.status)) return Response.json({ error: 'Aucun rappel à envoyer pour cette course.' }, { status: 404 });
+    const result = await remindTransfer(supabase, o, o.payment_due_date === today ? "aujourd'hui" : 'demain');
+    return Response.json(result, { status: result.ok ? 200 : 502 });
+  }
 
   const { data: orders, error } = await supabase
     .from('orders')
@@ -33,7 +74,6 @@ export async function GET(req: Request) {
 
   // Rappel la veille de l'échéance. Le cron tournant une fois par jour, une course n'est vue qu'un jour :
   // un seul e-mail par course.
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   const { data: reminders } = await supabase
     .from('orders')
     .select('*')
@@ -74,6 +114,16 @@ export async function GET(req: Request) {
       console.error('Payment reminder error', email, err);
       for (const o of group.orders) results.push({ order: o.trackingCode, ok: false, detail: `rappel : ${err.message}` });
     }
+  }
+
+  // Même rappel la veille pour les courses réglées par virement.
+  const { data: transferReminders } = await supabase
+    .from('orders')
+    .select('*')
+    .eq('billing_status', 'virement_attendu')
+    .eq('payment_due_date', tomorrow);
+  for (const o of transferReminders ?? []) {
+    if (!CANCELLED.includes(o.status)) results.push(await remindTransfer(supabase, o, 'demain'));
   }
 
   // Virements : la facture est partie à la commande, échéance J+30. On annule la facture si la
