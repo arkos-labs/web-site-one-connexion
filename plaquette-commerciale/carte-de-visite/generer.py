@@ -84,6 +84,7 @@ textes = ''.join([
  texte('VOTRE PRIX EN LIGNE', 'M', 713, 1321, 904.5, 30, OR),
  texte('ONECONNEXION.COM', 'A500', 786, 1219, 971, 27, BLANC),
  texte('CONTACT@ONECONNEXION.COM', 'A500', 786, 1447, 1044, 27, BLANC)])
+slogan = texte('COMMANDER EN 1 CLIC', 'M', 911.5-350, 911.5+350, 893, 35, BLANC, f'COMMANDER EN <tspan fill="{OR}">1 CLIC</tspan>')
 icones = f'''<g fill="none" stroke="{OR}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="738" cy="958" r="20"/><ellipse cx="738" cy="958" rx="8.5" ry="20"/><path d="M718 958h40M722.500 946.500q15.500 4 31 0M722.500 969.500q15.500-4 31 0"/>
 <rect x="718" y="1016" width="41" height="30" rx="3"/><path d="M719 1019l19.500 14.500 19.500-14.500"/></g>'''
@@ -92,7 +93,7 @@ B = 3*MM; W, H = 85*MM, 55*MM
 def page(x, y, c): return f'<svg viewBox="{x-B} {y-B} {W+2*B} {H+2*B}"><rect x="{x-B-5}" y="{y-B-5}" width="{W+2*B+10}" height="{H+2*B+10}" fill="{NOIR}"/>{c}</svg>'
 faces = ''.join(f'@font-face{{font-family:{n};src:url(data:font/woff2;base64,{base64.b64encode((src/T.reader.file.name.split("/")[-1]).read_bytes()).decode()})}}' for n, T in F.items())
 (tmp/'c.html').write_text(f'<!doctype html><meta charset=utf-8><style>{faces}@page{{size:91mm 61mm;margin:0}}*{{margin:0}}svg{{display:block;width:91mm;height:61mm;break-after:page}}svg:last-child{{break-after:auto}}text{{white-space:pre}}</style>'
-  + page(0, 0, logo) + page(135, -1.6, plan+textes+qr+icones), encoding='utf-8')
+  + page(0, 0, logo+slogan) + page(135, -1.6, plan+textes+qr+icones), encoding='utf-8')
 subprocess.run(['node', '-e', f"const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://{tmp}/c.html');await p.evaluate(async()=>{{await document.fonts.ready;for(const t of document.querySelectorAll('text')){{const d=t.dataset;t.style.letterSpacing=((d.l-t.getComputedTextLength())/(d.n-1))+'px'}}}});await p.pdf({{path:'{tmp}/c.pdf',width:'91mm',height:'61mm',printBackground:true,preferCSSPageSize:true}});await b.close()}})()"], check=True)
 pdf = ici/'carte-de-visite-vistaprint.pdf'
 subprocess.run(['gs', '-q', '-o', pdf, '-sDEVICE=pdfwrite', '-dNoOutputFonts', '-dAutoFilterColorImages=false', '-dColorImageFilter=/FlateEncode', '-dDownsampleColorImages=false', tmp/'c.pdf'], check=True)
