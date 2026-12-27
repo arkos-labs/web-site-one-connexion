@@ -88,7 +88,7 @@ textes = ''.join([
  titre('VOTRE PRIX EN LIGNE', 713, 904.5, 30, OR),
  texte('ONECONNEXION.COM', 'A500', 786, 1219, 971, 27, BLANC),
  texte('CONTACT@ONECONNEXION.COM', 'A500', 786, 1447, 1044, 27, BLANC)])
-slogan = titre('COMMANDER EN 1 CLIC', 911.5, 897, 40, BLANC, 'A700', .05, 'middle', f'COMMANDER EN <tspan fill="{OR}">1 CLIC</tspan>')
+slogan = titre('VOS ENVOIS EN 1 CLIC', 911.5, 897, 40, BLANC, 'A700', .05, 'middle', f'VOS ENVOIS EN <tspan fill="{OR}">1 CLIC</tspan>')
 icones = f'''<g fill="none" stroke="{OR}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="738" cy="958" r="20"/><ellipse cx="738" cy="958" rx="8.5" ry="20"/><path d="M718 958h40M722.500 946.500q15.500 4 31 0M722.500 969.500q15.500-4 31 0"/>
 <rect x="718" y="1016" width="41" height="30" rx="3"/><path d="M719 1019l19.500 14.500 19.500-14.500"/></g>'''
