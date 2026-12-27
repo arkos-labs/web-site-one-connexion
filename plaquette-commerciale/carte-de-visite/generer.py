@@ -69,22 +69,26 @@ for i, j in ((0, 0), (22, 0), (0, 22)):
 qr += f'</g><circle cx="{cx}" cy="{cy}" r="46.5" fill="{OR}"/>' + picto
 
 # --- textes : hauteur de capitale et largeur relevées sur la capture
-F = {n: TTFont(src/f) for n, f in {**{f'A{w}': f'archivo-latin-{w}-normal.woff2' for w in (400, 500, 700)}, 'M': 'ibm-plex-mono-latin-500-normal.woff2'}.items()}
+F = {n: TTFont(src/f) for n, f in {**{f'A{w}': f'archivo-latin-{w}-normal.woff2' for w in (400, 500, 600, 700)}}.items()}
 def texte(t, f, x, xfin, base, cap, coul, morceaux=None):
     T = F[f]; s = cap*T['head'].unitsPerEm/T['OS/2'].sCapHeight
     return f'<text x="{x}" y="{base}" data-l="{xfin-x}" data-n="{len(t)}" font-family="{f}" font-size="{s:.2f}" word-spacing="{dict(A700=5 if cap > 40 else 0, A400=1.5).get(f, 0)}" fill="{coul}">{morceaux or t}</text>'
+def titre(t, x, base, cap, coul, f='A600', esp=.08, ancre='start', morceaux=None):
+    """Petit titre en capitales, espacement libre (en em)."""
+    T = F[f]; s = cap*T['head'].unitsPerEm/T['OS/2'].sCapHeight
+    return f'<text x="{x}" y="{base}" font-family="{f}" font-size="{s:.2f}" letter-spacing="{esp*s:.2f}" text-anchor="{ancre}" fill="{coul}">{morceaux or t}</text>'
 textes = ''.join([
  texte('COURSIER B2B IDF', 'A700', 284, 697, 98, 29, BLANC, f'COURSIER B2B <tspan fill="{OR}">IDF</tspan>'),
- texte('COMMANDER UNE COURSE', 'M', 284, 834, 185, 26, OR),
+ titre('COMMANDER UNE COURSE', 284, 185, 26, OR),
  texte('Nicolas Cherki', 'A700', 283, 752, 280, 47.5, BLANC),
  texte('06 66 02 67 07', 'A400', 284, 670, 367, 42, BLANC),
- texte('COMMERCIAL', 'M', 284, 556, 434, 26, OR),
+ titre('COMMERCIAL', 284, 434, 26, OR),
  texte('Keisha Khoto-Thinu', 'A700', 283, 916, 529, 47.5, BLANC),
  texte('06 73 53 50 83', 'A400', 284, 671, 616, 42, BLANC),
- texte('VOTRE PRIX EN LIGNE', 'M', 713, 1321, 904.5, 30, OR),
+ titre('VOTRE PRIX EN LIGNE', 713, 904.5, 30, OR),
  texte('ONECONNEXION.COM', 'A500', 786, 1219, 971, 27, BLANC),
  texte('CONTACT@ONECONNEXION.COM', 'A500', 786, 1447, 1044, 27, BLANC)])
-slogan = texte('COMMANDER EN 1 CLIC', 'M', 911.5-350, 911.5+350, 893, 35, BLANC, f'COMMANDER EN <tspan fill="{OR}">1 CLIC</tspan>')
+slogan = titre('COMMANDER EN 1 CLIC', 911.5, 897, 40, BLANC, 'A700', .05, 'middle', f'COMMANDER EN <tspan fill="{OR}">1 CLIC</tspan>')
 icones = f'''<g fill="none" stroke="{OR}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="738" cy="958" r="20"/><ellipse cx="738" cy="958" rx="8.5" ry="20"/><path d="M718 958h40M722.500 946.500q15.500 4 31 0M722.500 969.500q15.500-4 31 0"/>
 <rect x="718" y="1016" width="41" height="30" rx="3"/><path d="M719 1019l19.500 14.500 19.500-14.500"/></g>'''
@@ -94,7 +98,7 @@ def page(x, y, c): return f'<svg viewBox="{x-B} {y-B} {W+2*B} {H+2*B}"><rect x="
 faces = ''.join(f'@font-face{{font-family:{n};src:url(data:font/woff2;base64,{base64.b64encode((src/T.reader.file.name.split("/")[-1]).read_bytes()).decode()})}}' for n, T in F.items())
 (tmp/'c.html').write_text(f'<!doctype html><meta charset=utf-8><style>{faces}@page{{size:91mm 61mm;margin:0}}*{{margin:0}}svg{{display:block;width:91mm;height:61mm;break-after:page}}svg:last-child{{break-after:auto}}text{{white-space:pre}}</style>'
   + page(0, 0, logo+slogan) + page(135, -1.6, plan+textes+qr+icones), encoding='utf-8')
-subprocess.run(['node', '-e', f"const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://{tmp}/c.html');await p.evaluate(async()=>{{await document.fonts.ready;for(const t of document.querySelectorAll('text')){{const d=t.dataset;t.style.letterSpacing=((d.l-t.getComputedTextLength())/(d.n-1))+'px'}}}});await p.pdf({{path:'{tmp}/c.pdf',width:'91mm',height:'61mm',printBackground:true,preferCSSPageSize:true}});await b.close()}})()"], check=True)
+subprocess.run(['node', '-e', f"const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://{tmp}/c.html');await p.evaluate(async()=>{{await document.fonts.ready;for(const t of document.querySelectorAll('text[data-l]')){{const d=t.dataset;t.style.letterSpacing=((d.l-t.getComputedTextLength())/(d.n-1))+'px'}}}});await p.pdf({{path:'{tmp}/c.pdf',width:'91mm',height:'61mm',printBackground:true,preferCSSPageSize:true}});await b.close()}})()"], check=True)
 pdf = ici/'carte-de-visite-vistaprint.pdf'
 subprocess.run(['gs', '-q', '-o', pdf, '-sDEVICE=pdfwrite', '-dNoOutputFonts', '-dAutoFilterColorImages=false', '-dColorImageFilter=/FlateEncode', '-dDownsampleColorImages=false', tmp/'c.pdf'], check=True)
 subprocess.run(['pdftoppm', '-r', '600', '-png', pdf, tmp/'p'], check=True)
