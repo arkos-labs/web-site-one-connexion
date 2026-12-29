@@ -8,12 +8,12 @@ import FaqAccordion from "@/components/FaqAccordion";
 import { HERO_IMAGES } from "@/lib/hero-images";
 import type { Metadata } from "next";
 import Link from "next/link";
-import InlineLinks from "@/components/InlineLinks";
+import { stripLinks } from "@/components/InlineLinks";
 import JsonLd from "@/components/JsonLd";
 import QuickOrderBar from "@/components/QuickOrderBar";
 import { SITE_URL, PHONE_DISPLAY, PHONE_TEL } from "@/lib/site-content";
 import { CheckCircle2, Clock, MapPin, Shield } from "lucide-react";
-import { gridPrice, pcKmPrice, PC_INCLUDED_KM, splitTTC, type Zone } from "@/lib/pricing";
+import { EVENING_START_HOUR, EVENING_SURCHARGE_TTC, gridPrice, pcKmPrice, PC_INCLUDED_KM, splitTTC } from "@/lib/pricing";
 
 // 31,5 → « 31,50 € », 42 → « 42 € »
 const euro = (n: number) =>
@@ -49,19 +49,19 @@ const breadcrumbSchema = {
 const FAQ = [
   {
     q: "Combien coûte une course dans Paris intra-muros ?",
-    a: "À Paris intra-muros, une course coûte 28 € TTC en Normal (3 h), 42 € TTC en Urgent (1 h 30) et 56 € TTC en Super (1 h). Le prix exact s’affiche avant de valider la commande.",
+    a: `Les prix de la grille s’appliquent pour un enlèvement et une livraison dans Paris. Le montant exact selon le délai choisi s’affiche avant de valider la commande. Voir notre page [coursier Paris](${SITE_URL}/zones/paris).`,
   },
   {
     q: "Y a-t-il un supplément pour la banlieue ?",
-    a: "En petite couronne, une course démarre à 39 € TTC en Normal, avec 8 km de route compris, puis 2 € TTC par km en plus. En grande couronne, le prix dépend de la distance depuis Paris et s’affiche avant la commande.",
+    a: "En petite couronne, 8 km de route sont inclus dans le prix de base, puis le tarif au km de la grille s’applique. En grande couronne, le prix dépend de la distance depuis Paris et s’affiche avant la commande. Le détail est dans la grille en tête de page.",
   },
   {
     q: "Existe-t-il un tarif de soirée ou du dimanche ?",
-    a: "Le service est ouvert 7j/7 de 8h à 23h, sans grille distincte le dimanche. Pour un enlèvement à partir de 20h, un supplément de soirée de 12 € TTC s’ajoute une seule fois à la course ; il s’affiche dans le prix avant de valider la commande. Pour une demande en dehors de nos horaires, contactez-nous avant de commander.",
+    a: "Le service est ouvert 7j/7 de 8 h à 23 h, sans grille distincte le dimanche. Pour un enlèvement dès 20 h, un supplément soirée de 12 € TTC s’ajoute une seule fois à la course. Il s’affiche dans le prix avant de valider la commande. Pour une demande en dehors de nos horaires, contactez-nous avant de commander.",
   },
   {
     q: "Comment fonctionne la facturation mensuelle pour une entreprise ?",
-    a: "Avec un compte entreprise, vos courses sont regroupées et facturées : les factures se règlent sous 30 jours, avec un tarif dégressif selon le volume mensuel.",
+    a: "Avec un compte entreprise, vos courses sont regroupées et facturées chaque mois : tarif dégressif selon le volume mensuel, factures réglées sous 30 jours.",
   },
   {
     q: "Qu’est-ce qui est inclus dans le prix ?",
@@ -75,7 +75,7 @@ const faqSchema = {
   mainEntity: FAQ.map(({ q, a }) => ({
     "@type": "Question",
     name: q,
-    acceptedAnswer: { "@type": "Answer", text: a },
+    acceptedAnswer: { "@type": "Answer", text: stripLinks(a) },
   })),
 };
 
@@ -108,26 +108,63 @@ const serviceSchema = {
   })),
 };
 
+const linkClass = "font-medium text-ink underline decoration-accent underline-offset-4 hover:text-accent-dark";
+
+const GRID_LEVELS = [
+  { level: "standard", name: "Normal", delay: "3 h" },
+  { level: "urgent", name: "Urgent", delay: "1 h 30" },
+  { level: "flash", name: "Super", delay: "1 h" },
+] as const;
+
+const GRID_ZONES = [
+  { zone: 0, name: "Paris", dept: "75" },
+  { zone: 1, name: "Petite couronne", dept: "92, 93, 94" },
+  { zone: 2, name: "Grande couronne", dept: "77, 78, 91, 95" },
+] as const;
+
+const COMPARISON = [
+  { label: "Prix à Paris", shared: "7 à 49 € TTC", dedicated: `dès ${euro(gridPrice("standard", 0))} TTC` },
+  { label: "Trajet", shared: "Envois groupés", dedicated: "Un seul envoi" },
+  { label: "Enlèvement", shared: "Selon la tournée", dedicated: "En moins de 45\u00a0min" },
+  { label: "Suivi", shared: "Variable", dedicated: "En direct" },
+  { label: "Remise", shared: "Variable", dedicated: "Preuve horodatée" },
+];
+
+// Exemple petite couronne : prix de base, puis chaque km au-delà des km compris.
+const EXAMPLE_KM = 15;
+const pcExample = (level: (typeof GRID_LEVELS)[number]["level"]) =>
+  gridPrice(level, 1) + (EXAMPLE_KM - PC_INCLUDED_KM) * pcKmPrice(level);
+
 const FACTORS = [
   {
     icon: MapPin,
     title: "Distance & zone",
-    desc: "La zone la plus éloignée entre l'enlèvement et la livraison détermine le tarif.",
+    desc: "La zone la plus éloignée entre l'enlèvement et la livraison détermine le tarif. Plus la distance est grande, plus le prix suit la zone correspondante dans la grille.",
   },
   {
     icon: Clock,
     title: "Délai demandé",
-    desc: "Course immédiate (enlèvement en moins de 45 minutes), course planifiée (créneau défini) ou navette régulière (tournée hebdomadaire). Le délai module le tarif.",
+    desc: (
+      <>
+        Course immédiate, course planifiée sur créneau défini ou navette régulière : le délai module le tarif.
+        Choisissez Normal, Urgent ou Super selon votre urgence. Besoin d&apos;un créneau plus court ? Découvrez
+        notre{" "}
+        <Link href={`${SITE_URL}/services/coursier-urgent-paris`} className={linkClass}>
+          coursier urgent à Paris
+        </Link>
+        .
+      </>
+    ),
   },
   {
     icon: Shield,
     title: "Même tarif pour tout colis",
-    desc: "Pli confidentiel, dossier, prélèvement médical ou colis jusqu'à 18 kg : le prix est le même. Seules la zone et le délai le font varier. C’est aussi le cas pour un [coursier pour particulier](/services/coursier-express-paris).",
+    desc: "Pli confidentiel, dossier, prélèvement médical ou colis jusqu'à 18 kg : le prix est le même, sans supplément de confidentialité ni de poids dans cette limite. Seules la zone et le délai le font varier.",
   },
   {
     icon: CheckCircle2,
     title: "Volume mensuel",
-    desc: "Les clients avec compte entreprise bénéficient d'une grille dégressive selon le volume mensuel. Les factures se règlent sous 30 jours.",
+    desc: "Avec un compte entreprise, vos courses sont regroupées sur une facturation mensuelle, avec un tarif dégressif selon le volume mensuel. Les factures se règlent sous 30 jours.",
   },
 ];
 
@@ -146,7 +183,7 @@ const FORMULES = [
       "Paiement à la course",
     ],
     cta: "Commander une course",
-    href: "/#commander",
+    href: `${SITE_URL}/#commander`,
     highlight: false,
   },
   {
@@ -163,12 +200,10 @@ const FORMULES = [
       "Tarif dégressif selon volume",
     ],
     cta: "Ouvrir un compte",
-    href: "/inscription",
+    href: `${SITE_URL}/inscription`,
     highlight: true,
   },
 ];
-
-const linkClass = "font-medium text-ink underline decoration-accent underline-offset-4 hover:text-accent-dark";
 
 export default function TarifsPage() {
   return (
@@ -216,112 +251,122 @@ export default function TarifsPage() {
             Tarif coursier Paris : la grille complète
           </h2>
           <p className="mb-10 max-w-[60ch] text-[15.5px] leading-[1.7] text-muted">
-            Trois types de course, selon le délai : Normal, Urgent et Super. Le
-            prix exact s&apos;affiche avant de valider votre commande. Pour savoir
-            d&apos;où vient chaque montant, lisez notre guide pour{" "}
-            <Link href="/guides/prix-coursier-express-paris" className={linkClass}>
+            Trois délais : Normal, Urgent et Super. Une seule grille, lisible en un coup d&apos;œil. Le prix
+            exact s&apos;affiche avant de valider votre commande, dès que vous saisissez les adresses et le
+            délai. Pour comprendre d&apos;où vient chaque montant, lisez notre guide pour{" "}
+            <Link href={`${SITE_URL}/guides/prix-coursier-express-paris`} className={linkClass}>
               comprendre le prix d&apos;une course express
             </Link>
             .
           </p>
-          {/* Téléphone : une carte par zone, les trois délais visibles sans faire glisser. */}
-          <div className="grid gap-3 md:hidden">
-            {[
-              { zone: "Paris", dept: "75", z: 0 },
-              { zone: "Petite couronne", dept: "92, 93, 94", z: 1 },
-              { zone: "Grande couronne", dept: "77, 78, 91, 95", z: 2 },
-            ].map((row) => (
-              <div key={row.zone} className={`border bg-paper-card p-5 ${row.z === 0 ? "border-accent" : "border-line"}`}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-[18px] font-bold text-ink">{row.zone}</p>
-                  <p className="text-[13px] text-muted">{row.dept}</p>
-                </div>
-                <dl className="mt-4 divide-y divide-line">
-                  {([["standard", "Normal 3 h"], ["urgent", "Urgent 1 h 30"], ["flash", "Super 1 h"]] as const).map(([s, label]) => {
-                    const p = gridPrice(s, row.z as Zone);
-                    return (
-                      <div key={s} className="flex items-start justify-between gap-4 py-3">
-                        <dt className="pt-1 text-[14px] font-medium text-muted">{label}</dt>
-                        <dd className="text-right">
-                          <div className="text-[20px] font-bold leading-tight tracking-[-0.02em] text-ink">
-                            {row.z !== 0 && <span className="mr-1 text-[13px] font-semibold tracking-normal text-muted">dès</span>}
-                            {euro(p)} <span className="text-[13px] font-semibold tracking-normal text-muted">TTC</span>
-                          </div>
-                          <div className="text-[13px] text-muted">{euro(splitTTC(p).ht)} HT</div>
-                          {row.z === 1 && (
-                            <div className="text-[13px] font-medium text-accent-dark">
-                              + {euro(pcKmPrice(s))} TTC/km au-delà de {PC_INCLUDED_KM} km
-                            </div>
-                          )}
-                        </dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              </div>
-            ))}
-          </div>
-          <div className="hidden overflow-x-auto border border-line bg-paper-card md:block">
-            <table className="w-full min-w-[640px] border-collapse text-[15px]">
-              <thead>
-                <tr className="border-b-2 border-ink">
-                  <th className="px-5 py-4 text-left font-mono text-[11px] tracking-[0.14em] text-muted uppercase">Zone</th>
-                  <th className="px-5 py-4 text-left font-mono text-[11px] tracking-[0.14em] text-muted uppercase">Normal 3 h</th>
-                  <th className="px-5 py-4 text-left font-mono text-[11px] tracking-[0.14em] text-muted uppercase">Urgent 1 h 30</th>
-                  <th className="px-5 py-4 text-left font-mono text-[11px] tracking-[0.14em] text-muted uppercase">Super 1 h</th>
+          {/* Tableau simple : 3 délais en colonnes, 3 zones en lignes. Sur téléphone, le nom de la zone
+              passe en bandeau au-dessus de ses 3 prix (les rôles ARIA gardent la structure du tableau). */}
+          <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-lg">
+            <table role="table" className="block w-full border-collapse text-center text-ink sm:table sm:table-fixed">
+              <thead role="rowgroup" className="block sm:table-header-group">
+                <tr role="row" className="grid grid-cols-3 bg-accent-dark text-white sm:table-row">
+                  <th role="columnheader" scope="col" className="hidden w-[25%] px-6 text-left text-[17px] font-semibold sm:table-cell">
+                    Prix TTC
+                  </th>
+                  {GRID_LEVELS.map(({ level, name, delay }, i) => (
+                    <th
+                      key={level}
+                      role="columnheader"
+                      scope="col"
+                      className={`py-4 sm:border-l sm:border-white/30 sm:py-6 ${i ? "border-l border-white/30" : ""}`}
+                    >
+                      <span className="block text-[15px] font-semibold sm:text-[18px]">{name}</span>{" "}
+                      <span className="block whitespace-nowrap text-[26px] font-bold leading-tight tracking-[-0.03em] sm:text-[34px]">
+                        {delay}
+                      </span>
+                    </th>
+                  ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
-                {[
-                  { zone: "Paris", dept: "75", z: 0 },
-                  { zone: "Petite couronne", dept: "92, 93, 94", z: 1 },
-                  { zone: "Grande couronne", dept: "77, 78, 91, 95", z: 2 },
-                ].map(({ z, ...row }) => ({ ...row, z, from: z !== 0, prix: (["standard", "urgent", "flash"] as const).map((s) => gridPrice(s, z as Zone)) })).map((row) => (
-                  <tr key={row.zone} className={row.z === 0 ? "bg-accent/[0.07]" : ""}>
-                    <td className={`px-5 py-5 align-top ${row.z === 0 ? "border-l-[3px] border-accent" : "border-l-[3px] border-transparent"}`}>
-                      <div className="text-[17px] font-bold text-ink">{row.zone}</div>
-                      <div className="mt-0.5 text-[13px] text-muted">{row.dept}</div>
-                    </td>
-                    {row.prix.map((p, i) => (
-                      <td key={i} className="px-5 py-5 align-top">
-                        <div className="text-[22px] font-bold leading-tight tracking-[-0.02em] text-ink">
-                          {row.from && <span className="mr-1 text-[13px] font-semibold tracking-normal text-muted">dès</span>}
-                          {euro(p)} <span className="text-[13px] font-semibold tracking-normal text-muted">TTC</span>
-                        </div>
-                        <div className="mt-0.5 text-[13px] text-muted">{euro(splitTTC(p).ht)} HT</div>
-                        {row.z === 1 && (
-                          <div className="mt-1 text-[13px] font-medium text-accent-dark">
-                            + {euro(pcKmPrice((["standard", "urgent", "flash"] as const)[i]))} TTC/km au-delà de {PC_INCLUDED_KM} km
-                          </div>
-                        )}
-                      </td>
-                    ))}
+              <tbody role="rowgroup" className="block sm:table-row-group">
+                {GRID_ZONES.map(({ zone, name, dept }) => (
+                  <tr key={name} role="row" className="grid grid-cols-3 sm:table-row sm:border-t sm:border-line">
+                    <th
+                      role="rowheader"
+                      scope="row"
+                      className="col-span-3 flex items-baseline justify-between bg-paper px-4 py-3 text-left sm:table-cell sm:px-6 sm:py-8"
+                    >
+                      <span className="text-[18px] font-bold leading-tight tracking-[-0.02em] sm:block sm:text-[20px]">{name}</span>{" "}
+                      <span className="text-[14px] font-normal text-muted sm:mt-1 sm:block">{dept}</span>
+                    </th>
+                    {GRID_LEVELS.map(({ level }, i) => {
+                      const price = gridPrice(level, zone);
+                      return (
+                        <td key={level} role="cell" className={`py-5 sm:border-l sm:border-line sm:py-8 ${i ? "border-l border-line" : ""}`}>
+                          {zone !== 0 && <span className="block text-[14px] text-muted">dès</span>}{" "}
+                          <span className="block whitespace-nowrap text-[26px] font-bold leading-tight tracking-[-0.05em] min-[360px]:text-[29px] sm:text-[32px] sm:tracking-[-0.04em] lg:text-[42px]">
+                            {euro(price)}
+                          </span>{" "}
+                          {zone === 1 && (
+                            <span className="block whitespace-nowrap text-[14px] font-semibold text-accent-dark sm:text-[15px]">
+                              + {euro(pcKmPrice(level))}/km*
+                            </span>
+                          )}{" "}
+                          <span className="mt-1 hidden whitespace-nowrap text-[14px] text-muted sm:block">
+                            {euro(splitTTC(price).ht)} HT
+                          </span>
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="mt-6 flex flex-col gap-4 border border-line bg-paper-card p-5 md:flex-row md:items-center md:justify-between">
-            <p className="text-[15px] font-semibold text-ink">
-              Supplément soirée : 12 € TTC dès 20 h.
-            </p>
+          <p className="mt-3 text-[14px] text-muted">Prix TTC. * Au-delà de {PC_INCLUDED_KM} km de route.</p>
+
+          <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+            <div className="max-w-[68ch] text-[15px] leading-[1.7] text-muted">
+              <p className="mb-3 font-bold text-ink">Notes de la grille :</p>
+              <ul className="list-disc space-y-2 pl-5 marker:text-accent">
+                <li>
+                  <strong className="text-ink">
+                    Supplément soirée : {euro(EVENING_SURCHARGE_TTC)} TTC dès {EVENING_START_HOUR} h
+                  </strong>
+                  , ajouté une seule fois à la course.
+                </li>
+                <li>
+                  <strong className="text-ink">Petite couronne :</strong> le prix de base couvre {PC_INCLUDED_KM} km de
+                  route entre l&apos;enlèvement et la livraison. Au-delà, le prix au km indiqué dans la grille
+                  s&apos;applique selon le délai choisi.
+                </li>
+                <li>
+                  <strong className="text-ink">Grande couronne :</strong> le prix dépend de la distance depuis Paris et
+                  s&apos;affiche avant la commande.
+                </li>
+                <li>Tarifs par course, TVA de 20 % comprise dans le prix TTC (HT = TTC ÷ 1,20).</li>
+                <li>Compte entreprise : tarif dégressif selon le volume mensuel de courses.</li>
+              </ul>
+            </div>
             <a
               href={`tel:${PHONE_TEL}`}
-              className="rounded-[4px] bg-accent px-6 py-3 text-center text-[14px] font-bold text-white transition-colors hover:bg-accent-dark"
+              className="shrink-0 rounded-[4px] bg-accent px-6 py-3 text-center text-[14px] font-bold text-white transition-colors hover:bg-accent-dark"
             >
               Commander par téléphone : {PHONE_DISPLAY}
             </a>
           </div>
-          <p className="mt-6 max-w-[68ch] text-[15px] leading-[1.7] text-muted">
-            <strong className="text-ink">Km inclus et calcul :</strong> en petite couronne, le prix de base couvre{" "}
-            {PC_INCLUDED_KM} km de route entre l&apos;enlèvement et la livraison, puis chaque km en plus s&apos;ajoute :
-            {" "}{euro(pcKmPrice("standard"))} TTC en Normal, {euro(pcKmPrice("urgent"))} TTC en Urgent,{" "}
-            {euro(pcKmPrice("flash"))} TTC en Super. En grande couronne, le prix dépend de la distance depuis Paris et
-            s&apos;affiche avant la commande. Détail des communes : <Link href="/zones/petite-couronne" className={linkClass}>coursier banlieue Paris</Link>.
-          </p>
-          <p className="mt-4 text-[13px] text-muted">
-            * Tarifs par course, TVA 20 % comprise dans le prix TTC (HT = TTC ÷ 1,20). Compte entreprise : tarif dégressif selon le volume mensuel.
-          </p>
+
+          <h3 className="mb-4 mt-12 text-[20px] font-bold tracking-[-0.02em]">Exemples de courses</h3>
+          <ul className="grid max-w-[780px] gap-3 text-[15px] leading-[1.65] text-muted">
+            <li>
+              <strong className="text-ink">Dans Paris, en Normal 3 h :</strong> {euro(gridPrice("standard", 0))} TTC,
+              soit {euro(splitTTC(gridPrice("standard", 0)).ht)} HT.
+            </li>
+            <li>
+              <strong className="text-ink">Saint-Mandé → Paris 12e, en Normal 3 h :</strong>{" "}
+              {euro(gridPrice("standard", 1))} TTC, le trajet reste dans les {PC_INCLUDED_KM} km compris.
+            </li>
+            <li>
+              <strong className="text-ink">Petite couronne, {EXAMPLE_KM} km de route :</strong>{" "}
+              {euro(pcExample("standard"))} TTC en Normal, {euro(pcExample("urgent"))} TTC en Urgent,{" "}
+              {euro(pcExample("flash"))} TTC en Super.
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -334,21 +379,8 @@ export default function TarifsPage() {
           Prix coursier Paris : ce qui fait varier le tarif
         </h2>
         <p className="mb-14 max-w-[68ch] text-[15.5px] leading-[1.7] text-muted">
-          Le prix d&apos;une course dépend de deux choses : la zone, c&apos;est-à-dire la distance entre
-          l&apos;enlèvement et la livraison, et le délai demandé. Une course Urgente coûte 1,5 fois le prix
-          Normal, une course Super 2 fois. À l&apos;inverse, la nature de l&apos;envoi ne change rien : un pli
-          confidentiel, un dossier, un prélèvement médical ou un colis jusqu&apos;à 18 kg sont facturés de la
-          même façon, sans supplément de confidentialité ni de poids dans cette limite. Le montant exact
-          s&apos;affiche avant de valider la commande, dès que vous saisissez les adresses et le délai. Pour
-          comprendre le détail d&apos;un montant, lisez notre guide sur le{" "}
-          <Link href="/guides/prix-coursier-express-paris" className={linkClass}>
-            prix d&apos;un coursier à Paris
-          </Link>
-          , ou découvrez notre{" "}
-          <Link href="/services/coursier-express-paris" className={linkClass}>
-            coursier express à Paris
-          </Link>
-          .
+          Deux critères font varier le prix d&apos;une course : la zone et le délai demandé. Le type d&apos;envoi
+          ne change rien. Reportez-vous à la grille ci-dessus pour les montants de votre zone et de votre délai.
         </p>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {FACTORS.map(({ icon: Icon, title, desc }) => (
@@ -357,7 +389,7 @@ export default function TarifsPage() {
                 <Icon size={18} className="text-accent" strokeWidth={2} />
               </div>
               <h3 className="font-bold tracking-[-0.01em]">{title}</h3>
-              <p className="text-[14px] leading-[1.65] text-muted"><InlineLinks text={desc} /></p>
+              <p className="text-[14px] leading-[1.65] text-muted">{desc}</p>
             </div>
           ))}
         </div>
@@ -371,50 +403,40 @@ export default function TarifsPage() {
         <h2 className="mb-6 max-w-[28ch] text-[clamp(26px,3vw,38px)] font-bold leading-[1.1] tracking-[-0.03em]">
           Course dédiée ou plateforme mutualisée : ce que couvre le prix
         </h2>
-        <div className="mb-8 max-w-[880px] overflow-x-auto">
-          <table className="w-full min-w-[560px] border-collapse text-[14.5px]">
+        <div className="mb-8 overflow-hidden rounded-2xl border border-line bg-white shadow-lg">
+          <table className="w-full table-fixed border-collapse text-center text-ink">
             <thead>
-              <tr className="border-b-2 border-ink">
-                <th className="py-3 pr-6 text-left font-mono text-[11px] tracking-[0.14em] text-label uppercase">&nbsp;</th>
-                <th className="py-3 pr-6 text-left font-mono text-[11px] tracking-[0.14em] text-label uppercase">Plateforme mutualisée</th>
-                <th className="py-3 text-left font-mono text-[11px] tracking-[0.14em] text-label uppercase">Course dédiée One Connexion</th>
+              <tr>
+                <td className="w-[29%] bg-paper" />
+                <th scope="col" className="bg-paper px-1 py-4 text-muted sm:py-6">
+                  <span className="block text-[13px] font-semibold sm:text-[16px]">Plateforme</span>{" "}
+                  <span className="block text-[15px] font-bold leading-tight tracking-[-0.02em] sm:text-[24px]">mutualisée</span>
+                </th>
+                <th scope="col" className="w-[38%] bg-accent-dark px-1 py-4 text-white sm:py-6">
+                  <span className="block text-[13px] font-semibold sm:text-[16px]">Course dédiée</span>{" "}
+                  <span className="block text-[15px] font-bold leading-tight tracking-[-0.02em] sm:text-[24px]">One Connexion</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              <tr>
-                <td className="py-4 pr-6 font-medium text-ink">Prix d&apos;une course à Paris</td>
-                <td className="py-4 pr-6 text-muted">7 à 20 € TTC</td>
-                <td className="py-4 font-semibold text-ink">{euro(gridPrice("standard", 0))} TTC en Normal 3 h</td>
-              </tr>
-              <tr>
-                <td className="py-4 pr-6 font-medium text-ink">Envois par trajet</td>
-                <td className="py-4 pr-6 text-muted">Envois groupés dans une tournée</td>
-                <td className="py-4 text-ink">Un seul envoi, sans regroupement</td>
-              </tr>
-              <tr>
-                <td className="py-4 pr-6 font-medium text-ink">Enlèvement</td>
-                <td className="py-4 pr-6 text-muted">Selon la tournée en cours</td>
-                <td className="py-4 text-ink">En moins de 45 minutes</td>
-              </tr>
-              <tr>
-                <td className="py-4 pr-6 font-medium text-ink">Suivi</td>
-                <td className="py-4 pr-6 text-muted">Variable selon la plateforme</td>
-                <td className="py-4 text-ink">Suivi en direct de l&apos;enlèvement à la remise</td>
-              </tr>
-              <tr>
-                <td className="py-4 pr-6 font-medium text-ink">Remise</td>
-                <td className="py-4 pr-6 text-muted">Variable selon la plateforme</td>
-                <td className="py-4 text-ink">Preuve de remise horodatée, nom du destinataire</td>
-              </tr>
+              {COMPARISON.map(({ label, shared, dedicated }) => (
+                <tr key={label} className="h-[68px] sm:h-[76px]">
+                  <th scope="row" className="pl-3 text-left text-[12px] font-bold tracking-[-0.02em] min-[360px]:text-[14px] sm:pl-6 sm:text-[17px]">
+                    {label}
+                  </th>
+                  <td className="px-2 text-[14px] leading-snug text-muted sm:text-[17px]">{shared}</td>
+                  <td className="bg-[#fdeae0] px-2 text-[15px] font-bold leading-snug sm:text-[19px]">{dedicated}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
         <p className="max-w-[68ch] text-[15.5px] leading-[1.7] text-muted">
-          Une plateforme mutualisée regroupe plusieurs envois : le tarif unitaire est plus bas, mais
+          Une plateforme mutualisée regroupe plusieurs envois : le tarif unitaire est souvent plus bas, mais
           l&apos;heure d&apos;arrivée dépend des autres livraisons de la tournée. Pour un document sensible, un
           délai serré ou une pièce à produire en justice, la course dédiée reste le choix le plus sûr. Pour un
           volume régulier, le{" "}
-          <Link href="/services/compte-entreprise" className={linkClass}>
+          <Link href={`${SITE_URL}/services/compte-entreprise`} className={linkClass}>
             compte entreprise
           </Link>{" "}
           applique une grille dégressive selon le volume mensuel.
@@ -433,7 +455,7 @@ export default function TarifsPage() {
           Le délai Urgent coûte 1,5 fois le prix Normal, le Super 2 fois. Vous
           pouvez payer à la course ou ouvrir un compte entreprise, réglé sur
           facture à 30 jours. Pour une{" "}
-          <Link href="/services/coursier-urgent-paris" className="font-medium text-ink underline decoration-accent underline-offset-4 hover:text-accent-dark">course urgente à Paris</Link>, choisissez le délai Urgent ou Super.
+          <Link href={`${SITE_URL}/services/coursier-urgent-paris`} className="font-medium text-ink underline decoration-accent underline-offset-4 hover:text-accent-dark">course urgente à Paris</Link>, choisissez le délai Urgent ou Super.
         </p>
         <div className="grid gap-6 md:grid-cols-2 max-w-[780px]">
           {FORMULES.map((f) => (
@@ -498,13 +520,13 @@ export default function TarifsPage() {
           Le tarif selon votre besoin.
         </p>
         <ul className="grid max-w-[780px] gap-3 text-[15px] leading-[1.6] text-muted sm:grid-cols-2">
-          <li><Link href="/zones/paris" className={linkClass}>Coursier Paris</Link> : les 20 arrondissements au tarif Paris</li>
-          <li><Link href="/services/plis-confidentiels" className={linkClass}>Pli confidentiel</Link> : remise en main propre</li>
-          <li><Link href="/services/transport-medical" className={linkClass}>Coursier médical</Link> : laboratoires et prélèvements</li>
-          <li><Link href="/services/livraison-e-commerce" className={linkClass}>Livraison e-commerce</Link> : vos commandes en Île-de-France</li>
-          <li><Link href="/services/coursier-express-paris" className={linkClass}>coursier express à Paris</Link> : enlèvement en moins de 45 min</li>
-          <li><Link href="/services/coursier-moto-paris" className={linkClass}>Coursier moto</Link> : livraison en deux-roues</li>
-          <li><Link href="/guides/coursier-transport-sang-refrigere" className={linkClass}>tarif coursier transport de sang réfrigéré</Link> : 28 € TTC à Paris, délais et conditions</li>
+          <li><Link href={`${SITE_URL}/zones/paris`} className={linkClass}>Coursier Paris</Link> : les 20 arrondissements au tarif Paris</li>
+          <li><Link href={`${SITE_URL}/services/plis-confidentiels`} className={linkClass}>Pli confidentiel</Link> : remise en main propre</li>
+          <li><Link href={`${SITE_URL}/services/transport-medical`} className={linkClass}>Coursier médical</Link> : laboratoires et prélèvements</li>
+          <li><Link href={`${SITE_URL}/services/livraison-e-commerce`} className={linkClass}>Livraison e-commerce</Link> : vos commandes en Île-de-France</li>
+          <li><Link href={`${SITE_URL}/services/coursier-express-paris`} className={linkClass}>coursier express à Paris</Link> : enlèvement en moins de 45 min</li>
+          <li><Link href={`${SITE_URL}/services/coursier-moto-paris`} className={linkClass}>Coursier moto</Link> : livraison en deux-roues</li>
+          <li><Link href={`${SITE_URL}/guides/coursier-transport-sang-refrigere`} className={linkClass}>tarif coursier transport de sang réfrigéré</Link> : 28 € TTC à Paris, délais et conditions</li>
         </ul>
       </section>
 
@@ -514,7 +536,7 @@ export default function TarifsPage() {
           Questions fréquentes
         </div>
         <h2 className="mb-10 max-w-[24ch] text-[clamp(26px,3vw,38px)] font-bold leading-[1.1] tracking-[-0.03em]">
-          Vos questions sur nos tarifs.
+          Vos questions sur nos tarifs
         </h2>
         <FaqAccordion items={FAQ} />
       </section>
@@ -529,11 +551,11 @@ export default function TarifsPage() {
               </h2>
               <p className="text-[15px] text-white/60">
                 Devis sur demande. Pour des courses régulières ou un volume mensuel, écrivez-nous pour{" "}
-                <Link href="/contact" className="font-medium text-white underline decoration-accent underline-offset-4 hover:text-accent">
+                <Link href={`${SITE_URL}/contact`} className="font-medium text-white underline decoration-accent underline-offset-4 hover:text-accent">
                   demander un devis
                 </Link>
                 . Pour un{" "}
-                <Link href="/services/coursier-dimanche-paris" className="font-medium text-white underline decoration-accent underline-offset-4 hover:text-accent">
+                <Link href={`${SITE_URL}/services/coursier-dimanche-paris`} className="font-medium text-white underline decoration-accent underline-offset-4 hover:text-accent">
                   coursier dimanche
                 </Link>
                 , contactez-nous en amont.
