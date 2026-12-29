@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import QuickOrderBar from "@/components/QuickOrderBar";
+import GoogleReviewsBadge from "@/components/GoogleReviewsBadge";
 import InlineLinks, { stripLinks } from "@/components/InlineLinks";
 import { GUIDE_SLUGS, getGuide } from "@/lib/guides";
 import { SITE_URL } from "@/lib/site-content";
@@ -94,29 +95,8 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
             <h1 className="mb-5 text-[clamp(30px,3.8vw,44px)] font-bold leading-[1.1] tracking-[-0.03em]">
               {guide.h1}
             </h1>
-            {guide.lead && (
-              <div className="mb-6 rounded-[4px] border border-white/15 bg-white/[0.04] p-5">
-                <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-white/50 uppercase">Prix coursier Paris, TTC</p>
-                <dl className="mb-5 grid grid-cols-3 gap-3">
-                  {guide.lead.prices.map((p) => (
-                    <div key={p.label}>
-                      <dt className="text-[13px] text-white/60">{p.label}</dt>
-                      <dd className="text-[22px] font-bold tracking-[-0.02em] text-white">{p.price}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <Link
-                  href="/#commander"
-                  className="flex items-center justify-center gap-2 rounded-[6px] bg-accent px-6 py-3 text-[14px] font-bold text-white hover:bg-accent-dark sm:inline-flex"
-                >
-                  Commander une course <ArrowRight size={15} />
-                </Link>
-                <p className="mt-4 text-[14px] leading-[1.6] text-white/70">
-                  <InlineLinks text={guide.lead.roles} />
-                </p>
-              </div>
-            )}
-            <p className="text-[17px] leading-[1.6] text-white/70">{guide.intro}</p>
+            {guide.lead && <GoogleReviewsBadge className="mb-6" />}
+            {guide.intro && <p className="text-[17px] leading-[1.6] text-white/70">{guide.intro}</p>}
             <div className="mt-8">
               <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-white/50 uppercase">Estimez le prix de votre course</p>
               <QuickOrderBar />
@@ -125,6 +105,19 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
         </section>
 
         <article className="mx-auto max-w-[860px] px-[clamp(20px,4vw,28px)] py-14">
+          {/* Résumé du guide : le héros ne garde que les avis et la commande. */}
+          {guide.lead && (
+            <div className="mb-12">
+              <p className="mb-4 text-[16.5px] leading-[1.7] text-muted">
+                <InlineLinks text={guide.lead.roles} />
+              </p>
+              <ul className="ml-5 list-disc space-y-2 text-[16.5px] leading-[1.7] text-muted">
+                {guide.lead.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {guide.sections.map((section) => (
             <section key={section.heading} className="mb-10">
               <h2 className="mb-4 text-[clamp(22px,2.6vw,28px)] font-bold tracking-[-0.02em] text-ink">
@@ -225,6 +218,15 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
                   ))}
                 </ul>
               )}
+              {section.after && (
+                <div className="mt-4">
+                  {section.after.map((p) => (
+                    <p key={p} className="mb-4 text-[16.5px] leading-[1.7] text-muted">
+                      <InlineLinks text={p} />
+                    </p>
+                  ))}
+                </div>
+              )}
             </section>
           ))}
 
@@ -256,6 +258,17 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
                   <InlineLinks text={p} />
                 </p>
               ))}
+            </section>
+          )}
+
+          {guide.sources && (
+            <section className="mb-12">
+              <h2 className="mb-4 text-[clamp(22px,2.6vw,28px)] font-bold tracking-[-0.02em] text-ink">Sources</h2>
+              <ul className="ml-5 list-disc space-y-2 text-[16.5px] leading-[1.7] text-muted">
+                {guide.sources.map((item) => (
+                  <li key={item}><InlineLinks text={item} /></li>
+                ))}
+              </ul>
             </section>
           )}
 

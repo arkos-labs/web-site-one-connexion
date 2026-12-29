@@ -12,6 +12,8 @@ export interface GuideSection {
   heading: string;
   paragraphs: string[];
   list?: string[];
+  /** Paragraphes affichés après la liste ou le tableau. */
+  after?: string[];
   /** Tableau optionnel, affiché sous les paragraphes. */
   /** prose : tableau de texte (cartes sur mobile), sinon tableau de valeurs chiffrées. */
   table?: { head: string[]; rows: string[][]; note?: string; prose?: boolean };
@@ -29,9 +31,13 @@ export interface Guide {
   description: string;
   /** Résumé de la carte du sommaire /guides (page à ne pas modifier). */
   summary: string;
-  intro: string;
-  /** Bloc placé juste après le H1 : prix Paris et rôle des pages du site. Remplace le CTA de fin. */
-  lead?: { prices: { label: string; price: string }[]; roles: string };
+  /** Chapô sous le H1 ; absent quand le bloc `lead` en tient lieu. */
+  intro?: string;
+  /** Résumé en tête d'article, à la place du chapô et du CTA de fin ; ajoute les avis Google dans le héros. */
+  lead?: {
+    roles: string;
+    points: string[];
+  };
   sections: GuideSection[];
   faq: { question: string; answer: string }[];
   /** Prestation liée */
@@ -45,6 +51,8 @@ export interface Guide {
   breadcrumb?: string;
   /** Paragraphes de clôture, affichés après la FAQ. Liens [ancre](/chemin). */
   outro?: string[];
+  /** Section « Sources » en fin de page. Liens [ancre](/chemin). */
+  sources?: string[];
 }
 
 export const GUIDES: Guide[] = [
@@ -916,23 +924,30 @@ export const GUIDES: Guide[] = [
       "Coursier pour le transport de sang réfrigéré : plage de température, emballage UN3373, relevé, course dédiée et remise tracée. Dès 28 € TTC, 7j/7.",
     summary:
       "Transporter du sang réfrigéré par coursier : ce qu'il faut préciser à la commande, qui prépare le colis, quel délai choisir et pourquoi une course dédiée.",
-    intro:
-      "Un prélèvement sanguin à faire parvenir au laboratoire avant la fin de sa stabilité ne se rejoue pas. Course dédiée, enlèvement en moins de 45 minutes, 7j/7 de 8h à 23h, dès 28 € TTC : la course se cadre au départ, pas en route.",
     lead: {
-      prices: [
-        { label: "Normal 3 h", price: "28 €" },
-        { label: "Urgent 1 h 30", price: "42 €" },
-        { label: "Super 1 h", price: "56 €" },
-      ],
       roles:
-        "Ce guide traite du transport de sang réfrigéré ; notre page [transport médical](/services/transport-medical) présente l'offre globale de transport médical, et notre page [transport de prélèvements sanguins](/services/transport-prelevements-sang) traite des prélèvements.",
+        "Ce guide couvre le sang et les prélèvements réfrigérés à destination d'un laboratoire. L'offre globale de santé est sur la page [transport médical](/services/transport-medical), et les prélèvements sanguins ont leur page dédiée : [prélèvements sanguins](/services/transport-prelevements-sang).",
+      points: [
+        "Le délai se choisit selon le temps de stabilité restant : Normal sous 3 h, Urgent sous 1 h 30, Super sous 1 h.",
+        "Le relevé de température est joint sur demande, lorsque le protocole du laboratoire l'exige.",
+        "Service 7 j/7. Dès 28 € TTC à Paris.",
+      ],
     },
     sections: [
       {
         heading: "Transport de sang réfrigéré : de quoi parle-t-on",
         paragraphs: [
-          "Le sang réfrigéré désigne ici les prélèvements et échantillons biologiques qui doivent rester au frais pendant le trajet : tubes de prélèvement, petits flacons, échantillons destinés à un laboratoire d'analyses. Ce n'est pas un colis ordinaire. Deux paramètres commandent tout le reste : le délai de stabilité de l'échantillon et la température de conservation demandée.",
-          "Ces deux paramètres sont fixés par le laboratoire destinataire, pas par le transporteur. Le rôle de la course est de les respecter, en limitant le temps de trajet et les manipulations. Pour des produits sanguins labiles destinés à un établissement de transfusion, appelez-nous avant de commander : nous vous confirmerons si l'envoi entre dans notre périmètre. Pour les autres envois de santé, voyez notre [transport médical par coursier dédié](/services/transport-medical).",
+          "Le sang réfrigéré désigne ici les prélèvements et échantillons biologiques qui doivent rester au frais pendant le trajet : tubes de prélèvement, petits flacons, échantillons destinés à un laboratoire d'analyses. Ce n'est pas un colis ordinaire.",
+          "Deux paramètres commandent tout le reste :",
+        ],
+        list: [
+          "le délai de stabilité de l'échantillon ;",
+          "la température de conservation demandée.",
+        ],
+        after: [
+          "Ces deux paramètres sont fixés par le laboratoire destinataire, pas par le transporteur. Le rôle de la course est de les respecter, en limitant le temps de trajet et les manipulations.",
+          "Pour cadrer les trois pages : ce guide concerne le sang réfrigéré vers un laboratoire, la page [transport médical](/services/transport-medical) présente l'offre de santé globale, et la page [prélèvements sanguins](/services/transport-prelevements-sang) est dédiée aux prélèvements.",
+          "Pour des produits sanguins labiles destinés à un établissement de transfusion, appelez-nous avant de commander : nous vous confirmerons si l'envoi entre dans notre périmètre.",
         ],
       },
       {
@@ -954,14 +969,24 @@ export const GUIDES: Guide[] = [
         paragraphs: [
           "L'expéditeur prépare le colis, selon les consignes du laboratoire destinataire. Pour des échantillons biologiques, ces consignes reprennent souvent la référence UN3373, utilisée pour les envois de catégorie B : récipient étanche, emballage secondaire étanche avec absorbant, emballage extérieur rigide et étiqueté. C'est au laboratoire de confirmer la catégorie de son envoi ; le guide ne remplace pas ses procédures.",
           "Le coursier transporte le colis fermé, tel qu'il lui est remis, dans le sens indiqué, sans l'ouvrir et sans en vérifier le contenu. Son rôle commence à la prise en charge et finit à la remise, pas à la préparation du colis. Si un conditionnement vous paraît insuffisant pour la durée du trajet, dites-le avant la commande plutôt que de compter sur la course pour rattraper l'écart.",
-          "Un laboratoire ou un cabinet qui veut afficher clairement ses consignes d'envoi et ses horaires de dépôt gagne à les publier sur son propre site, par exemple avec un partenaire spécialisé : [Site web de luxe](https://digitalairmedia.eu/).",
         ],
       },
       {
         heading: "Choisir le délai selon le temps de stabilité",
         paragraphs: [
-          "La prise en charge se fait en moins de 45 minutes, 7 jours sur 7 de 8h à 23h, sous réserve de disponibilité au moment de la commande. La livraison suit la formule choisie : Normal sous 3 h, Urgent sous 1 h 30 ou Super sous 1 h. Pour un prélèvement, c'est le délai de stabilité qui décide de la formule, et non l'inverse.",
-          "En petite couronne, une course démarre à 39 € TTC en Normal, avec 8 km de route compris, puis 2 € TTC par km en Normal, 3 € en Urgent et 4 € en Super. En grande couronne, le prix dépend de la distance et s'affiche avant la commande. Les prix sont TTC, TVA 20 % comprise.",
+          "La prise en charge se fait en moins de 45 minutes, 7 jours sur 7 de 8 h à 23 h, sous réserve de disponibilité au moment de la commande. La livraison suit la formule choisie. Pour un prélèvement, c'est le délai de stabilité qui décide de la formule, et non l'inverse.",
+        ],
+        table: {
+          prose: true,
+          head: ["Formule", "Délai de livraison", "Prix Paris TTC"],
+          rows: [
+            ["Normal", "Sous 3 h", "28 € TTC"],
+            ["Urgent", "Sous 1 h 30", "42 € TTC"],
+            ["Super", "Sous 1 h", "56 € TTC"],
+          ],
+        },
+        after: [
+          "En petite couronne, une course démarre à 39 € TTC en Normal, avec 8 km de route compris. Les suppléments au kilomètre et les prix en grande couronne s'affichent avant la commande : voyez la grille complète sur la page [Tarifs](/tarifs). Les prix sont TTC, TVA 20 % comprise.",
         ],
       },
       {
@@ -988,26 +1013,43 @@ export const GUIDES: Guide[] = [
       {
         question: "Qui prépare le colis ?",
         answer:
-          "L'expéditeur, selon les consignes du laboratoire destinataire. Le coursier transporte le colis fermé et ne l'ouvre pas.",
+          "L'expéditeur prépare et conditionne le colis, selon les consignes du laboratoire destinataire. Le coursier le transporte fermé, sans l'ouvrir pendant le trajet.",
       },
       {
         question: "Peut-on obtenir un relevé de température ?",
         answer:
-          "Oui, sur demande, lorsque le protocole du laboratoire l'exige. Précisez-le au moment de la commande.",
+          "Oui, sur demande, lorsque le protocole du laboratoire l'exige. Il n'est pas joint systématiquement à chaque course : précisez-le au moment de la commande.",
       },
       {
         question: "Transportez-vous des produits sanguins pour un établissement de transfusion ?",
         answer:
-          "Pour ces produits, appelez-nous avant de commander. Nous vous confirmerons si l'envoi entre dans notre périmètre.",
+          "Pour ces produits sanguins labiles, appelez-nous avant de commander. Nous vous confirmerons si l'envoi entre dans notre périmètre et s'il est faisable, avant d'engager la course.",
       },
       {
         question: "Quel délai prévoir pour un prélèvement ?",
         answer:
           "La prise en charge se fait en moins de 45 minutes, 7j/7 de 8h à 23h, sous réserve de disponibilité. La livraison suit la formule : sous 3 h, 1 h 30 ou 1 h.",
       },
+      {
+        question: "Comment choisir entre Normal, Urgent et Super ?",
+        answer:
+          "Selon le temps de stabilité restant de l'échantillon : Normal sous 3 h, Urgent sous 1 h 30, Super sous 1 h. C'est le laboratoire destinataire qui fixe les paramètres à respecter.",
+      },
+      {
+        question: "Quels sont les prix à Paris ?",
+        answer:
+          "Normal : 28 € TTC. Urgent : 42 € TTC. Super : 56 € TTC. La grille complète, par zone et par délai, est sur la page [Tarifs](/tarifs).",
+      },
+    ],
+    faqHeading: true,
+    sources: [
+      "Grille de prix Paris, petite et grande couronne par délai : page [Tarifs](/tarifs) d'One Connexion.",
+      "Offre globale de transport médical : page [transport médical](/services/transport-medical).",
+      "Page dédiée aux prélèvements sanguins : [prélèvements sanguins](/services/transport-prelevements-sang).",
     ],
     service: { href: "/services/transport-prelevements-sang", label: "Transport de prélèvements sanguins" },
     published: "2026-11-12",
+    modified: "2026-12-29",
   },
   {
     slug: "fideliser-clients-commerce-livraison-express",
