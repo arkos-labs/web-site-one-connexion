@@ -2144,6 +2144,124 @@ export const GUIDES: Guide[] = [
     service: { href: "/services/coursier-express-paris", label: "Coursier express Paris" },
     published: "2026-12-24",
   },
+  {
+    slug: "devis-coursier-entreprise-paris",
+    title: "Devis coursier pour entreprise : les informations à donner",
+    h1: "Devis coursier à Paris : les informations à donner pour un prix juste",
+    seoTitle: "Devis coursier à Paris : les informations à donner",
+    description:
+      "Devis coursier pour entreprise à Paris : quand il est utile, quelles informations donner, un modèle de demande à copier et les points à vérifier.",
+    summary:
+      "Quand demander un devis de coursier, quoi indiquer dans la demande, un modèle à copier et les points à vérifier avant d'accepter.",
+    intro:
+      "Une demande de devis trop vague revient avec des questions, ou avec un prix qui ne correspond pas au besoin réel. Pour une course isolée, le devis est d'ailleurs souvent inutile : le prix s'affiche en ligne. Ce guide indique dans quels cas en demander un, quelles informations fournir et comment lire la réponse.",
+    sections: [
+      {
+        heading: "Course ponctuelle ou besoin régulier : faut-il un devis ?",
+        paragraphs: [
+          "Chez One Connexion, une course ponctuelle n'a pas besoin de devis. Vous saisissez l'adresse d'enlèvement, l'adresse de livraison et le délai, et le prix s'affiche avant la validation. Le devis sert quand le prix dépend d'une organisation à étudier.",
+        ],
+        table: {
+          head: ["Votre besoin", "Comment obtenir le prix"],
+          rows: [
+            ["Une course à Paris ou en Île-de-France", "Affiché en ligne avant la commande"],
+            ["Des courses fréquentes, à des adresses variables", "Grille tarifaire, puis tarif dégressif selon le volume avec un compte entreprise"],
+            ["Une navette ou une tournée à jours et heures fixes", "Sur devis, selon les adresses, les arrêts, les horaires et le volume"],
+            ["Une intervention en dehors de la plage 8h-23h", "Sur devis, après étude de la demande"],
+          ],
+          prose: true,
+        },
+      },
+      {
+        heading: "Les informations à donner dans la demande",
+        paragraphs: [
+          "Le prix d'une course dépend de la zone et du délai. Celui d'une tournée dépend aussi du nombre d'arrêts, des horaires et du volume. Une demande complète tient en quelques lignes :",
+        ],
+        list: [
+          "les adresses complètes d'enlèvement et de livraison, avec le code postal ;",
+          "la nature des envois : plis, dossiers, colis, matériel fragile ;",
+          "le poids et les dimensions du plus gros colis, car une course est limitée à 18 kg dans un top-case de 60 × 40 cm ;",
+          "la fréquence : nombre de courses par semaine ou par mois, jours concernés ;",
+          "les horaires : heure à laquelle l'envoi est prêt et heure limite de remise ;",
+          "les conditions d'accès : code, étage, accueil, quai, badge visiteur ;",
+          "les consignes de remise : en main propre, à l'accueil, à une personne nommée.",
+        ],
+        after: [
+          "Si votre volume varie, donnez une fourchette et précisez les périodes chargées. Une moyenne seule masque les semaines où vous avez besoin de deux fois plus de passages.",
+        ],
+      },
+      {
+        heading: "Un modèle de demande à copier",
+        paragraphs: [
+          "Voici une demande type pour une navette entre deux sites. L'exemple est fictif : remplacez chaque élément par le vôtre.",
+          "« Bonjour, nous cherchons un coursier pour une navette entre notre siège (Paris 8e, 75008) et notre agence de Montreuil (93100). Passage du lundi au vendredi, enlèvement à 17h, remise avant 19h. Envois : une à trois pochettes de courrier, moins de 5 kg au total. Remise à l'accueil, contre le nom de la personne qui reçoit. Début souhaité : le premier lundi du mois prochain. Pouvez-vous nous indiquer le prix par passage, TTC et HT, et les conditions pour modifier ou annuler un passage ? »",
+          "La demande peut passer par le [formulaire de contact](/contact), avec une réponse sous 2 h ouvrées. Pour une [tournée régulière](/services/tournees-regulieres), vous pouvez aussi décrire le trajet depuis votre espace client, dans l'onglet Navettes.",
+        ],
+      },
+      {
+        heading: "Estimer le montant avant de recevoir la réponse",
+        paragraphs: [
+          "La grille des courses ponctuelles donne un repère. En Normal (3 h), comptez 28 € TTC dans Paris et 39 € TTC en petite couronne jusqu'à 8 km de route, puis 2 € TTC par kilomètre en plus. Une course de 15 km en petite couronne revient ainsi à 53 € TTC : 39 € plus 7 km à 2 €. En grande couronne, le prix suit la distance depuis Paris, à partir de 59 € TTC.",
+          "Le délai Urgent (1 h 30) coûte 1,5 fois le prix Normal, le Super (1 h) 2 fois. Un enlèvement à partir de 20h ajoute 12 € TTC, une seule fois par course. Les montants à jour sont sur la [grille tarifaire](/tarifs).",
+          "Une tournée régulière se facture au passage, moins cher qu'une course ponctuelle, parce que le trajet et les horaires sont connus d'avance. Le montant exact figure sur le devis.",
+        ],
+      },
+      {
+        heading: "Ce qu'il faut vérifier avant d'accepter un devis",
+        paragraphs: [
+          "Deux devis ne se comparent que s'ils répondent à la même demande. Envoyez donc le même texte à chaque prestataire, puis relisez ces points :",
+        ],
+        list: [
+          "le prix est-il indiqué HT ou TTC ? Avec une TVA à 20 %, 28 € TTC correspondent à 23,33 € HT ;",
+          "le prix vaut-il par passage, par arrêt ou par mois ?",
+          "à partir de quel moment le délai commence-t-il : la commande ou la remise du colis au coursier ?",
+          "les suppléments sont-ils écrits : soirée, attente, adresse en plus, poids ?",
+          "que se passe-t-il si le destinataire est absent ?",
+          "quelle preuve de remise recevez-vous, et où la retrouver ?",
+          "quel est le délai de paiement ?",
+        ],
+        after: [
+          "Un point absent du devis n'est pas forcément un piège, mais demandez une réponse écrite avant de signer. Pour comprendre ce qui compose le montant, le guide sur le [prix d'un coursier express à Paris](/guides/prix-coursier-express-paris) détaille chaque critère.",
+        ],
+      },
+      {
+        heading: "Après l'accord : démarrer sans perdre de temps",
+        paragraphs: [
+          "L'ouverture d'un [compte entreprise](/services/compte-entreprise) est immédiate, en ligne, avec votre SIRET. Les factures se règlent sous 30 jours. Si plusieurs services ou sites expédient, chacun peut avoir son propre compte avec le même SIRET et recevoir ses factures séparément.",
+          "Avant le premier passage d'une tournée, transmettez les noms et numéros des contacts sur chaque site, et prévenez les accueils. Après quelques semaines, comparez le volume réel à celui annoncé dans la demande. S'il a changé, demandez une mise à jour du devis.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Faut-il un devis pour une seule course ?",
+        answer:
+          "Non. Le prix s'affiche en ligne dès que vous avez saisi les deux adresses et le délai, avant de valider la commande.",
+      },
+      {
+        question: "Sous quel délai reçoit-on une réponse ?",
+        answer:
+          "Une demande envoyée par le formulaire de contact reçoit une réponse sous 2 h ouvrées. Pour une course urgente, appelez directement l'équipe.",
+      },
+      {
+        question: "Le poids des colis change-t-il le prix ?",
+        answer:
+          "Non, jusqu'à 18 kg par course. Au-delà, l'envoi est réparti sur plusieurs courses. Indiquez tout de même le poids et les dimensions dans la demande, pour vérifier que l'envoi tient dans un top-case.",
+      },
+      {
+        question: "Peut-on obtenir un tarif dégressif ?",
+        answer:
+          "Oui, avec un compte entreprise, selon le volume mensuel de courses. Précisez votre volume habituel dans la demande.",
+      },
+      {
+        question: "Peut-on modifier une tournée après le devis ?",
+        answer:
+          "Oui. Un horaire peut être ajusté ponctuellement en appelant votre coordinateur, avec quelques heures de prévenance. Si le changement modifie le prix de la tournée, un nouveau devis vous est envoyé.",
+      },
+    ],
+    service: { href: "/services/tournees-regulieres", label: "Tournées régulières" },
+    published: "2027-01-01",
+  },
 ];
 
 
